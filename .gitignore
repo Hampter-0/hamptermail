@@ -1,0 +1,34 @@
+# planning
+CLAUDE.md
+CLAUDE.local.md
+PLAN.md
+.claude
+logos/
+
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+.tanstack/
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+
+# editors & os
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db

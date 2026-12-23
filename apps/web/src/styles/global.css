@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* placeholder colours until the design is settled */
+@theme {
+  --color-bg: #0f1012;
+  --color-text: #e6e7ea;
+  --color-text-muted: #8b8f98;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+  }
+}
