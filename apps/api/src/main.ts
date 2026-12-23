@@ -1,12 +1,15 @@
 import { createDatabase, defaultMigrationsFolder } from "@hamptermail/db";
 import { parseEnv } from "./config/env.js";
 import { createLogger } from "./config/logger.js";
+import { announceSetup } from "./modules/setup/announce-setup.js";
 import { buildServer } from "./server.js";
 import { createServices } from "./services.js";
 
 const env = parseEnv(process.env);
 const database = createDatabase(env.DATABASE_URL);
-const app = await buildServer(env, createServices(database.db), createLogger(env));
+const logger = createLogger(env);
+const services = createServices(database.db, env, logger);
+const app = await buildServer(env, services, logger);
 
 app.addHook("onClose", async () => {
   await database.close();
@@ -29,3 +32,4 @@ app.log.info({ migrationsFolder }, "running database migrations");
 await database.migrate(migrationsFolder);
 
 await app.listen({ host: env.HOST, port: env.PORT });
+await announceSetup(services.setup, app.log, env.APP_URL);
