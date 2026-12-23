@@ -19,9 +19,8 @@ Requirements: Node.js 24, pnpm (`corepack enable`), Docker.
 ```sh
 pnpm install
 cp .env.example .env
-docker compose up -d                 # Postgres, and Mailpit to catch emails
-pnpm --filter @hamptermail/api dev   # http://localhost:3100
-pnpm --filter @hamptermail/web dev   # http://localhost:5180, proxies /api to the API
+docker compose up -d   # Postgres, and Mailpit to catch emails
+pnpm dev               # web on http://localhost:5180, API on http://localhost:3100
 ```
 
 On the first start the API prints a setup code. Open http://localhost:5180 and enter it to create the admin account. Emails sent in development end up in Mailpit at http://localhost:8026.
