@@ -1,6 +1,7 @@
 import { createTestDatabase } from "@hamptermail/db/testing";
 import { parseEnv } from "../config/env.js";
 import { createLogger } from "../config/logger.js";
+import type { Mailer } from "../modules/email/mailer.js";
 import { buildServer } from "../server.js";
 import { createServices, type Services } from "../services.js";
 import { createTestMailer } from "./test-mailer.js";
@@ -12,11 +13,18 @@ export const testEnv = parseEnv({
   AUTH_SECRET: "test-secret-that-is-at-least-32-characters-long",
 });
 
-export async function createTestServer(overrides: Partial<Services> = {}, env = testEnv) {
+export async function createTestServer(
+  overrides: Partial<Services> = {},
+  env = testEnv,
+  mailer?: Mailer,
+) {
   const database = await createTestDatabase();
   const logger = createLogger(env);
-  const { mailer, sent: emails } = createTestMailer();
-  const services = { ...createServices(database.db, env, logger, mailer), ...overrides };
+  const { mailer: testMailer, sent: emails } = createTestMailer();
+  const services = {
+    ...createServices(database.db, env, logger, mailer ?? testMailer),
+    ...overrides,
+  };
   const app = await buildServer(env, services, logger);
 
   app.addHook("onClose", async () => {

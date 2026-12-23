@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createAuthenticator } from "../../testing/authenticator.js";
+import type { Mailer } from "../email/mailer.js";
 import { createTestServer, testEnv } from "../../testing/test-server.js";
 import {
   cookieHeader,
@@ -12,6 +13,13 @@ import {
 let server: Awaited<ReturnType<typeof createTestServer>>;
 let cookie: string;
 let authenticator: ReturnType<typeof createAuthenticator>;
+
+async function startServer(mailer?: Mailer) {
+  server = await createTestServer({}, testEnv, mailer);
+  await createAdmin(server);
+  cookie = cookieHeader((await signIn(server.app)).headers["set-cookie"]);
+  authenticator = createAuthenticator(testEnv.APP_URL);
+}
 
 async function getChallenge(kind: "register" | "authenticate", signedInCookie = "") {
   const response = await server.app.inject({
@@ -48,10 +56,7 @@ async function signInWithPasskey(verified = true) {
 }
 
 beforeEach(async () => {
-  server = await createTestServer();
-  await createAdmin(server);
-  cookie = cookieHeader((await signIn(server.app)).headers["set-cookie"]);
-  authenticator = createAuthenticator(testEnv.APP_URL);
+  await startServer();
 });
 
 afterEach(async () => {
@@ -76,6 +81,14 @@ describe("passkeys", () => {
     expect(server.emails.map((email) => email.subject)).toEqual([
       "A passkey was added to your Hamptermail account",
     ]);
+  });
+
+  it("still adds one when the email can't be sent", async () => {
+    await server.app.close();
+    await startServer({ send: () => Promise.reject(new Error("mail server is down")) });
+
+    expect((await addPasskey()).statusCode).toBe(200);
+    expect((await signInWithPasskey()).statusCode).toBe(200);
   });
 
   it("only lets you add one while signed in", async () => {
