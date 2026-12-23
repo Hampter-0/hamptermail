@@ -1,5 +1,6 @@
 import type { MailLoginFailure } from "@hamptermail/shared";
 import { ImapFlow } from "imapflow";
+import { imapOptions } from "./imap-options.js";
 
 export interface MailServer {
   host: string;
@@ -18,7 +19,6 @@ export type CheckMailLogin = (
   credentials: MailCredentials,
 ) => Promise<MailLoginFailure | undefined>;
 
-const IMAPS_PORT = 993;
 const TIMEOUT_MS = 10_000;
 
 function errorCode(error: unknown) {
@@ -38,25 +38,10 @@ export function mailLoginFailure(error: unknown): MailLoginFailure {
   return "UNREACHABLE";
 }
 
-function encryption(port: number) {
-  if (port === IMAPS_PORT) {
-    return { secure: true };
-  }
-  // Insist on STARTTLS, or the password could go over the line unencrypted.
-  return { secure: false, doSTARTTLS: true };
-}
-
-export const checkMailLogin: CheckMailLogin = async (server, { address, password }) => {
+export const checkMailLogin: CheckMailLogin = async (server, credentials) => {
   const client = new ImapFlow({
-    host: server.host,
-    port: server.imapPort,
-    ...encryption(server.imapPort),
-    auth: { user: address, pass: password },
-    tls: { rejectUnauthorized: server.verifyCertificate },
+    ...imapOptions(server, credentials),
     verifyOnly: true,
-    logger: false,
-    connectionTimeout: TIMEOUT_MS,
-    greetingTimeout: TIMEOUT_MS,
     socketTimeout: TIMEOUT_MS,
   });
   // Without a listener a dropped connection would take the whole server down.

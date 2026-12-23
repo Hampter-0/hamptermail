@@ -1,0 +1,59 @@
+import type { MyMailbox } from "@hamptermail/shared";
+import { folderLabel } from "../format.js";
+import { useFolders } from "../hooks/useFolders.js";
+import type { MailSearch } from "../mail-search.js";
+import { MessageFilters } from "./MessageFilters.js";
+import { MessageList } from "./MessageList.js";
+import { MessageSearch } from "./MessageSearch.js";
+import { RefreshButton } from "./RefreshButton.js";
+
+interface ListPaneProps {
+  mailbox: MyMailbox;
+  place: MailSearch;
+  onChange: (change: Partial<MailSearch>) => void;
+}
+
+export function ListPane({ mailbox, place, onChange }: ListPaneProps) {
+  const { data: folders = [] } = useFolders(mailbox.id);
+  const folder = folders.find(({ path }) => path === place.folder);
+  const { search = "", filter = "all" } = place;
+  const location = { mailboxId: mailbox.id, folder: place.folder };
+
+  let title = place.folder;
+  if (folder) {
+    title = folderLabel(folder);
+  }
+
+  return (
+    <>
+      <header className="space-y-3 border-b border-border p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="truncate font-semibold">{title}</h1>
+            <p className="truncate text-xs text-text-muted">{mailbox.address}</p>
+          </div>
+          <RefreshButton location={location} />
+        </div>
+        <MessageSearch
+          value={search}
+          onSearch={(value) => {
+            onChange({ search: value || undefined, message: undefined });
+          }}
+        />
+        <MessageFilters
+          value={filter}
+          onChange={(value) => {
+            onChange({ filter: value, message: undefined });
+          }}
+        />
+      </header>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <MessageList
+          query={{ ...location, search, filter }}
+          openUid={place.message}
+          showRecipients={folder?.role === "sent" || folder?.role === "drafts"}
+        />
+      </div>
+    </>
+  );
+}

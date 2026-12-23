@@ -1,5 +1,5 @@
 import type { SessionUser } from "@hamptermail/shared";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { LogOut, Settings } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
@@ -9,6 +9,7 @@ import { signOut } from "../session.api.js";
 
 export function UserMenu({ user }: { user: SessionUser }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const [failed, setFailed] = useState(false);
 
   async function handleSignOut() {
@@ -16,6 +17,8 @@ export function UserMenu({ user }: { user: SessionUser }) {
     try {
       await signOut();
       await navigate({ to: "/login" });
+      // Or the next person to sign in here briefly sees your mailboxes.
+      router.clearCache();
     } catch {
       setFailed(true);
     }

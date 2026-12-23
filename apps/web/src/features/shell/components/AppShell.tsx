@@ -9,7 +9,10 @@ export function AppShell({ children, ...sidebar }: SidebarProps & { children: Re
       <aside className="hidden w-60 shrink-0 md:block">
         <Sidebar {...sidebar} />
       </aside>
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-10">{children}</main>
+      {/* A page such as the mail can ask to fill the screen exactly instead of scrolling. */}
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-10 has-data-fill-page:flex has-data-fill-page:overflow-hidden has-data-fill-page:pb-0">
+        {children}
+      </main>
     </div>
   );
 }
