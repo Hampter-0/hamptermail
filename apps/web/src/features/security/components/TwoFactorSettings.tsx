@@ -3,7 +3,7 @@ import { turnOffTwoFactor } from "../two-factor.api.js";
 import { AuthenticatorDialog } from "./AuthenticatorDialog.js";
 import { ConfirmWithPasswordDialog } from "./ConfirmWithPasswordDialog.js";
 import { NewBackupCodesDialog } from "./NewBackupCodesDialog.js";
-import { SettingsSection } from "./SettingsSection.js";
+import { SettingsSection } from "../../../components/ui/SettingsSection.js";
 
 function TurnedOn() {
   return (

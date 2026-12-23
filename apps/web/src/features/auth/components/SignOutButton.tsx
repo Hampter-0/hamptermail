@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
+import { LogOut } from "lucide-react";
 import { useState } from "react";
-import { Button } from "../../../components/ui/Button.js";
+import { navItemClasses } from "../../../components/ui/nav-item-classes.js";
 import { signOut } from "../session.api.js";
 
 export function SignOutButton() {
@@ -22,8 +23,8 @@ export function SignOutButton() {
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={() => void handleClick()}>
-      {label}
-    </Button>
+    <button type="button" className={navItemClasses} onClick={() => void handleClick()}>
+      <LogOut /> {label}
+    </button>
   );
 }

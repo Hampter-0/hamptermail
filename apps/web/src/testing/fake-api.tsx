@@ -1,10 +1,11 @@
-import type { SessionUser } from "@hamptermail/shared";
+import type { Domain, Mailbox, ManagedUser, Role, SessionUser } from "@hamptermail/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { createAppRouter } from "../router.js";
+import { respondToAdmin } from "./fake-admin.js";
 import { respondToSecurity } from "./fake-security.js";
 
 export const testPassword = "correct-horse-battery";
@@ -22,6 +23,10 @@ export interface FakeApiState {
   signedIn: boolean;
   twoFactorEnabled: boolean;
   passkeys: { id: string; name: string; createdAt: string }[];
+  role: Role;
+  users: ManagedUser[];
+  domains: Domain[];
+  mailboxes: Mailbox[];
   requests: { route: string; body: unknown }[];
 }
 
@@ -58,13 +63,13 @@ function sessionBody(state: FakeApiState) {
   if (!state.signedIn) {
     return null;
   }
-  return { user: { ...testUser, twoFactorEnabled: state.twoFactorEnabled } };
+  return { user: { ...testUser, role: state.role, twoFactorEnabled: state.twoFactorEnabled } };
 }
 
 function respond(state: FakeApiState, route: string, body: unknown) {
-  const securityResponse = respondToSecurity(state, route, body);
-  if (securityResponse) {
-    return securityResponse;
+  const special = respondToSecurity(state, route, body) ?? respondToAdmin(state, route, body);
+  if (special) {
+    return special;
   }
   const routes: Record<string, (() => Response) | undefined> = {
     "GET /api/setup": () => Response.json({ required: state.setupRequired }),
@@ -92,6 +97,10 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     signedIn: true,
     twoFactorEnabled: false,
     passkeys: [],
+    role: "admin",
+    users: [{ ...testUser, pending: false }],
+    domains: [],
+    mailboxes: [],
     requests: [],
     ...initial,
   };

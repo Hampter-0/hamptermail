@@ -3,5 +3,10 @@ import { SettingsLayout } from "../../features/settings/components/SettingsLayou
 
 export const Route = createFileRoute("/_app/settings")({
   staticData: { title: "Settings" },
-  component: SettingsLayout,
+  component: SettingsRoute,
 });
+
+function SettingsRoute() {
+  const { user } = Route.useRouteContext();
+  return <SettingsLayout isAdmin={user.role === "admin"} />;
+}

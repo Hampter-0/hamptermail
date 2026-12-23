@@ -1,16 +1,16 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 
-/* placeholder colours until the design is settled */
+/* neutral greys, so the blue from the logo is the only colour that stands out */
 @theme {
-  --color-bg: #0f1012;
-  --color-panel: #16181c;
-  --color-panel-raised: #1d2025;
-  --color-border: #2a2e35;
-  --color-text: #e6e7ea;
-  --color-text-muted: #8b8f98;
-  --color-accent: #0284c7;
-  --color-accent-soft: #7dd3fc;
+  --color-bg: #0f0f0f;
+  --color-panel: #171717;
+  --color-panel-raised: #212121;
+  --color-border: #2e2e2e;
+  --color-text: #ededed;
+  --color-text-muted: #949494;
+  --color-accent: #1277d6;
+  --color-accent-soft: #6cb6ff;
   --color-danger: #f87171;
   --color-success: #4ade80;
 
