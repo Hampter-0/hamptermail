@@ -1,9 +1,8 @@
 import { createTestDatabase } from "@hamptermail/db/testing";
 import { parseEnv } from "../config/env.js";
 import { createLogger } from "../config/logger.js";
-import type { Mailer } from "../modules/email/mailer.js";
 import { buildServer } from "../server.js";
-import { createServices, type Services } from "../services.js";
+import { createServices, type Connections, type Services } from "../services.js";
 import { createTestMailer } from "./test-mailer.js";
 
 export const testEnv = parseEnv({
@@ -16,13 +15,13 @@ export const testEnv = parseEnv({
 export async function createTestServer(
   overrides: Partial<Services> = {},
   env = testEnv,
-  mailer?: Mailer,
+  connections: Partial<Connections> = {},
 ) {
   const database = await createTestDatabase();
   const logger = createLogger(env);
   const { mailer: testMailer, sent: emails } = createTestMailer();
   const services = {
-    ...createServices(database.db, env, logger, mailer ?? testMailer),
+    ...createServices(database.db, env, logger, { mailer: testMailer, ...connections }),
     ...overrides,
   };
   const app = await buildServer(env, services, logger);

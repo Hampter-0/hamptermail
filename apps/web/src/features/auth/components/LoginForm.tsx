@@ -62,21 +62,18 @@ export function LoginForm({ onSignedIn, onTwoFactor }: LoginFormProps) {
         autoFocus
         error={errors.email}
       />
-      <div className="space-y-2">
-        <FormField
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          error={errors.password}
-        />
-        <Link
-          to="/forgot-password"
-          className="block text-right text-sm text-accent-soft hover:text-text"
-        >
-          Forgot password?
-        </Link>
-      </div>
+      <FormField
+        label="Password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        error={errors.password}
+        labelAction={
+          <Link to="/forgot-password" className="text-sm text-accent-soft hover:text-accent-pale">
+            Forgot password?
+          </Link>
+        }
+      />
       {failure && <Alert>{failure}</Alert>}
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         Sign in

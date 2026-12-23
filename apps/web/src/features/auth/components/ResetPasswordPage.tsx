@@ -9,7 +9,7 @@ interface ResetPasswordPageProps {
 
 type Status = "form" | "done" | "invalid";
 
-const linkClass = "block text-center text-sm text-accent-soft hover:text-text";
+const linkClass = "block text-center text-sm text-accent-soft hover:text-accent-pale";
 
 export function ResetPasswordPage({ token }: ResetPasswordPageProps) {
   const [status, setStatus] = useState<Status>("form");

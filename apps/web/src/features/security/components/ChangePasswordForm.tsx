@@ -6,7 +6,7 @@ import { FormField } from "../../../components/ui/FormField.js";
 import { ApiError } from "../../../lib/api.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { changePassword } from "../password.api.js";
-import { SettingsSection } from "./SettingsSection.js";
+import { SettingsSection } from "../../../components/ui/SettingsSection.js";
 
 type Status = "idle" | "pending" | "done" | "failed";
 

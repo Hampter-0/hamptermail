@@ -16,8 +16,12 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppMailMailboxIdRouteImport } from './routes/_app/mail.$mailboxId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
+import { Route as AppSettingsDomainsRouteImport } from './routes/_app/settings/domains'
+import { Route as AppSettingsMailboxesRouteImport } from './routes/_app/settings/mailboxes'
 import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings/security'
+import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -53,14 +57,34 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMailMailboxIdRoute = AppMailMailboxIdRouteImport.update({
+  id: '/mail/$mailboxId',
+  path: '/mail/$mailboxId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsDomainsRoute = AppSettingsDomainsRouteImport.update({
+  id: '/domains',
+  path: '/domains',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsMailboxesRoute = AppSettingsMailboxesRouteImport.update({
+  id: '/mailboxes',
+  path: '/mailboxes',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
   id: '/security',
   path: '/security',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsUsersRoute = AppSettingsUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AppSettingsRoute,
 } as any)
 
@@ -71,7 +95,11 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/settings': typeof AppSettingsRouteWithChildren
+  '/mail/$mailboxId': typeof AppMailMailboxIdRoute
+  '/settings/domains': typeof AppSettingsDomainsRoute
+  '/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/settings/security': typeof AppSettingsSecurityRoute
+  '/settings/users': typeof AppSettingsUsersRoute
   '/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -80,7 +108,11 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
   '/': typeof AppIndexRoute
+  '/mail/$mailboxId': typeof AppMailMailboxIdRoute
+  '/settings/domains': typeof AppSettingsDomainsRoute
+  '/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/settings/security': typeof AppSettingsSecurityRoute
+  '/settings/users': typeof AppSettingsUsersRoute
   '/settings': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -92,7 +124,11 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/_app/': typeof AppIndexRoute
+  '/_app/mail/$mailboxId': typeof AppMailMailboxIdRoute
+  '/_app/settings/domains': typeof AppSettingsDomainsRoute
+  '/_app/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/_app/settings/security': typeof AppSettingsSecurityRoute
+  '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -104,7 +140,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/settings'
+    | '/mail/$mailboxId'
+    | '/settings/domains'
+    | '/settings/mailboxes'
     | '/settings/security'
+    | '/settings/users'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -113,7 +153,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/'
+    | '/mail/$mailboxId'
+    | '/settings/domains'
+    | '/settings/mailboxes'
     | '/settings/security'
+    | '/settings/users'
     | '/settings'
   id:
     | '__root__'
@@ -124,7 +168,11 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_app/settings'
     | '/_app/'
+    | '/_app/mail/$mailboxId'
+    | '/_app/settings/domains'
+    | '/_app/settings/mailboxes'
     | '/_app/settings/security'
+    | '/_app/settings/users'
     | '/_app/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -187,11 +235,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/mail/$mailboxId': {
+      id: '/_app/mail/$mailboxId'
+      path: '/mail/$mailboxId'
+      fullPath: '/mail/$mailboxId'
+      preLoaderRoute: typeof AppMailMailboxIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/': {
       id: '/_app/settings/'
       path: '/'
       fullPath: '/settings/'
       preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/domains': {
+      id: '/_app/settings/domains'
+      path: '/domains'
+      fullPath: '/settings/domains'
+      preLoaderRoute: typeof AppSettingsDomainsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/mailboxes': {
+      id: '/_app/settings/mailboxes'
+      path: '/mailboxes'
+      fullPath: '/settings/mailboxes'
+      preLoaderRoute: typeof AppSettingsMailboxesRouteImport
       parentRoute: typeof AppSettingsRoute
     }
     '/_app/settings/security': {
@@ -201,16 +270,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSecurityRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/users': {
+      id: '/_app/settings/users'
+      path: '/users'
+      fullPath: '/settings/users'
+      preLoaderRoute: typeof AppSettingsUsersRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
   }
 }
 
 interface AppSettingsRouteChildren {
+  AppSettingsDomainsRoute: typeof AppSettingsDomainsRoute
+  AppSettingsMailboxesRoute: typeof AppSettingsMailboxesRoute
   AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
+  AppSettingsUsersRoute: typeof AppSettingsUsersRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsDomainsRoute: AppSettingsDomainsRoute,
+  AppSettingsMailboxesRoute: AppSettingsMailboxesRoute,
   AppSettingsSecurityRoute: AppSettingsSecurityRoute,
+  AppSettingsUsersRoute: AppSettingsUsersRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 
@@ -221,11 +303,13 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
+  AppMailMailboxIdRoute: typeof AppMailMailboxIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
+  AppMailMailboxIdRoute: AppMailMailboxIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

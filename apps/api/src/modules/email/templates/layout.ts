@@ -27,7 +27,7 @@ export function heading(text: string) {
 
 export function button(label: string, url: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0;"><tr><td align="center">
-<a href="${escapeHtml(url)}" style="display:inline-block;background-color:#0284c7;border:solid #0284c7;border-width:10px 20px;border-radius:6px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">${escapeHtml(label)}</a>
+<a href="${escapeHtml(url)}" style="display:inline-block;background-color:#7c5cff;border:solid #7c5cff;border-width:10px 20px;border-radius:6px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 

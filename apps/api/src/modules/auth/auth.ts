@@ -1,6 +1,7 @@
 import { APP_NAME, PASSWORD_MIN_LENGTH } from "@hamptermail/shared";
 import {
   account,
+  eq,
   passkey,
   session,
   twoFactor,
@@ -19,6 +20,10 @@ import { authPlugins } from "./plugins.js";
 import { securityNotices } from "./security-notices.js";
 
 export const RESET_TOKEN_TTL_SECONDS = 60 * 60;
+
+async function markVerified(db: Database, userId: string) {
+  await db.update(user).set({ emailVerified: true }).where(eq(user.id, userId));
+}
 
 function afterHooks(emails: AuthEmails, devices: DevicesRepository) {
   const notices = securityNotices(emails);
@@ -53,7 +58,14 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, devices: 
       resetPasswordTokenExpiresIn: RESET_TOKEN_TTL_SECONDS,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, token }) => emails.sendResetPassword(user, token),
-      onPasswordReset: ({ user }) => emails.sendPasswordChanged(user),
+      onPasswordReset: async ({ user }) => {
+        // Someone who was invited just chose their first password.
+        if (!user.emailVerified) {
+          await markVerified(db, user.id);
+          return;
+        }
+        await emails.sendPasswordChanged(user);
+      },
     },
     hooks: { after: afterHooks(emails, devices) },
     plugins: authPlugins(),

@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { fireEvent, cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   clickButton,
@@ -56,7 +56,8 @@ describe("signing in", () => {
     renderApp("/");
     await screen.findByRole("heading", { name: "Hi Jane Doe" }, slow);
 
-    clickButton("Sign out");
+    fireEvent.keyDown(screen.getByRole("button", { name: "Account menu" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
     expect(
       await screen.findByRole("heading", { name: "Sign in to Hamptermail" }, slow),

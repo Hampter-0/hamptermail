@@ -1,18 +1,21 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 
-/* placeholder colours until the design is settled */
+/* the same colours as Devidian */
 @theme {
-  --color-bg: #0f1012;
-  --color-panel: #16181c;
-  --color-panel-raised: #1d2025;
-  --color-border: #2a2e35;
-  --color-text: #e6e7ea;
-  --color-text-muted: #8b8f98;
-  --color-accent: #0284c7;
-  --color-accent-soft: #7dd3fc;
-  --color-danger: #f87171;
-  --color-success: #4ade80;
+  --color-bg: #1c1c1c;
+  --color-panel: #212121;
+  --color-panel-raised: #2a2a2a;
+  --color-border: #333333;
+  --color-text: #f4f2fa;
+  --color-text-muted: #a3a3a3;
+  --color-accent: #7c5cff;
+  --color-accent-strong: #4c27c4;
+  --color-accent-deep: #2a1270;
+  --color-accent-pale: #e6ddff;
+  --color-accent-soft: #b9a2ff;
+  --color-danger: #f0566a;
+  --color-success: #3ecf8e;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -24,5 +27,13 @@
 
   body {
     @apply bg-bg font-sans text-text antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/40;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }

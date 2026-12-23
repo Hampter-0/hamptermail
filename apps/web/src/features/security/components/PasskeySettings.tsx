@@ -2,7 +2,7 @@ import { passkeysSupported } from "../../auth/passkey.api.js";
 import type { Passkey } from "../passkeys.api.js";
 import { AddPasskeyForm } from "./AddPasskeyForm.js";
 import { PasskeyRow } from "./PasskeyRow.js";
-import { SettingsSection } from "./SettingsSection.js";
+import { SettingsSection } from "../../../components/ui/SettingsSection.js";
 
 export function PasskeySettings({ passkeys }: { passkeys: Passkey[] }) {
   let form = <AddPasskeyForm />;

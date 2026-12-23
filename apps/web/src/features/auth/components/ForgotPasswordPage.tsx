@@ -10,7 +10,7 @@ import { requestPasswordReset } from "../session.api.js";
 
 function BackToSignIn() {
   return (
-    <Link to="/login" className="block text-center text-sm text-accent-soft hover:text-text">
+    <Link to="/login" className="block text-center text-sm text-accent-soft hover:text-accent-pale">
       Back to sign in
     </Link>
   );

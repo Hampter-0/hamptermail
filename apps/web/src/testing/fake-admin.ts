@@ -1,0 +1,69 @@
+import type {
+  LinkMailboxInput,
+  ManagedUser,
+  MailboxAccess,
+  SaveDomainInput,
+} from "@hamptermail/shared";
+import { failure, testPassword, type FakeApiState } from "./fake-api.js";
+
+export const testInviteUrl = "http://localhost/reset-password?token=invite";
+
+const noContent = () => new Response(null, { status: 204 });
+
+function myMailboxes(state: FakeApiState) {
+  return state.mailboxes.map(({ id, address, displayName }) => ({
+    id,
+    address,
+    displayName,
+    rights: { canSend: true, canDelete: true, canManageFolders: true, canManageSettings: true },
+  }));
+}
+
+function linkMailbox(state: FakeApiState, input: LinkMailboxInput) {
+  if (input.password !== testPassword) {
+    return failure(422, "WRONG_PASSWORD");
+  }
+  state.mailboxes.push({
+    id: "support",
+    address: input.address,
+    displayName: input.displayName,
+    access: [],
+  });
+  return noContent();
+}
+
+function inviteUser(state: FakeApiState, input: Pick<ManagedUser, "name" | "email" | "role">) {
+  const id = "00000000-0000-4000-8000-000000000002";
+  state.users.push({ ...input, id, twoFactorEnabled: false, pending: true });
+  return Response.json({ url: testInviteUrl }, { status: 201 });
+}
+
+function setAccess(state: FakeApiState, access: MailboxAccess[]) {
+  for (const mailbox of state.mailboxes) {
+    mailbox.access = access;
+  }
+  return noContent();
+}
+
+export function respondToAdmin(state: FakeApiState, route: string, body: unknown) {
+  const routes: Record<string, (() => Response) | undefined> = {
+    "GET /api/my-mailboxes": () => Response.json(myMailboxes(state)),
+    "GET /api/mailboxes": () => Response.json(state.mailboxes),
+    "GET /api/users": () => Response.json(state.users),
+    "GET /api/domains": () => Response.json(state.domains),
+    "POST /api/domains": () => {
+      state.domains.push({ ...(body as SaveDomainInput), id: "domain", mailboxCount: 0 });
+      return noContent();
+    },
+    "DELETE /api/domains/domain": () => failure(409),
+    "POST /api/mailboxes": () => linkMailbox(state, body as LinkMailboxInput),
+    "PUT /api/mailboxes/support/access": () =>
+      setAccess(state, (body as { access: MailboxAccess[] }).access),
+    "DELETE /api/mailboxes/support": () => {
+      state.mailboxes = [];
+      return noContent();
+    },
+    "POST /api/users": () => inviteUser(state, body as ManagedUser),
+  };
+  return routes[route]?.();
+}

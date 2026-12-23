@@ -1,6 +1,6 @@
 import { setupCodeSchema, setupSchema } from "@hamptermail/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { z } from "zod";
+import { sendInvalidBody } from "../../lib/http.js";
 import type { SetupResult, SetupService } from "./setup.service.js";
 
 function sendResult(reply: FastifyReply, result: SetupResult, successCode: number) {
@@ -11,10 +11,6 @@ function sendResult(reply: FastifyReply, result: SetupResult, successCode: numbe
     return reply.code(401).send({ message: "Invalid setup code" });
   }
   return reply.code(successCode).send();
-}
-
-function sendInvalidBody(reply: FastifyReply, error: z.ZodError) {
-  return reply.code(400).send({ message: z.prettifyError(error) });
 }
 
 export function registerSetupRoutes(app: FastifyInstance, setup: SetupService) {

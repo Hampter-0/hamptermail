@@ -1,9 +1,8 @@
-import { APP_NAME } from "@hamptermail/shared";
-import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { ButtonLink } from "../components/ui/ButtonLink.js";
-import { SignOutButton } from "../features/auth/components/SignOutButton.js";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getSessionUser } from "../features/auth/session.api.js";
+import { listMyMailboxes } from "../features/mailboxes/mailboxes.api.js";
 import { redirectToSetupIfNeeded } from "../features/setup/setup.api.js";
+import { AppShell } from "../features/shell/components/AppShell.js";
 
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ location }) => {
@@ -14,23 +13,15 @@ export const Route = createFileRoute("/_app")({
     }
     return { user };
   },
+  loader: () => listMyMailboxes(),
   component: AppLayout,
 });
 
 function AppLayout() {
+  const { user } = Route.useRouteContext();
   return (
-    <>
-      <header className="flex h-14 items-center gap-2 border-b border-border px-4">
-        <Link to="/" className="mr-auto flex items-center gap-2 font-semibold">
-          <img src="/favicon.svg" alt="" className="size-7" />
-          {APP_NAME}
-        </Link>
-        <ButtonLink to="/settings" variant="ghost" size="sm">
-          Settings
-        </ButtonLink>
-        <SignOutButton />
-      </header>
+    <AppShell user={user} mailboxes={Route.useLoaderData()}>
       <Outlet />
-    </>
+    </AppShell>
   );
 }
