@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import type { ButtonVariant } from "../../../components/ui/Button.js";
+import type { ButtonVariant } from "../../../components/ui/button-classes.js";
 import { Dialog } from "../../../components/ui/Dialog.js";
 import { PasswordStep } from "./PasswordStep.js";
 

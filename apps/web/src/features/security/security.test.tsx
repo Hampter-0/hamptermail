@@ -18,7 +18,7 @@ vi.mock("@simplewebauthn/browser", () => ({
 async function openSecurity(state: Parameters<typeof installFakeApi>[0] = {}) {
   const api = installFakeApi(state);
   renderApp("/settings/security");
-  await screen.findByRole("heading", { name: "Security" }, slow);
+  await screen.findByRole("heading", { name: "Two-step verification" }, slow);
   return api;
 }
 
@@ -28,6 +28,16 @@ afterEach(() => {
 });
 
 describe("security settings", () => {
+  it("is the first tab under settings", async () => {
+    installFakeApi();
+    renderApp("/settings");
+
+    const tab = await screen.findByRole("link", { name: "Security" }, slow);
+    await waitFor(() => {
+      expect(tab.getAttribute("data-status")).toBe("active");
+    });
+  });
+
   it("sets up an authenticator app and shows the backup codes", async () => {
     await openSecurity();
 

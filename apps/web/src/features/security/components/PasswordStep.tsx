@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
-import { Button, type ButtonVariant } from "../../../components/ui/Button.js";
+import { Button } from "../../../components/ui/Button.js";
+import type { ButtonVariant } from "../../../components/ui/button-classes.js";
 import { FormField } from "../../../components/ui/FormField.js";
 import { ApiError } from "../../../lib/api.js";
 import { formValues } from "../../../lib/form.js";
