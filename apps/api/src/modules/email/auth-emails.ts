@@ -1,8 +1,8 @@
-import { APP_NAME } from "@hamptermail/shared";
 import type { Env } from "../../config/env.js";
 import type { AuthEmails } from "../auth/auth-emails.js";
 import { RESET_TOKEN_TTL_SECONDS } from "../auth/auth.js";
 import { describeDevice } from "../devices/device-label.js";
+import { emailBrand } from "./email-brand.js";
 import type { Mailer } from "./mailer.js";
 import { newSignInEmail } from "./templates/new-sign-in.js";
 import { passkeyAddedEmail } from "./templates/passkey-added.js";
@@ -23,11 +23,7 @@ function formatTime(date: Date) {
 }
 
 export function createAuthEmails(mailer: Mailer, env: Env): AuthEmails {
-  const brand = {
-    name: APP_NAME,
-    appUrl: env.APP_URL,
-    logoUrl: `${env.APP_URL}/email-logo.png`,
-  };
+  const brand = emailBrand(env);
 
   return {
     sendResetPassword: (user, token) =>

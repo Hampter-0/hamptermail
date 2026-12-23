@@ -1,4 +1,4 @@
-export { and, eq, sql } from "drizzle-orm";
+export { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 export { createDatabase } from "./client.js";
 export type { Database } from "./client.js";
 export { defaultMigrationsFolder } from "./migrate.js";

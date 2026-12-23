@@ -2,8 +2,11 @@ import { fastify } from "fastify";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
+import { registerDomainsRoutes } from "./modules/domains/domains.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
+import { registerMailboxesRoutes } from "./modules/mailboxes/mailboxes.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
+import { registerUsersRoutes } from "./modules/users/users.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
 import type { Services } from "./services.js";
 
@@ -17,6 +20,9 @@ export async function buildServer(
   registerHealthRoutes(app, services.health);
   registerAuthRoutes(app, services.auth);
   registerSetupRoutes(app, services.setup);
+  registerDomainsRoutes(app, services.domains, services.auth);
+  registerMailboxesRoutes(app, services.mailboxes, services.auth);
+  registerUsersRoutes(app, services.users, services.auth);
 
   if (env.WEB_DIST_DIR) {
     await registerWebApp(app, env.WEB_DIST_DIR);

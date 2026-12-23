@@ -1,0 +1,97 @@
+import { asc, eq, mailbox, mailboxAccess, mailDomain, type Database } from "@hamptermail/db";
+import type { Mailbox, MailboxAccess, MyMailbox } from "@hamptermail/shared";
+import type { MailServer } from "./check-mail-login.js";
+import { replaceAccess } from "./replace-access.js";
+
+interface NewMailbox {
+  domainId: string;
+  address: string;
+  displayName: string;
+  encryptedPassword: string;
+}
+
+export interface MailboxesRepository {
+  list: () => Promise<Mailbox[]>;
+  listForUser: (userId: string) => Promise<MyMailbox[]>;
+  find: (id: string) => Promise<{ address: string; server: MailServer } | undefined>;
+  // Returns false when the address is already linked.
+  add: (input: NewMailbox, access: MailboxAccess[]) => Promise<boolean>;
+  update: (
+    id: string,
+    input: { displayName: string; encryptedPassword?: string },
+  ) => Promise<boolean>;
+  setAccess: (id: string, access: MailboxAccess[]) => Promise<void>;
+  remove: (id: string) => Promise<boolean>;
+}
+
+export function createMailboxesRepository(db: Database): MailboxesRepository {
+  return {
+    list: async () => {
+      const mailboxes = await db
+        .select({ id: mailbox.id, address: mailbox.address, displayName: mailbox.displayName })
+        .from(mailbox)
+        .orderBy(asc(mailbox.address));
+      const access = await db.select().from(mailboxAccess);
+      return mailboxes.map((item) => ({
+        ...item,
+        access: access.filter((row) => row.mailboxId === item.id),
+      }));
+    },
+    listForUser: async (userId) => {
+      const rows = await db
+        .select({ mailbox, rights: mailboxAccess })
+        .from(mailboxAccess)
+        .innerJoin(mailbox, eq(mailbox.id, mailboxAccess.mailboxId))
+        .where(eq(mailboxAccess.userId, userId))
+        .orderBy(asc(mailbox.address));
+      return rows.map(({ mailbox: { id, address, displayName }, rights }) => ({
+        id,
+        address,
+        displayName,
+        rights: {
+          canSend: rights.canSend,
+          canDelete: rights.canDelete,
+          canManageFolders: rights.canManageFolders,
+          canManageSettings: rights.canManageSettings,
+        },
+      }));
+    },
+    find: async (id) => {
+      const [found] = await db
+        .select({ address: mailbox.address, server: mailDomain })
+        .from(mailbox)
+        .innerJoin(mailDomain, eq(mailDomain.id, mailbox.domainId))
+        .where(eq(mailbox.id, id));
+      return found;
+    },
+    add: (input, access) =>
+      db.transaction(async (tx) => {
+        const [added] = await tx
+          .insert(mailbox)
+          .values(input)
+          .onConflictDoNothing()
+          .returning({ id: mailbox.id });
+        if (!added) {
+          return false;
+        }
+        await replaceAccess(tx, added.id, access);
+        return true;
+      }),
+    update: async (id, input) => {
+      const updated = await db
+        .update(mailbox)
+        .set(input)
+        .where(eq(mailbox.id, id))
+        .returning({ id: mailbox.id });
+      return updated.length > 0;
+    },
+    setAccess: (id, access) => db.transaction((tx) => replaceAccess(tx, id, access)),
+    remove: async (id) => {
+      const removed = await db
+        .delete(mailbox)
+        .where(eq(mailbox.id, id))
+        .returning({ id: mailbox.id });
+      return removed.length > 0;
+    },
+  };
+}

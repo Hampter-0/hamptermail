@@ -15,6 +15,13 @@
       "when": 1798059500823,
       "tag": "0001_two-factor-and-passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798062039576,
+      "tag": "0002_mailboxes",
+      "breakpoints": true
     }
   ]
 }

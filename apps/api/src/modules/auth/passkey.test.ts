@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createAuthenticator } from "../../testing/authenticator.js";
-import type { Mailer } from "../email/mailer.js";
+import type { Connections } from "../../services.js";
 import { createTestServer, testEnv } from "../../testing/test-server.js";
 import {
   cookieHeader,
@@ -14,8 +14,8 @@ let server: Awaited<ReturnType<typeof createTestServer>>;
 let cookie: string;
 let authenticator: ReturnType<typeof createAuthenticator>;
 
-async function startServer(mailer?: Mailer) {
-  server = await createTestServer({}, testEnv, mailer);
+async function startServer(connections: Partial<Connections> = {}) {
+  server = await createTestServer({}, testEnv, connections);
   await createAdmin(server);
   cookie = cookieHeader((await signIn(server.app)).headers["set-cookie"]);
   authenticator = createAuthenticator(testEnv.APP_URL);
@@ -85,7 +85,7 @@ describe("passkeys", () => {
 
   it("still adds one when the email can't be sent", async () => {
     await server.app.close();
-    await startServer({ send: () => Promise.reject(new Error("mail server is down")) });
+    await startServer({ mailer: { send: () => Promise.reject(new Error("mail server is down")) } });
 
     expect((await addPasskey()).statusCode).toBe(200);
     expect((await signInWithPasskey()).statusCode).toBe(200);
