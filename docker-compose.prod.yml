@@ -1,6 +1,6 @@
 # Production setup: Hamptermail and its database. Run with
 #   docker compose -f docker-compose.prod.yml up -d --build
-# after setting POSTGRES_PASSWORD in a .env file next to this one.
+# after setting POSTGRES_PASSWORD and AUTH_SECRET in a .env file next to this one.
 name: hamptermail
 
 services:
@@ -11,6 +11,16 @@ services:
     environment:
       DATABASE_URL: postgres://hamptermail:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/hamptermail
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     ports:
       - "${HAMPTERMAIL_PORT:-3000}:3000"
     depends_on:

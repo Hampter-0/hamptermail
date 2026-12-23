@@ -19,10 +19,12 @@ Requirements: Node.js 24, pnpm (`corepack enable`), Docker.
 ```sh
 pnpm install
 cp .env.example .env
-docker compose up -d                 # Postgres
+docker compose up -d                 # Postgres, and Mailpit to catch emails
 pnpm --filter @hamptermail/api dev   # http://localhost:3100
 pnpm --filter @hamptermail/web dev   # http://localhost:5180, proxies /api to the API
 ```
+
+On the first start the API prints a setup code. Open http://localhost:5180 and enter it to create the admin account. Emails sent in development end up in Mailpit at http://localhost:8026.
 
 The API runs pending database migrations when it starts. After changing a table in `packages/db/src/schema`, generate a migration and commit it:
 
@@ -45,10 +47,22 @@ Hamptermail ships as one image: the API also serves the web app. Published image
 
 ```sh
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env
 docker compose -f docker-compose.prod.yml up -d --build   # http://localhost:3000
 ```
 
-Set `HAMPTERMAIL_PORT` in `.env` to use another port.
+Then find the setup code with `docker compose -f docker-compose.prod.yml logs hamptermail` and create the admin account in your browser.
+
+Settings that go in `.env`:
+
+| Setting                                                             | What it does                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `APP_URL`                                                           | The address people open, such as `https://mail.example.com`. Sign-in only works on this address. |
+| `HAMPTERMAIL_PORT`                                                  | The port on your server, 3000 by default.                                                        |
+| `TRUST_PROXY`                                                       | Set to `true` behind a reverse proxy, so sign-in limits apply per visitor.                       |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Used for system emails, such as password resets.                                                 |
+
+Use an email address outside this mail server for the admin account, so a reset link still reaches you when you can't sign in.
 
 ## Contributing
 

@@ -1,7 +1,9 @@
 import { fastify } from "fastify";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
+import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
+import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
 import type { Services } from "./services.js";
 
@@ -10,9 +12,11 @@ export async function buildServer(
   services: Services,
   logger: Logger = createLogger(env),
 ) {
-  const app = fastify({ loggerInstance: logger });
+  const app = fastify({ loggerInstance: logger, trustProxy: env.TRUST_PROXY });
 
   registerHealthRoutes(app, services.health);
+  registerAuthRoutes(app, services.auth);
+  registerSetupRoutes(app, services.setup);
 
   if (env.WEB_DIST_DIR) {
     await registerWebApp(app, env.WEB_DIST_DIR);

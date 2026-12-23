@@ -3,6 +3,7 @@ import { parseEnv } from "./env.js";
 
 const required = {
   DATABASE_URL: "postgres://hamptermail:hamptermail@localhost:5432/hamptermail",
+  AUTH_SECRET: "test-secret-that-is-at-least-32-characters-long",
 };
 
 describe("parseEnv", () => {
@@ -12,6 +13,9 @@ describe("parseEnv", () => {
       HOST: "0.0.0.0",
       PORT: 3000,
       LOG_LEVEL: "info",
+      APP_URL: "http://localhost:3000",
+      TRUST_PROXY: false,
+      SMTP_PORT: 587,
       ...required,
     });
   });
@@ -29,6 +33,18 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ DATABASE_URL: "mysql://localhost/hamptermail" })).toThrow(
       /DATABASE_URL/,
     );
+  });
+
+  it("requires a long auth secret", () => {
+    expect(() => parseEnv({ ...required, AUTH_SECRET: "short" })).toThrow(/AUTH_SECRET/);
+  });
+
+  it("reads flags and leaves empty ones unset", () => {
+    const env = parseEnv({ ...required, TRUST_PROXY: "true", SMTP_SECURE: "" });
+
+    expect(env.TRUST_PROXY).toBe(true);
+    expect(env.SMTP_SECURE).toBeUndefined();
+    expect(() => parseEnv({ ...required, TRUST_PROXY: "yes" })).toThrow(/TRUST_PROXY/);
   });
 
   it("treats an empty web folder as unset", () => {
