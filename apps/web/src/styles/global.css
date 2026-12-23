@@ -1,18 +1,21 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 
-/* neutral greys, so the blue from the logo is the only colour that stands out */
+/* the same colours as Devidian */
 @theme {
-  --color-bg: #0f0f0f;
-  --color-panel: #171717;
-  --color-panel-raised: #212121;
-  --color-border: #2e2e2e;
-  --color-text: #ededed;
-  --color-text-muted: #949494;
-  --color-accent: #1277d6;
-  --color-accent-soft: #6cb6ff;
-  --color-danger: #f87171;
-  --color-success: #4ade80;
+  --color-bg: #1c1c1c;
+  --color-panel: #212121;
+  --color-panel-raised: #2a2a2a;
+  --color-border: #333333;
+  --color-text: #f4f2fa;
+  --color-text-muted: #a3a3a3;
+  --color-accent: #7c5cff;
+  --color-accent-strong: #4c27c4;
+  --color-accent-deep: #2a1270;
+  --color-accent-pale: #e6ddff;
+  --color-accent-soft: #b9a2ff;
+  --color-danger: #f0566a;
+  --color-success: #3ecf8e;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
@@ -24,5 +27,13 @@
 
   body {
     @apply bg-bg font-sans text-text antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/40;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }

@@ -29,7 +29,7 @@ export function inviteEmail({
     button("Choose a password", url),
     paragraph(expiry),
     subcopy(
-      `If the button doesn't work, copy this link into your browser:<br><a href="${link}" style="color:#0284c7;">${link}</a>`,
+      `If the button doesn't work, copy this link into your browser:<br><a href="${link}" style="color:#7c5cff;">${link}</a>`,
     ),
   ].join("\n");
 

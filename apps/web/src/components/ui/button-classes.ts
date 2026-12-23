@@ -1,7 +1,8 @@
 import { cn } from "../../lib/cn.js";
 
 const variants = {
-  primary: "border border-white/10 bg-accent text-white hover:bg-accent/90 active:bg-accent/80",
+  primary:
+    "border border-white/10 bg-accent text-white shadow-sm shadow-accent-deep/40 hover:bg-accent/90 active:bg-accent-strong",
   secondary:
     "border border-border bg-panel-raised text-text hover:border-text-muted/30 hover:bg-border/70",
   ghost: "text-text-muted hover:bg-panel-raised hover:text-text",

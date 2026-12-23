@@ -69,7 +69,7 @@ export function LoginForm({ onSignedIn, onTwoFactor }: LoginFormProps) {
         autoComplete="current-password"
         error={errors.password}
         labelAction={
-          <Link to="/forgot-password" className="text-sm text-accent-soft hover:text-text">
+          <Link to="/forgot-password" className="text-sm text-accent-soft hover:text-accent-pale">
             Forgot password?
           </Link>
         }

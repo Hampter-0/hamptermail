@@ -9,9 +9,7 @@ export function AppShell({ children, ...sidebar }: SidebarProps & { children: Re
       <aside className="hidden w-60 shrink-0 md:block">
         <Sidebar {...sidebar} />
       </aside>
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto border-t border-border bg-panel md:my-2 md:mr-2 md:rounded-xl md:border">
-        {children}
-      </main>
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-10">{children}</main>
     </div>
   );
 }

@@ -9,7 +9,7 @@ export function MailboxLinks({ mailboxes }: { mailboxes: MyMailbox[] }) {
   }
   return (
     <details open className="group">
-      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-2.5 pb-1.5 text-xs text-text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-2 pb-1.5 text-xs text-text-muted hover:text-text [&::-webkit-details-marker]:hidden">
         <ChevronDown className="size-4 -rotate-90 transition-transform group-open:rotate-0" />
         Mailboxes
       </summary>

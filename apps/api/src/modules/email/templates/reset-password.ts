@@ -27,7 +27,7 @@ export function resetPasswordEmail({
     button("Reset password", url),
     paragraph(`${expiry} ${ignore}`),
     subcopy(
-      `If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(url)}" style="color:#0284c7;">${escapeHtml(url)}</a>`,
+      `If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(url)}" style="color:#7c5cff;">${escapeHtml(url)}</a>`,
     ),
   ].join("\n");
 

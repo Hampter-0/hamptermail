@@ -19,7 +19,7 @@ export function MobileSidebar(props: SidebarProps) {
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-1 px-2 md:hidden">
+    <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2 md:hidden">
       <Dialog.Root open={openedAt === pathname} onOpenChange={changeOpen}>
         <Dialog.Trigger asChild>
           <Button variant="ghost" size="icon" aria-label="Open menu">
@@ -30,7 +30,7 @@ export function MobileSidebar(props: SidebarProps) {
           <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
           <Dialog.Content
             aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-bg"
+            className="fixed inset-y-0 left-0 z-50 w-72 shadow-2xl shadow-black/50"
           >
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
             <Sidebar {...props} />

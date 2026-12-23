@@ -22,7 +22,7 @@ export function HomePage({ user, mailboxes }: { user: SessionUser; mailboxes: My
   return (
     <>
       <PageHeader title={`Hi ${user.name}`} description="The mailboxes you can use." />
-      <div className="px-5 pb-8 md:px-8">{content}</div>
+      <div className="px-6 md:px-10">{content}</div>
     </>
   );
 }

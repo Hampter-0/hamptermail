@@ -1,8 +1,8 @@
 import type { MyMailbox, SessionUser } from "@hamptermail/shared";
 import { Link } from "@tanstack/react-router";
-import { LayoutGrid, Settings } from "lucide-react";
+import { Home, Settings } from "lucide-react";
 import { navItemClasses } from "../../../components/ui/nav-item-classes.js";
-import { SignOutButton } from "../../auth/components/SignOutButton.js";
+import { UserMenu } from "../../auth/components/UserMenu.js";
 import { Brand } from "./Brand.js";
 import { MailboxLinks } from "./MailboxLinks.js";
 
@@ -13,23 +13,21 @@ export interface SidebarProps {
 
 export function Sidebar({ user, mailboxes }: SidebarProps) {
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto px-2.5 py-4">
+    <div className="flex h-full flex-col gap-5 overflow-y-auto border-r border-border bg-panel p-3">
       <Brand />
-      <nav aria-label="Main" className="space-y-0.5">
+      <nav aria-label="Main" className="flex flex-col gap-0.5">
         <Link to="/" activeOptions={{ exact: true }} className={navItemClasses}>
-          <LayoutGrid /> Overview
-        </Link>
-        <Link to="/settings" className={navItemClasses}>
-          <Settings /> Settings
+          <Home /> Overview
         </Link>
       </nav>
       <MailboxLinks mailboxes={mailboxes} />
-      <div className="mt-auto space-y-0.5 border-t border-border pt-3">
-        <div className="px-2.5 pb-1.5">
-          <p className="truncate text-sm">{user.name}</p>
-          <p className="truncate text-xs text-text-muted">{user.email}</p>
+      <div className="mt-auto">
+        <Link to="/settings" className={navItemClasses}>
+          <Settings /> Settings
+        </Link>
+        <div className="mt-2 border-t border-border pt-2">
+          <UserMenu user={user} />
         </div>
-        <SignOutButton />
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export function Switch({ label, hint, ...props }: SwitchProps) {
         id={id}
         type="checkbox"
         role="switch"
-        className="relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-border transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:transition-transform checked:bg-accent checked:before:translate-x-4 focus-visible:ring-3 focus-visible:ring-accent/30 focus-visible:outline-none"
+        className="relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-white/15 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:transition-transform checked:bg-accent checked:before:translate-x-4 focus-visible:ring-3 focus-visible:ring-accent/30 focus-visible:outline-none"
         {...props}
       />
     </div>

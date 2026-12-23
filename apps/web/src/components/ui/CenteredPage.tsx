@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card } from "./Card.js";
 
 interface CenteredPageProps {
   title: string;
@@ -8,16 +9,16 @@ interface CenteredPageProps {
 
 export function CenteredPage({ title, description, children }: CenteredPageProps) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
-        <div className="mb-9 flex flex-col items-center gap-7 text-center">
-          <img src="/favicon.svg" alt="" className="size-24" />
-          <div className="space-y-2">
-            <h1 className="text-3xl font-normal tracking-tight">{title}</h1>
+        <div className="mb-8 flex flex-col items-center gap-4 text-center">
+          <img src="/favicon.svg" alt="" className="size-14" />
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
             {description && <p className="text-sm text-text-muted">{description}</p>}
           </div>
         </div>
-        {children}
+        {children && <Card className="p-6">{children}</Card>}
       </div>
     </main>
   );

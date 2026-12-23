@@ -8,7 +8,7 @@ export function MailboxPage({ mailbox }: { mailbox: MyMailbox }) {
   return (
     <>
       <PageHeader title={mailbox.displayName} description={mailbox.address} />
-      <div className="px-5 pb-8 md:px-8">
+      <div className="px-6 md:px-10">
         <EmptyState
           icon={<MailOpen />}
           title="Linked and ready"
