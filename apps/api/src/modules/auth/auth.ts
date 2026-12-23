@@ -1,5 +1,13 @@
 import { APP_NAME, PASSWORD_MIN_LENGTH } from "@hamptermail/shared";
-import { account, session, user, verification, type Database } from "@hamptermail/db";
+import {
+  account,
+  passkey,
+  session,
+  twoFactor,
+  user,
+  verification,
+  type Database,
+} from "@hamptermail/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
@@ -7,8 +15,19 @@ import type { Env } from "../../config/env.js";
 import type { DevicesRepository } from "../devices/devices.repository.js";
 import type { AuthEmails } from "./auth-emails.js";
 import { newDeviceNotice } from "./new-device.js";
+import { authPlugins } from "./plugins.js";
+import { securityNotices } from "./security-notices.js";
 
 export const RESET_TOKEN_TTL_SECONDS = 60 * 60;
+
+function afterHooks(emails: AuthEmails, devices: DevicesRepository) {
+  const notices = securityNotices(emails);
+  const newDevice = newDeviceNotice(devices, emails);
+  return createAuthMiddleware(async (ctx) => {
+    await notices(ctx);
+    await newDevice(ctx);
+  });
+}
 
 export function createAuth(db: Database, env: Env, emails: AuthEmails, devices: DevicesRepository) {
   return betterAuth({
@@ -19,7 +38,7 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, devices: 
     trustedOrigins: [env.APP_URL],
     database: drizzleAdapter(db, {
       provider: "pg",
-      schema: { user, session, account, verification },
+      schema: { user, session, account, verification, twoFactor, passkey },
     }),
     user: {
       additionalFields: {
@@ -36,7 +55,8 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, devices: 
       sendResetPassword: ({ user, token }) => emails.sendResetPassword(user, token),
       onPasswordReset: ({ user }) => emails.sendPasswordChanged(user),
     },
-    hooks: { after: createAuthMiddleware(newDeviceNotice(devices, emails)) },
+    hooks: { after: afterHooks(emails, devices) },
+    plugins: authPlugins(),
     advanced: { database: { generateId: "uuid" } },
     telemetry: { enabled: false },
   });

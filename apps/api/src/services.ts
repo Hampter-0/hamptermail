@@ -4,6 +4,7 @@ import type { Logger } from "./config/logger.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createDevicesRepository } from "./modules/devices/devices.repository.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
+import { createSafeMailer } from "./modules/email/safe-mailer.js";
 import { createMailer } from "./modules/email/create-mailer.js";
 import type { Mailer } from "./modules/email/mailer.js";
 import { createHealthRepository } from "./modules/health/health.repository.js";
@@ -25,7 +26,12 @@ export function createServices(
   mailer: Mailer = createMailer(env, logger),
 ): Services {
   return {
-    auth: createAuth(db, env, createAuthEmails(mailer, env), createDevicesRepository(db)),
+    auth: createAuth(
+      db,
+      env,
+      createAuthEmails(createSafeMailer(mailer, logger), env),
+      createDevicesRepository(db),
+    ),
     health: createHealthService(createHealthRepository(db)),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
   };

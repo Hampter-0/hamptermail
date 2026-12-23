@@ -21,12 +21,15 @@ export interface SmtpSettings {
   password?: string;
 }
 
+// Nodemailer waits minutes by default, and signing in would wait with it.
+const timeouts = { connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 };
+
 export function smtpTransportOptions({ host, port, secure, user, password }: SmtpSettings) {
   let auth: { user: string; pass: string } | undefined;
   if (user) {
     auth = { user, pass: password ?? "" };
   }
-  return { host, port, secure: secure ?? port === 465, auth };
+  return { host, port, secure: secure ?? port === 465, auth, ...timeouts };
 }
 
 export function createSmtpMailer(settings: SmtpSettings, from: string): Mailer {

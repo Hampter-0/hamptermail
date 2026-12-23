@@ -13,5 +13,7 @@ export interface SignInDetails {
 export interface AuthEmails {
   sendResetPassword: (user: AuthEmailUser, token: string) => Promise<void>;
   sendPasswordChanged: (user: AuthEmailUser) => Promise<void>;
+  sendTwoFactorDisabled: (user: AuthEmailUser) => Promise<void>;
+  sendPasskeyAdded: (user: AuthEmailUser) => Promise<void>;
   sendNewSignIn: (user: AuthEmailUser, session: SignInDetails) => Promise<void>;
 }

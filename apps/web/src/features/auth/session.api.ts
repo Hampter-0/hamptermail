@@ -4,6 +4,8 @@ import { apiFetch } from "../../lib/api.js";
 
 const sessionResponseSchema = z.object({ user: sessionUserSchema }).nullable();
 
+const signInResponseSchema = z.object({ twoFactorRedirect: z.boolean().default(false) });
+
 // Only a signed-in user is cached; "signed out" is always rechecked so a fresh sign-in is seen.
 let cachedUser: SessionUser | undefined;
 
@@ -16,9 +18,11 @@ export async function getSessionUser() {
   return cachedUser;
 }
 
+// Says whether a code is still needed to finish signing in.
 export async function signIn(input: SignInInput) {
   cachedUser = undefined;
-  await apiFetch("/api/auth/sign-in/email", "POST", input);
+  const response = await apiFetch("/api/auth/sign-in/email", "POST", input);
+  return signInResponseSchema.parse(await response.json()).twoFactorRedirect;
 }
 
 export async function signOut() {

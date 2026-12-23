@@ -16,6 +16,10 @@ export function newDeviceNotice(
     if (!created || isAPIError(ctx.context.returned)) {
       return;
     }
+    // With two-step verification this session is dropped; the one after the code counts.
+    if (ctx.path === "/sign-in/email" && created.user.twoFactorEnabled) {
+      return;
+    }
     const cookie = ctx.context.createAuthCookie(DEVICE_COOKIE, { maxAge: ONE_YEAR_SECONDS });
     const deviceId = await ctx.getSignedCookie(cookie.name, ctx.context.secret);
     const userId = created.user.id;
