@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SecurityPage } from "../../features/security/components/SecurityPage.js";
-import { listPasskeys } from "../../features/security/passkeys.api.js";
+import { SecurityPage } from "../../../features/security/components/SecurityPage.js";
+import { listPasskeys } from "../../../features/security/passkeys.api.js";
 
 export const Route = createFileRoute("/_app/settings/security")({
   staticData: { title: "Security" },

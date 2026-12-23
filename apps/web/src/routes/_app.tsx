@@ -1,5 +1,6 @@
 import { APP_NAME } from "@hamptermail/shared";
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
+import { ButtonLink } from "../components/ui/ButtonLink.js";
 import { SignOutButton } from "../features/auth/components/SignOutButton.js";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { redirectToSetupIfNeeded } from "../features/setup/setup.api.js";
@@ -24,9 +25,9 @@ function AppLayout() {
           <img src="/favicon.svg" alt="" className="size-7" />
           {APP_NAME}
         </Link>
-        <Link to="/settings/security" className="px-3 text-sm text-text-muted hover:text-text">
-          Security
-        </Link>
+        <ButtonLink to="/settings" variant="ghost" size="sm">
+          Settings
+        </ButtonLink>
         <SignOutButton />
       </header>
       <Outlet />

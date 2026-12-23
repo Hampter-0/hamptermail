@@ -10,11 +10,10 @@ interface SecurityPageProps {
 
 export function SecurityPage({ twoFactorEnabled, passkeys }: SecurityPageProps) {
   return (
-    <main className="mx-auto max-w-2xl space-y-8 p-6">
-      <h1 className="text-2xl font-semibold">Security</h1>
+    <div className="space-y-8">
       <TwoFactorSettings enabled={twoFactorEnabled} />
       <PasskeySettings passkeys={passkeys} />
       <ChangePasswordForm />
-    </main>
+    </div>
   );
 }

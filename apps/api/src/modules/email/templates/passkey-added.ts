@@ -11,7 +11,7 @@ export function passkeyAddedEmail({ brand, to, name }: PasskeyAddedEmail): Email
   const subject = `A passkey was added to your ${brand.name} account`;
   const notice = "A passkey was just added to your account. It can sign in without your password.";
   const warning =
-    "If this wasn't you, remove it under Security, change your password and tell your admin.";
+    "If this wasn't you, remove it under Settings > Security, change your password and tell your admin.";
   const body = [heading(`Hi ${name},`), paragraph(notice), paragraph(warning)].join("\n");
 
   return {
