@@ -14,7 +14,7 @@ export function MailboxCard({ mailbox }: { mailbox: MyMailbox }) {
     <Link
       to="/mail/$mailboxId"
       params={{ mailboxId: mailbox.id }}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-panel-raised/50 bg-linear-to-br from-accent/10 to-transparent to-40% p-4 transition-colors hover:border-text-muted/40"
+      className="flex flex-col gap-4 rounded-xl border border-border bg-panel-raised/50 p-4 transition-colors hover:border-text-muted/40"
     >
       <Inbox className="size-6 text-accent-soft" />
       <div className="min-w-0">
