@@ -31,6 +31,18 @@ export function cookieHeader(setCookie: string | string[] | undefined) {
     .join("; ");
 }
 
+// Keeps what isn't replaced, like a browser does.
+export function mergeCookies(current: string, setCookie: string | string[] | undefined) {
+  const jar = new Map<string, string>();
+  for (const pair of `${current}; ${cookieHeader(setCookie)}`.split("; ")) {
+    const [name = "", ...value] = pair.split("=");
+    if (name) {
+      jar.set(name, value.join("="));
+    }
+  }
+  return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
+}
+
 export function signIn(app: FastifyInstance, password = jane.password, cookie = "") {
   return app.inject({
     method: "POST",

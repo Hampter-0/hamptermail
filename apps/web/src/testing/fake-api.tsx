@@ -5,6 +5,7 @@ import { vi } from "vitest";
 import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { createAppRouter } from "../router.js";
+import { respondToSecurity } from "./fake-security.js";
 
 export const testPassword = "correct-horse-battery";
 
@@ -13,11 +14,14 @@ export const testUser: SessionUser = {
   name: "Jane Doe",
   email: "jane@example.com",
   role: "admin",
+  twoFactorEnabled: false,
 };
 
-interface FakeApiState {
+export interface FakeApiState {
   setupRequired: boolean;
   signedIn: boolean;
+  twoFactorEnabled: boolean;
+  passkeys: { id: string; name: string; createdAt: string }[];
   requests: { route: string; body: unknown }[];
 }
 
@@ -28,13 +32,16 @@ function parseBody(init: RequestInit) {
   return JSON.parse(init.body) as unknown;
 }
 
-function failure(status: number) {
-  return Response.json({ message: "Nope" }, { status });
+export function failure(status: number, code?: string) {
+  return Response.json({ message: "Nope", code }, { status });
 }
 
 function signIn(state: FakeApiState, body: unknown) {
   if ((body as { password: string }).password !== testPassword) {
     return failure(401);
+  }
+  if (state.twoFactorEnabled) {
+    return Response.json({ twoFactorRedirect: true });
   }
   state.signedIn = true;
   return Response.json({});
@@ -51,10 +58,14 @@ function sessionBody(state: FakeApiState) {
   if (!state.signedIn) {
     return null;
   }
-  return { user: testUser };
+  return { user: { ...testUser, twoFactorEnabled: state.twoFactorEnabled } };
 }
 
 function respond(state: FakeApiState, route: string, body: unknown) {
+  const securityResponse = respondToSecurity(state, route, body);
+  if (securityResponse) {
+    return securityResponse;
+  }
   const routes: Record<string, (() => Response) | undefined> = {
     "GET /api/setup": () => Response.json({ required: state.setupRequired }),
     "POST /api/setup/verify": () => new Response(null, { status: 204 }),
@@ -76,7 +87,14 @@ function respond(state: FakeApiState, route: string, body: unknown) {
 
 // Replaces fetch with a tiny in-memory API and forgets what earlier tests cached.
 export function installFakeApi(initial: Partial<FakeApiState> = {}) {
-  const state: FakeApiState = { setupRequired: false, signedIn: true, requests: [], ...initial };
+  const state: FakeApiState = {
+    setupRequired: false,
+    signedIn: true,
+    twoFactorEnabled: false,
+    passkeys: [],
+    requests: [],
+    ...initial,
+  };
   clearSessionCache();
   clearSetupStatusCache();
   vi.stubGlobal("fetch", (path: string, init: RequestInit = {}) => {

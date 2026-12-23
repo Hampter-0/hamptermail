@@ -24,6 +24,9 @@ function AppLayout() {
           <img src="/favicon.svg" alt="" className="size-7" />
           {APP_NAME}
         </Link>
+        <Link to="/settings/security" className="px-3 text-sm text-text-muted hover:text-text">
+          Security
+        </Link>
         <SignOutButton />
       </header>
       <Outlet />

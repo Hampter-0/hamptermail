@@ -18,18 +18,30 @@ export const signInSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
+function passwordsMatch(input: { password: string; confirmPassword: string }) {
+  return input.password === input.confirmPassword;
+}
+
+const mismatch = { error: "Passwords don't match", path: ["confirmPassword"] };
+
 export const resetPasswordSchema = z
   .object({ password: newPasswordSchema, confirmPassword: z.string() })
-  .refine((input) => input.password === input.confirmPassword, {
-    error: "Passwords don't match",
-    path: ["confirmPassword"],
-  });
+  .refine(passwordsMatch, mismatch);
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password"),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(passwordsMatch, mismatch);
 
 export const sessionUserSchema = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string(),
   role: roleSchema,
+  twoFactorEnabled: z.boolean().default(false),
 });
 
 export type SignInInput = z.infer<typeof signInSchema>;

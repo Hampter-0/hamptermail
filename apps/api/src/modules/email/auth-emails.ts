@@ -5,8 +5,10 @@ import { RESET_TOKEN_TTL_SECONDS } from "../auth/auth.js";
 import { describeDevice } from "../devices/device-label.js";
 import type { Mailer } from "./mailer.js";
 import { newSignInEmail } from "./templates/new-sign-in.js";
+import { passkeyAddedEmail } from "./templates/passkey-added.js";
 import { passwordChangedEmail } from "./templates/password-changed.js";
 import { resetPasswordEmail } from "./templates/reset-password.js";
+import { twoFactorDisabledEmail } from "./templates/two-factor-disabled.js";
 
 function formatTime(date: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -40,6 +42,10 @@ export function createAuthEmails(mailer: Mailer, env: Env): AuthEmails {
       ),
     sendPasswordChanged: (user) =>
       mailer.send(passwordChangedEmail({ brand, to: user.email, name: user.name })),
+    sendTwoFactorDisabled: (user) =>
+      mailer.send(twoFactorDisabledEmail({ brand, to: user.email, name: user.name })),
+    sendPasskeyAdded: (user) =>
+      mailer.send(passkeyAddedEmail({ brand, to: user.email, name: user.name })),
     sendNewSignIn: (user, session) =>
       mailer.send(
         newSignInEmail({

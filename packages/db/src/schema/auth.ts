@@ -1,4 +1,13 @@
-import { boolean, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { id, timestamps } from "./columns.js";
 
 // Field names follow Better Auth's core schema, which reads and writes these tables.
@@ -11,6 +20,7 @@ export const user = pgTable("user", {
   emailVerified: boolean().notNull().default(false),
   image: text(),
   role: userRole().notNull().default("user"),
+  twoFactorEnabled: boolean().notNull().default(false),
   ...timestamps(),
 });
 
@@ -69,5 +79,38 @@ export const verification = pgTable(
 export const knownDevice = pgTable(
   "known_device",
   { id: id(), userId: userId(), ...timestamps() },
+  (table) => [index().on(table.userId)],
+);
+
+export const twoFactor = pgTable(
+  "two_factor",
+  {
+    id: id(),
+    userId: userId(),
+    // Encrypted by Better Auth, like the backup codes.
+    secret: text().notNull(),
+    backupCodes: text().notNull(),
+    verified: boolean().notNull().default(true),
+    failedVerificationCount: integer().notNull().default(0),
+    lockedUntil: timestamp({ withTimezone: true }),
+  },
+  (table) => [index().on(table.userId)],
+);
+
+export const passkey = pgTable(
+  "passkey",
+  {
+    id: id(),
+    userId: userId(),
+    name: text(),
+    publicKey: text().notNull(),
+    credentialID: text("credential_id").notNull().unique(),
+    counter: integer().notNull(),
+    deviceType: text().notNull(),
+    backedUp: boolean().notNull(),
+    transports: text(),
+    aaguid: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
   (table) => [index().on(table.userId)],
 );

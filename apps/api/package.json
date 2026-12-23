@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.31",
     "@fastify/static": "^11.0.0",
     "@hamptermail/db": "workspace:*",
     "@hamptermail/shared": "workspace:*",
