@@ -1,19 +1,26 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { MailboxPage } from "../../features/mailboxes/components/MailboxPage.js";
-import { listMyMailboxes } from "../../features/mailboxes/mailboxes.api.js";
+import { createFileRoute, notFound, useLoaderData } from "@tanstack/react-router";
+import { MailPage } from "../../features/mail/components/MailPage.js";
+import { parseMailSearch } from "../../features/mail/mail-search.js";
 
 export const Route = createFileRoute("/_app/mail/$mailboxId")({
-  staticData: { title: "Mailbox" },
-  loader: async ({ params }) => {
-    const mailbox = (await listMyMailboxes()).find(({ id }) => id === params.mailboxId);
-    if (!mailbox) {
-      throw notFound();
-    }
-    return mailbox;
-  },
-  component: MailboxRoute,
+  staticData: { title: "Mail" },
+  validateSearch: parseMailSearch,
+  component: MailRoute,
 });
 
-function MailboxRoute() {
-  return <MailboxPage mailbox={Route.useLoaderData()} />;
+function MailRoute() {
+  const { mailboxId } = Route.useParams();
+  const place = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const mailbox = useLoaderData({ from: "/_app" }).find(({ id }) => id === mailboxId);
+  if (!mailbox) {
+    throw notFound();
+  }
+  return (
+    <MailPage
+      mailbox={mailbox}
+      place={place}
+      onChange={(change) => void navigate({ search: (previous) => ({ ...previous, ...change }) })}
+    />
+  );
 }

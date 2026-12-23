@@ -13,6 +13,8 @@ import { createSafeMailer } from "./modules/email/safe-mailer.js";
 import { createUserEmails } from "./modules/email/user-emails.js";
 import { createHealthRepository } from "./modules/health/health.repository.js";
 import { createHealthService, type HealthService } from "./modules/health/health.service.js";
+import { createImapMailStore, type MailStore } from "./modules/mail/mail-store.js";
+import { createMailService, type MailService } from "./modules/mail/mail.service.js";
 import { checkMailLogin, type CheckMailLogin } from "./modules/mailboxes/check-mail-login.js";
 import { createMailboxesRepository } from "./modules/mailboxes/mailboxes.repository.js";
 import {
@@ -30,6 +32,7 @@ export interface Services {
   auth: Auth;
   domains: DomainsService;
   health: HealthService;
+  mail: MailService;
   mailboxes: MailboxesService;
   setup: SetupService;
   users: UsersService;
@@ -39,6 +42,7 @@ export interface Services {
 export interface Connections {
   mailer: Mailer;
   checkLogin: CheckMailLogin;
+  mailStore: MailStore;
 }
 
 export function createServices(
@@ -50,15 +54,22 @@ export function createServices(
   const mailer = createSafeMailer(connections.mailer ?? createMailer(env, logger), logger);
   const auth = createAuth(db, env, createAuthEmails(mailer, env), createDevicesRepository(db));
   const domains = createDomainsRepository(db);
+  const mailboxes = createMailboxesRepository(db);
+  const passwords = createSecretBox(env.AUTH_SECRET, "mailbox-passwords");
 
   return {
     auth,
     domains: createDomainsService(domains),
     health: createHealthService(createHealthRepository(db)),
+    mail: createMailService({
+      mailboxes,
+      passwords,
+      store: connections.mailStore ?? createImapMailStore(),
+    }),
     mailboxes: createMailboxesService({
-      repository: createMailboxesRepository(db),
+      repository: mailboxes,
       domains,
-      passwords: createSecretBox(env.AUTH_SECRET, "mailbox-passwords"),
+      passwords,
       checkLogin: connections.checkLogin ?? checkMailLogin,
     }),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),

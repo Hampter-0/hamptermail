@@ -1,4 +1,4 @@
-import { asc, eq, mailbox, mailboxAccess, mailDomain, type Database } from "@hamptermail/db";
+import { and, asc, eq, mailbox, mailboxAccess, mailDomain, type Database } from "@hamptermail/db";
 import type { Mailbox, MailboxAccess, MyMailbox } from "@hamptermail/shared";
 import type { MailServer } from "./check-mail-login.js";
 import { replaceAccess } from "./replace-access.js";
@@ -10,10 +10,19 @@ interface NewMailbox {
   encryptedPassword: string;
 }
 
+export interface ReadableMailbox {
+  id: string;
+  address: string;
+  encryptedPassword: string;
+  server: MailServer;
+}
+
 export interface MailboxesRepository {
   list: () => Promise<Mailbox[]>;
   listForUser: (userId: string) => Promise<MyMailbox[]>;
   find: (id: string) => Promise<{ address: string; server: MailServer } | undefined>;
+  // Undefined when the mailbox isn't there, or isn't shared with this user.
+  findReadable: (id: string, userId: string) => Promise<ReadableMailbox | undefined>;
   // Returns false when the address is already linked.
   add: (input: NewMailbox, access: MailboxAccess[]) => Promise<boolean>;
   update: (
@@ -62,6 +71,20 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
         .from(mailbox)
         .innerJoin(mailDomain, eq(mailDomain.id, mailbox.domainId))
         .where(eq(mailbox.id, id));
+      return found;
+    },
+    findReadable: async (id, userId) => {
+      const [found] = await db
+        .select({
+          id: mailbox.id,
+          address: mailbox.address,
+          encryptedPassword: mailbox.encryptedPassword,
+          server: mailDomain,
+        })
+        .from(mailboxAccess)
+        .innerJoin(mailbox, eq(mailbox.id, mailboxAccess.mailboxId))
+        .innerJoin(mailDomain, eq(mailDomain.id, mailbox.domainId))
+        .where(and(eq(mailboxAccess.mailboxId, id), eq(mailboxAccess.userId, userId)));
       return found;
     },
     add: (input, access) =>

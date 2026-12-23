@@ -1,4 +1,4 @@
-import type { Domain, Mailbox, ManagedUser, Role, SessionUser } from "@hamptermail/shared";
+import type { Domain, Mailbox, ManagedUser, Message, Role, SessionUser } from "@hamptermail/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
@@ -6,6 +6,7 @@ import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { createAppRouter } from "../router.js";
 import { respondToAdmin } from "./fake-admin.js";
+import { respondToMail } from "./fake-mail.js";
 import { respondToSecurity } from "./fake-security.js";
 
 export const testPassword = "correct-horse-battery";
@@ -27,6 +28,8 @@ export interface FakeApiState {
   users: ManagedUser[];
   domains: Domain[];
   mailboxes: Mailbox[];
+  messages: Message[];
+  mailProblem?: string;
   requests: { route: string; body: unknown }[];
 }
 
@@ -67,7 +70,10 @@ function sessionBody(state: FakeApiState) {
 }
 
 function respond(state: FakeApiState, route: string, body: unknown) {
-  const special = respondToSecurity(state, route, body) ?? respondToAdmin(state, route, body);
+  const special =
+    respondToSecurity(state, route, body) ??
+    respondToAdmin(state, route, body) ??
+    respondToMail(state, route, body);
   if (special) {
     return special;
   }
@@ -101,6 +107,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     users: [{ ...testUser, pending: false }],
     domains: [],
     mailboxes: [],
+    messages: [],
     requests: [],
     ...initial,
   };
