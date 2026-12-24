@@ -25,10 +25,14 @@ ENV NODE_ENV=production \
     WEB_DIST_DIR=/app/web \
     MIGRATIONS_DIR=/app/migrations
 
-# The API is bundled into a single file, so the image needs no node_modules.
+# Everything is bundled, so the image needs no node_modules.
 COPY --from=build --chown=node:node /app/apps/api/dist ./
 COPY --from=build --chown=node:node /app/apps/web/dist ./web
 COPY --from=build --chown=node:node /app/packages/db/migrations ./migrations
+
+# The rescue tool: docker compose exec hamptermail hamptermail
+RUN printf '#!/bin/sh\nexec node --enable-source-maps /app/cli.js "$@"\n' > /usr/local/bin/hamptermail \
+    && chmod +x /usr/local/bin/hamptermail
 
 USER node
 EXPOSE 3000

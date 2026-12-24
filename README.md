@@ -80,11 +80,20 @@ These go in `.env`. Run `docker compose up -d` again after a change.
 | `TRUST_PROXY`                                                       | Set to `true` behind a reverse proxy, so sign-in limits apply per visitor.                       |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Used for system emails, such as password resets and sign-in codes.                               |
 
-Someone who can't get their sign-in codes anymore, because the mail server is down for example, gets in with only their password after this:
+### Locked out
+
+Forgot your password, or lost the phone with your codes? Get back in from the server, in the folder with your `docker-compose.yml`:
 
 ```sh
-docker compose exec postgres psql -U hamptermail -c "update \"user\" set two_factor_enabled = false where email = 'you@example.com'"
+docker compose exec hamptermail hamptermail                              # shows every command
+docker compose exec hamptermail hamptermail users                        # who there is
+docker compose exec hamptermail hamptermail reset-password you@example.com
+docker compose exec hamptermail hamptermail disable-2fa you@example.com
+docker compose exec hamptermail hamptermail reset you@example.com        # all of it at once
+docker compose exec hamptermail hamptermail make-admin you@example.com
 ```
+
+`reset` turns off two-step verification, removes passkeys, signs out every browser and gives you a link to choose a new password. Mailboxes, mail and settings stay as they are.
 
 ### Updating and backups
 
