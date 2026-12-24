@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Hampter-0/hamptermail/compare/v0.4.0...v0.5.0) (2026-12-24)
+
+
+### Features
+
+* import and export contacts as vCard ([#22](https://github.com/Hampter-0/hamptermail/issues/22)) ([96b2acc](https://github.com/Hampter-0/hamptermail/commit/96b2acc56da4856e585b23bd534edf15e50d7e1f))
+
 ## [0.4.0](https://github.com/Hampter-0/hamptermail/compare/v0.3.0...v0.4.0) (2026-12-24)
 
 
