@@ -17,6 +17,19 @@ export const addContactSchema = updateContactSchema.extend({
   mailboxId: z.uuid().nullable(),
 });
 
+export const MAX_IMPORTED_CONTACTS = 5000;
+
+export const importContactsSchema = z.object({
+  mailboxId: z.uuid().nullable(),
+  contacts: z
+    .array(updateContactSchema)
+    .min(1, "Pick a file with contacts first")
+    .max(MAX_IMPORTED_CONTACTS, `You can import ${String(MAX_IMPORTED_CONTACTS)} at a time`),
+});
+
+// The others were already there.
+export const importedContactsSchema = z.object({ added: z.number() });
+
 export const contactSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -34,5 +47,7 @@ export const suggestionSchema = mailAddressSchema.extend({
 
 export type UpdateContactInput = z.infer<typeof updateContactSchema>;
 export type AddContactInput = z.infer<typeof addContactSchema>;
+export type ImportContactsInput = z.infer<typeof importContactsSchema>;
+export type ImportedContacts = z.infer<typeof importedContactsSchema>;
 export type Contact = z.infer<typeof contactSchema>;
 export type Suggestion = z.infer<typeof suggestionSchema>;

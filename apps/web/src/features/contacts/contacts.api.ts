@@ -1,7 +1,9 @@
 import {
   contactSchema,
+  importedContactsSchema,
   suggestionSchema,
   type AddContactInput,
+  type ImportContactsInput,
   type UpdateContactInput,
 } from "@hamptermail/shared";
 import { z } from "zod";
@@ -14,6 +16,11 @@ export async function listContacts() {
 
 export async function addContact(input: AddContactInput) {
   await apiFetch("/api/contacts", "POST", input);
+}
+
+export async function importContacts(input: ImportContactsInput) {
+  const response = await apiFetch("/api/contacts/import", "POST", input);
+  return importedContactsSchema.parse(await response.json());
 }
 
 export async function updateContact(id: string, input: UpdateContactInput) {

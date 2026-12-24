@@ -9,7 +9,12 @@ import {
   or,
   type Database,
 } from "@hamptermail/db";
-import type { AddContactInput, Contact, UpdateContactInput } from "@hamptermail/shared";
+import type {
+  AddContactInput,
+  Contact,
+  ImportContactsInput,
+  UpdateContactInput,
+} from "@hamptermail/shared";
 
 export interface ContactOwner {
   mailboxId: string | null;
@@ -24,6 +29,8 @@ export interface ContactsRepository {
   findByAddress: (owner: ContactOwner, address: string) => Promise<{ id: string } | undefined>;
   // Returns false when the address is already there.
   add: (input: AddContactInput, userId: string) => Promise<boolean>;
+  // Leaves out addresses that are already there, and says how many it added.
+  addAll: (input: ImportContactsInput, userId: string) => Promise<number>;
   update: (id: string, input: UpdateContactInput) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
@@ -33,6 +40,13 @@ function inBookOf({ mailboxId, userId }: ContactOwner) {
     return eq(contact.mailboxId, mailboxId);
   }
   return eq(contact.userId, userId ?? "");
+}
+
+function ownerOf(mailboxId: string | null, userId: string): ContactOwner {
+  if (mailboxId) {
+    return { mailboxId, userId: null };
+  }
+  return { mailboxId: null, userId };
 }
 
 export function createContactsRepository(db: Database): ContactsRepository {
@@ -75,16 +89,21 @@ export function createContactsRepository(db: Database): ContactsRepository {
       return found;
     },
     add: async ({ mailboxId, name, address }, userId) => {
-      const owner: ContactOwner = { mailboxId, userId: null };
-      if (!mailboxId) {
-        owner.userId = userId;
-      }
       const added = await db
         .insert(contact)
-        .values({ ...owner, name, address })
+        .values({ ...ownerOf(mailboxId, userId), name, address })
         .onConflictDoNothing()
         .returning({ id: contact.id });
       return added.length > 0;
+    },
+    addAll: async ({ mailboxId, contacts }, userId) => {
+      const owner = ownerOf(mailboxId, userId);
+      const added = await db
+        .insert(contact)
+        .values(contacts.map(({ name, address }) => ({ ...owner, name, address })))
+        .onConflictDoNothing()
+        .returning({ id: contact.id });
+      return added.length;
     },
     update: async (id, { name, address }) => {
       await db.update(contact).set({ name, address }).where(eq(contact.id, id));
