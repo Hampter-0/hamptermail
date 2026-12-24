@@ -20,6 +20,9 @@ import { createMailer } from "./modules/email/create-mailer.js";
 import type { Mailer } from "./modules/email/mailer.js";
 import { createSafeMailer } from "./modules/email/safe-mailer.js";
 import { createUserEmails } from "./modules/email/user-emails.js";
+import { createEventsService, type EventsService } from "./modules/events/events.service.js";
+import { openInbox, type OpenInboxFn } from "./modules/events/open-inbox.js";
+import { createSharedWatchers } from "./modules/events/shared-watchers.js";
 import { createHealthRepository } from "./modules/health/health.repository.js";
 import { createHealthService, type HealthService } from "./modules/health/health.service.js";
 import { createMailAccounts } from "./modules/mail/mail-accounts.js";
@@ -48,6 +51,7 @@ export interface Services {
   compose: ComposeService;
   contacts: ContactsService;
   domains: DomainsService;
+  events: EventsService;
   health: HealthService;
   mail: MailService;
   mailboxes: MailboxesService;
@@ -62,6 +66,7 @@ export interface Connections {
   checkLogin: CheckMailLogin;
   mailStore: MailStore;
   sendRaw: SendRaw;
+  openInbox: OpenInboxFn;
 }
 
 export function createServices(
@@ -95,6 +100,11 @@ export function createServices(
       mailboxes,
     }),
     domains: createDomainsService(domains),
+    events: createEventsService({
+      mailboxes,
+      accounts,
+      watchers: createSharedWatchers(connections.openInbox ?? openInbox),
+    }),
     health: createHealthService(createHealthRepository(db)),
     mail: createMailService({ accounts, store }),
     mailboxes: createMailboxesService({

@@ -19,6 +19,7 @@ import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { createAppRouter } from "../router.js";
 import { respondToAdmin } from "./fake-admin.js";
 import { respondToContacts } from "./fake-contacts.js";
+import { FakeEventSource } from "./fake-event-source.js";
 import { respondToMail } from "./fake-mail.js";
 import { respondToSecurity } from "./fake-security.js";
 import { respondToWriting } from "./fake-writing.js";
@@ -151,6 +152,8 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     requests: [],
     ...initial,
   };
+  FakeEventSource.opened = [];
+  vi.stubGlobal("EventSource", FakeEventSource);
   clearSessionCache();
   clearSetupStatusCache();
   vi.stubGlobal("fetch", (path: string, init: RequestInit = {}) => {

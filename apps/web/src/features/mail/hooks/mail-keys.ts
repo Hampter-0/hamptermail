@@ -14,5 +14,5 @@ export const mailKeys = {
   message: ({ mailboxId, folder, uid }: MessageLocation) => ["message", mailboxId, folder, uid],
 };
 
-// How often to look for new mail while the page is visible.
+// The inbox updates by itself. This is for the other folders, and for when that doesn't work.
 export const CHECK_MAIL_MS = 60_000;
