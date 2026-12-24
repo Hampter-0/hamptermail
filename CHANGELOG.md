@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Hampter-0/hamptermail/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### Features
+
+* add personal preferences and keyboard shortcuts ([#20](https://github.com/Hampter-0/hamptermail/issues/20)) ([a5c5e44](https://github.com/Hampter-0/hamptermail/commit/a5c5e44d3094f6f62c1a47fb749004c8901a6f46))
+
 ## [0.3.0](https://github.com/Hampter-0/hamptermail/compare/v0.2.0...v0.3.0) (2026-12-24)
 
 
