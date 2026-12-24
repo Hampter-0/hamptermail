@@ -21,6 +21,14 @@ function findOther(settings: FilterSettings, scripts: ScriptInfo[]) {
   return null;
 }
 
+// Another app rewrote our script. If it runs, those rules are now the ones to keep.
+function takenOver(own: ScriptInfo, scripts: ScriptInfo[]) {
+  if (own.active) {
+    return { name: OWN_SCRIPT, enabled: true };
+  }
+  return findOther(noSettings, scripts);
+}
+
 export async function readFilters(scripts: Scripts): Promise<MailFilters> {
   const all = await scripts.list();
   const own = all.find(({ name }) => name === OWN_SCRIPT);
@@ -33,9 +41,7 @@ export async function readFilters(scripts: Scripts): Promise<MailFilters> {
   const version = versionOf(script, all);
   const settings = readSettings(script);
   if (!settings) {
-    // Another app rewrote ours, so it's theirs now.
-    const otherScript = { name: OWN_SCRIPT, enabled: own.active };
-    return { ...noSettings, otherScript, running: true, version };
+    return { ...noSettings, otherScript: takenOver(own, all), running: true, version };
   }
   return { ...settings, otherScript: findOther(settings, all), running: own.active, version };
 }

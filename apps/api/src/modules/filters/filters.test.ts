@@ -123,6 +123,13 @@ describe("filters of another app", () => {
     expect((await read()).otherScript).toEqual({ name: "hamptermail-other-1", enabled: true });
   });
 
+  it("stay the ones that run when ours was rewritten but is off", async () => {
+    fake.scripts.set("hamptermail", "# rule:[Invoices]\r\nkeep;\r\n");
+    await save({ filters: [filter] });
+    expect((await read()).otherScript).toEqual({ name: "roundcube", enabled: true });
+    expect(fake.scripts.get("hamptermail-other-1")).toContain("rule:[Invoices]");
+  });
+
   it("keep running when they were a loose file on the server", async () => {
     fake.scripts.clear();
     Object.assign(fake.state, { active: "", looseFile: 'fileinto "Old";' });

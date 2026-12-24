@@ -2,7 +2,7 @@ import type { FilterSettings, MailFilters, SaveMailFiltersInput } from "@hampter
 import type { MailAccounts, MailReader } from "../mail/mail-accounts.js";
 import { OWN_SCRIPT, readFilters } from "./current-filters.js";
 import { FilterError } from "./filter-error.js";
-import { writeScript } from "./filter-script.js";
+import { readSettings, writeScript } from "./filter-script.js";
 import type { ScriptInfo, Scripts, ScriptStore } from "./script-store.js";
 
 // Undefined means the mailbox isn't there, or isn't shared with this user.
@@ -24,17 +24,25 @@ async function alsoAnswers(scripts: Scripts, { name }: OtherScript) {
 }
 
 // Our own script can hold rules of another app. Those move out before we write over them.
-async function rescue(scripts: Scripts, other: OtherScript) {
-  if (other.name !== OWN_SCRIPT) {
+async function rescue(scripts: Scripts, other: OtherScript | null) {
+  const names = (await scripts.list()).map(({ name }) => name);
+  if (!names.includes(OWN_SCRIPT)) {
     return other;
   }
-  const taken = (await scripts.list()).map(({ name }) => name);
+  const script = await scripts.read(OWN_SCRIPT);
+  if (readSettings(script)) {
+    return other;
+  }
+
   let number = 1;
-  while (taken.includes(`${OWN_SCRIPT}-other-${String(number)}`)) {
+  while (names.includes(`${OWN_SCRIPT}-other-${String(number)}`)) {
     number += 1;
   }
   const name = `${OWN_SCRIPT}-other-${String(number)}`;
-  await scripts.write(name, await scripts.read(OWN_SCRIPT));
+  await scripts.write(name, script);
+  if (other?.name !== OWN_SCRIPT) {
+    return other;
+  }
   return { ...other, name };
 }
 
@@ -60,9 +68,7 @@ async function saveFilters(scripts: Scripts, input: SaveMailFiltersInput) {
   if (otherScript?.enabled && autoReply.enabled && (await alsoAnswers(scripts, otherScript))) {
     throw new FilterError("TWO_AUTO_REPLIES");
   }
-  if (otherScript) {
-    otherScript = await rescue(scripts, otherScript);
-  }
+  otherScript = await rescue(scripts, otherScript);
   await scripts.write(OWN_SCRIPT, writeScript({ filters, autoReply, otherScript }));
   const before = await scripts.list();
   await scripts.activate(OWN_SCRIPT);

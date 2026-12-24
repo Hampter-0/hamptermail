@@ -71,4 +71,11 @@ describe("filter script", () => {
     expect(readSettings("# rule:[Invoices]\r\nkeep;\r\n")).toBeUndefined();
     expect(readSettings("# hamptermail: {broken\r\n")).toBeUndefined();
   });
+
+  it("notices when another app changed the rules but kept our settings", () => {
+    const script = writeScript({ ...noSettings, filters: [invoices] });
+    expect(readSettings(script)).toBeDefined();
+    expect(readSettings(script.replace('Clients.Zoë";', 'Trash";'))).toBeUndefined();
+    expect(readSettings(`${script}discard;\r\n`)).toBeUndefined();
+  });
 });
