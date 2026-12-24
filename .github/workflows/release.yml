@@ -30,6 +30,24 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+      # Release-please leaves a comment with emoji on the PR, and has no setting to turn it off.
+      - name: Remove the release comment
+        if: steps.release.outputs.release_created == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+          COMMENTS: repos/${{ github.repository }}/issues/comments
+        run: |
+          gh api "$COMMENTS?sort=created&direction=desc&per_page=30" --jq '
+            .[]
+            | select(.user.login == "github-actions[bot]")
+            | select(.body | contains("Created releases:") and contains("[\(env.TAG)]"))
+            | .id
+          ' | while read -r id; do
+            gh api --method DELETE "$COMMENTS/$id"
+          done
+
   # Tags created with GITHUB_TOKEN don't trigger other workflows, so the image is built here.
   docker:
     name: Publish image
