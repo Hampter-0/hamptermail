@@ -9,6 +9,8 @@ export const mailDomain = pgTable("mail_domain", {
   host: text().notNull(),
   imapPort: integer().notNull(),
   smtpPort: integer().notNull(),
+  // ManageSieve, for filters and out of office.
+  sievePort: integer().notNull().default(4190),
   verifyCertificate: boolean().notNull().default(true),
   ...timestamps(),
 });

@@ -1,0 +1,1 @@
+ALTER TABLE "mail_domain" ADD COLUMN "sieve_port" integer DEFAULT 4190 NOT NULL;

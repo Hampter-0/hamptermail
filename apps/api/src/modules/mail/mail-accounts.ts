@@ -13,7 +13,7 @@ export interface MailAccounts {
   // Undefined when the mailbox doesn't exist, or this user has no access to it.
   find: (
     reader: MailReader,
-    neededRight?: "canDelete" | "canSend",
+    neededRight?: "canDelete" | "canSend" | "canManageSettings",
   ) => Promise<MailAccount | undefined>;
 }
 

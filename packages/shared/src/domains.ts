@@ -17,6 +17,7 @@ export const saveDomainSchema = z.object({
   host: hostnameSchema,
   imapPort: portSchema,
   smtpPort: portSchema,
+  sievePort: portSchema,
   verifyCertificate: z.boolean(),
 });
 

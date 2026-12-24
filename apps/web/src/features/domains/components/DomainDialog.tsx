@@ -15,7 +15,13 @@ interface DomainDialogProps {
   copyFrom?: Domain;
 }
 
-const defaults = { host: "", imapPort: 993, smtpPort: 587, verifyCertificate: true };
+const defaults = {
+  host: "",
+  imapPort: 993,
+  smtpPort: 587,
+  sievePort: 4190,
+  verifyCertificate: true,
+};
 
 function readForm(form: HTMLFormElement) {
   const verifyCertificate = new FormData(form).has("verifyCertificate");
@@ -88,6 +94,14 @@ export function DomainDialog({ trigger, domain, copyFrom }: DomainDialogProps) {
               error={errors.smtpPort}
             />
           </div>
+          <FormField
+            label="Filter port"
+            name="sievePort"
+            inputMode="numeric"
+            defaultValue={server.sievePort}
+            hint="For filters and out of office. Needs ENABLE_MANAGESIEVE=1 on the mail server."
+            error={errors.sievePort}
+          />
           <Switch
             name="verifyCertificate"
             label="Check the certificate"

@@ -7,7 +7,13 @@ import { createSharedWatchers } from "./shared-watchers.js";
 const account: MailAccount = {
   id: "support",
   displayName: "Support",
-  server: { host: "mail.example.com", imapPort: 993, smtpPort: 587, verifyCertificate: true },
+  server: {
+    host: "mail.example.com",
+    imapPort: 993,
+    smtpPort: 587,
+    sievePort: 4190,
+    verifyCertificate: true,
+  },
   credentials: { address: "support@example.com", password: "secret" },
 };
 

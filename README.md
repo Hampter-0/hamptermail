@@ -10,7 +10,7 @@
 
 Hamptermail is a webmail for [docker-mailserver](https://docker-mailserver.github.io/docker-mailserver/latest/). Instead of one login per mail account, people sign in as themselves and get access to the mailboxes they need, such as `billing@example.com` and `support@example.com`.
 
-> **Status:** early. Reading, sending, signatures, templates, contacts and shared mailboxes work. Filters and out-of-office replies are still to come, and things can change between versions.
+> **Status:** early. Reading, sending, signatures, templates, contacts, filters, out-of-office replies and shared mailboxes work. Things can still change between versions.
 
 ## Installing
 
@@ -28,7 +28,13 @@ docker compose up -d   # http://localhost:3000
 2. Add your domain under **Settings › Domains**, with the address of your docker-mailserver. It connects over IMAP (port 993) and SMTP (port 587).
 3. Link mailboxes under **Settings › Mailboxes** with their mail password, and choose who can use them. Passwords are stored encrypted.
 
-Hamptermail only talks IMAP and SMTP, so it can run next to another webmail such as Roundcube.
+Hamptermail talks to the mail server like any other mail app, so it can run next to another webmail such as Roundcube.
+
+### Filters and out of office
+
+These run on the mail server itself, so they work when nobody has Hamptermail open. In docker-mailserver, set `ENABLE_MANAGESIEVE=1` and make port 4190 reachable for Hamptermail. Without it, everything else still works.
+
+Filters a mailbox already has, from Roundcube for example, keep running after the ones you make here. Change them in one app from then on: a mail server runs one set of filters per mailbox, so the last app that saves wins.
 
 ### Settings
 

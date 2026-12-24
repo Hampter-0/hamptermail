@@ -21,6 +21,7 @@ export function createDomainsRepository(db: Database): DomainsRepository {
           host: mailDomain.host,
           imapPort: mailDomain.imapPort,
           smtpPort: mailDomain.smtpPort,
+          sievePort: mailDomain.sievePort,
           verifyCertificate: mailDomain.verifyCertificate,
           mailboxCount: count(mailbox.id),
         })
@@ -40,10 +41,10 @@ export function createDomainsRepository(db: Database): DomainsRepository {
         .returning({ id: mailDomain.id });
       return added.length > 0;
     },
-    updateServer: async (id, { host, imapPort, smtpPort, verifyCertificate }) => {
+    updateServer: async (id, { host, imapPort, smtpPort, sievePort, verifyCertificate }) => {
       const updated = await db
         .update(mailDomain)
-        .set({ host, imapPort, smtpPort, verifyCertificate })
+        .set({ host, imapPort, smtpPort, sievePort, verifyCertificate })
         .where(eq(mailDomain.id, id))
         .returning({ id: mailDomain.id });
       return updated.length > 0;

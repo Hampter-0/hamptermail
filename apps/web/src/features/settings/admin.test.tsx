@@ -18,6 +18,7 @@ const domain: Domain = {
   host: "mail.example.com",
   imapPort: 993,
   smtpPort: 587,
+  sievePort: 4190,
   verifyCertificate: true,
   mailboxCount: 0,
 };

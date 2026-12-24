@@ -3,6 +3,7 @@ import type {
   ConversationMessage,
   Domain,
   Mailbox,
+  MailFilters,
   ManagedUser,
   Message,
   MoveTarget,
@@ -21,6 +22,7 @@ import { createAppRouter } from "../router.js";
 import { respondToAdmin } from "./fake-admin.js";
 import { respondToContacts } from "./fake-contacts.js";
 import { FakeEventSource } from "./fake-event-source.js";
+import { respondToFilters } from "./fake-filters.js";
 import { respondToMail } from "./fake-mail.js";
 import { respondToSecurity } from "./fake-security.js";
 import { respondToWriting } from "./fake-writing.js";
@@ -54,6 +56,8 @@ export interface FakeApiState {
   canManageSettings: boolean;
   signature: string;
   templates: Template[];
+  filters?: MailFilters;
+  filterProblem?: string;
   contacts: Contact[];
   suggestions: Suggestion[];
   sent: OutgoingMessage[];
@@ -107,6 +111,7 @@ function respond(state: FakeApiState, route: string, body: unknown) {
     respondToAdmin(state, route, body) ??
     respondToContacts(state, route, body) ??
     respondToWriting(state, route, body) ??
+    respondToFilters(state, route, body) ??
     respondToMail(state, route, body);
   if (special) {
     return special;

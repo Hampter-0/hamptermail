@@ -7,6 +7,9 @@ import { requireUser } from "../auth/require-user.js";
 import { registerComposeRoutes } from "../compose/compose.routes.js";
 import type { ComposeService } from "../compose/compose.service.js";
 import { SendError } from "../compose/send-error.js";
+import { FilterError } from "../filters/filter-error.js";
+import { registerFiltersRoutes } from "../filters/filters.routes.js";
+import type { FiltersService } from "../filters/filters.service.js";
 import { attachmentHeaders } from "./attachment-headers.js";
 import { registerMailActionRoutes } from "./mail-actions.routes.js";
 import type { MailService } from "./mail.service.js";
@@ -24,11 +27,12 @@ function locationOf(request: FastifyRequest<IdParams>) {
 interface MailServices {
   mail: MailService;
   compose: ComposeService;
+  filters: FiltersService;
 }
 
 export function registerMailRoutes(
   app: FastifyInstance,
-  { mail, compose }: MailServices,
+  { mail, compose, filters }: MailServices,
   auth: Auth,
 ) {
   app.addHook("onClose", () => {
@@ -50,6 +54,9 @@ export function registerMailRoutes(
         }
         if (error instanceof NoPermissionError) {
           return reply.code(403).send({ message: error.message });
+        }
+        if (error instanceof FilterError) {
+          return reply.code(error.status).send({ message: error.message, code: error.reason });
         }
         if (error instanceof SendError) {
           return reply.code(422).send({ message: error.message, code: error.reason });
@@ -93,6 +100,7 @@ export function registerMailRoutes(
 
       registerMailActionRoutes(scope, mail);
       registerComposeRoutes(scope, compose);
+      registerFiltersRoutes(scope, filters);
 
       scope.get<IdParams>("/messages/:uid/attachments/:part", async (request, reply) => {
         const location = attachmentSchema.safeParse(locationOf(request));

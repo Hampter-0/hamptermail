@@ -6,6 +6,7 @@ export interface MailServer {
   host: string;
   imapPort: number;
   smtpPort: number;
+  sievePort: number;
   verifyCertificate: boolean;
 }
 

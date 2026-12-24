@@ -11,6 +11,7 @@ const domain = {
   host: "mail.example.com",
   imapPort: 993,
   smtpPort: 587,
+  sievePort: 4190,
   verifyCertificate: true,
 };
 const support = {

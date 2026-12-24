@@ -20,10 +20,17 @@ function problemText(error: unknown) {
   return "Could not load this. Try again.";
 }
 
-export function MailProblem({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+interface MailProblemProps {
+  error: unknown;
+  // When there's something better to say about it.
+  text?: string;
+  onRetry: () => void;
+}
+
+export function MailProblem({ error, text, onRetry }: MailProblemProps) {
   return (
     <div role="alert" className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-      <p className="max-w-sm text-sm text-text-muted">{problemText(error)}</p>
+      <p className="max-w-sm text-sm text-text-muted">{text ?? problemText(error)}</p>
       <Button variant="secondary" size="sm" onClick={onRetry}>
         Try again
       </Button>
