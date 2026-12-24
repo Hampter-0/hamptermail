@@ -20,8 +20,10 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppMailMailboxIdRouteImport } from './routes/_app/mail.$mailboxId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsDomainsRouteImport } from './routes/_app/settings/domains'
+import { Route as AppSettingsFiltersRouteImport } from './routes/_app/settings/filters'
 import { Route as AppSettingsMailboxesRouteImport } from './routes/_app/settings/mailboxes'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
+import { Route as AppSettingsOutOfOfficeRouteImport } from './routes/_app/settings/out-of-office'
 import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings/security'
 import { Route as AppSettingsSignaturesRouteImport } from './routes/_app/settings/signatures'
 import { Route as AppSettingsTemplatesRouteImport } from './routes/_app/settings/templates'
@@ -81,6 +83,11 @@ const AppSettingsDomainsRoute = AppSettingsDomainsRouteImport.update({
   path: '/domains',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsFiltersRoute = AppSettingsFiltersRouteImport.update({
+  id: '/filters',
+  path: '/filters',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsMailboxesRoute = AppSettingsMailboxesRouteImport.update({
   id: '/mailboxes',
   path: '/mailboxes',
@@ -92,6 +99,11 @@ const AppSettingsNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AppSettingsRoute,
   } as any)
+const AppSettingsOutOfOfficeRoute = AppSettingsOutOfOfficeRouteImport.update({
+  id: '/out-of-office',
+  path: '/out-of-office',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
   id: '/security',
   path: '/security',
@@ -123,8 +135,10 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRouteWithChildren
   '/mail/$mailboxId': typeof AppMailMailboxIdRoute
   '/settings/domains': typeof AppSettingsDomainsRoute
+  '/settings/filters': typeof AppSettingsFiltersRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/out-of-office': typeof AppSettingsOutOfOfficeRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/signatures': typeof AppSettingsSignaturesRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
@@ -140,8 +154,10 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/mail/$mailboxId': typeof AppMailMailboxIdRoute
   '/settings/domains': typeof AppSettingsDomainsRoute
+  '/settings/filters': typeof AppSettingsFiltersRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/settings/out-of-office': typeof AppSettingsOutOfOfficeRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/signatures': typeof AppSettingsSignaturesRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
@@ -160,8 +176,10 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/mail/$mailboxId': typeof AppMailMailboxIdRoute
   '/_app/settings/domains': typeof AppSettingsDomainsRoute
+  '/_app/settings/filters': typeof AppSettingsFiltersRoute
   '/_app/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
+  '/_app/settings/out-of-office': typeof AppSettingsOutOfOfficeRoute
   '/_app/settings/security': typeof AppSettingsSecurityRoute
   '/_app/settings/signatures': typeof AppSettingsSignaturesRoute
   '/_app/settings/templates': typeof AppSettingsTemplatesRoute
@@ -180,8 +198,10 @@ export interface FileRouteTypes {
     | '/settings'
     | '/mail/$mailboxId'
     | '/settings/domains'
+    | '/settings/filters'
     | '/settings/mailboxes'
     | '/settings/notifications'
+    | '/settings/out-of-office'
     | '/settings/security'
     | '/settings/signatures'
     | '/settings/templates'
@@ -197,8 +217,10 @@ export interface FileRouteTypes {
     | '/'
     | '/mail/$mailboxId'
     | '/settings/domains'
+    | '/settings/filters'
     | '/settings/mailboxes'
     | '/settings/notifications'
+    | '/settings/out-of-office'
     | '/settings/security'
     | '/settings/signatures'
     | '/settings/templates'
@@ -216,8 +238,10 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/mail/$mailboxId'
     | '/_app/settings/domains'
+    | '/_app/settings/filters'
     | '/_app/settings/mailboxes'
     | '/_app/settings/notifications'
+    | '/_app/settings/out-of-office'
     | '/_app/settings/security'
     | '/_app/settings/signatures'
     | '/_app/settings/templates'
@@ -312,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsDomainsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/filters': {
+      id: '/_app/settings/filters'
+      path: '/filters'
+      fullPath: '/settings/filters'
+      preLoaderRoute: typeof AppSettingsFiltersRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/mailboxes': {
       id: '/_app/settings/mailboxes'
       path: '/mailboxes'
@@ -324,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/settings/notifications'
       preLoaderRoute: typeof AppSettingsNotificationsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/out-of-office': {
+      id: '/_app/settings/out-of-office'
+      path: '/out-of-office'
+      fullPath: '/settings/out-of-office'
+      preLoaderRoute: typeof AppSettingsOutOfOfficeRouteImport
       parentRoute: typeof AppSettingsRoute
     }
     '/_app/settings/security': {
@@ -359,8 +397,10 @@ declare module '@tanstack/react-router' {
 
 interface AppSettingsRouteChildren {
   AppSettingsDomainsRoute: typeof AppSettingsDomainsRoute
+  AppSettingsFiltersRoute: typeof AppSettingsFiltersRoute
   AppSettingsMailboxesRoute: typeof AppSettingsMailboxesRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
+  AppSettingsOutOfOfficeRoute: typeof AppSettingsOutOfOfficeRoute
   AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
   AppSettingsSignaturesRoute: typeof AppSettingsSignaturesRoute
   AppSettingsTemplatesRoute: typeof AppSettingsTemplatesRoute
@@ -370,8 +410,10 @@ interface AppSettingsRouteChildren {
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsDomainsRoute: AppSettingsDomainsRoute,
+  AppSettingsFiltersRoute: AppSettingsFiltersRoute,
   AppSettingsMailboxesRoute: AppSettingsMailboxesRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
+  AppSettingsOutOfOfficeRoute: AppSettingsOutOfOfficeRoute,
   AppSettingsSecurityRoute: AppSettingsSecurityRoute,
   AppSettingsSignaturesRoute: AppSettingsSignaturesRoute,
   AppSettingsTemplatesRoute: AppSettingsTemplatesRoute,

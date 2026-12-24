@@ -7,13 +7,17 @@ type SelectProps = ComponentProps<"select"> & {
   label: string;
   options: { value: string; label: string }[];
   hint?: string;
+  // Only for screen readers, when the place already makes it clear.
+  hideLabel?: boolean;
 };
 
-export function Select({ label, options, hint, className, ...props }: SelectProps) {
+export function Select({ label, options, hint, hideLabel, className, ...props }: SelectProps) {
   const id = useId();
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={cn(hideLabel && "sr-only")}>
+        {label}
+      </Label>
       <div className="relative">
         <select
           id={id}

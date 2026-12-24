@@ -7,6 +7,8 @@ const personalTabs: TabLink[] = [
   { to: "/settings/notifications", label: "Notifications" },
   { to: "/settings/signatures", label: "Signatures" },
   { to: "/settings/templates", label: "Templates" },
+  { to: "/settings/filters", label: "Filters" },
+  { to: "/settings/out-of-office", label: "Out of office" },
 ];
 
 const adminTabs: TabLink[] = [

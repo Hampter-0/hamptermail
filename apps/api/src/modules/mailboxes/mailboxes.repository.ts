@@ -18,6 +18,7 @@ export interface ReadableMailbox {
   server: MailServer;
   canDelete: boolean;
   canSend: boolean;
+  canManageSettings: boolean;
 }
 
 export interface MailboxesRepository {
@@ -90,6 +91,7 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
           server: mailDomain,
           canDelete: mailboxAccess.canDelete,
           canSend: mailboxAccess.canSend,
+          canManageSettings: mailboxAccess.canManageSettings,
         })
         .from(mailboxAccess)
         .innerJoin(mailbox, eq(mailbox.id, mailboxAccess.mailboxId))
