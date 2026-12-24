@@ -1,4 +1,4 @@
-import { ImapFlow } from "imapflow";
+import { ImapFlow, type ImapFlowOptions } from "imapflow";
 import {
   mailLoginFailure,
   type MailCredentials,
@@ -37,8 +37,11 @@ function wasDropped(error: unknown) {
   return error instanceof Error && "code" in error && DROPPED_CODES.has(String(error.code));
 }
 
-async function connect({ server, credentials }: MailAccount) {
-  const client = new ImapFlow(imapOptions(server, credentials));
+export async function connectImap(
+  { server, credentials }: MailAccount,
+  options: Partial<ImapFlowOptions> = {},
+) {
+  const client = new ImapFlow({ ...imapOptions(server, credentials), ...options });
   // Without a listener a dropped connection would take the whole server down.
   client.on("error", () => undefined);
   try {
@@ -73,7 +76,7 @@ export function createImapPool(): ImapPool {
     const timer = setTimeout(() => {
       drop(account.id, entry);
     }, KEEP_OPEN_MS).unref();
-    const entry: Entry = { settings, client: connect(account), timer };
+    const entry: Entry = { settings, client: connectImap(account), timer };
     entries.set(account.id, entry);
     return entry;
   }
@@ -124,7 +127,7 @@ export function createImapPool(): ImapPool {
 
   return {
     use: (account, task) => use(account, task),
-    open: connect,
+    open: (account) => connectImap(account),
     close: () => {
       for (const [id, entry] of entries) {
         drop(id, entry);

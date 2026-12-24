@@ -10,3 +10,4 @@ export * from "./compose.js";
 export * from "./mail-address.js";
 export * from "./writing.js";
 export * from "./contacts.js";
+export * from "./events.js";

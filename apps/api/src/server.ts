@@ -3,6 +3,7 @@ import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerDomainsRoutes } from "./modules/domains/domains.routes.js";
+import { registerEventsRoutes } from "./modules/events/events.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerMailRoutes } from "./modules/mail/mail.routes.js";
 import { registerMailboxesRoutes } from "./modules/mailboxes/mailboxes.routes.js";
@@ -27,6 +28,7 @@ export async function buildServer(
   registerMailRoutes(app, services, services.auth);
   registerMailboxesRoutes(app, services.mailboxes, services.auth);
   registerContactsRoutes(app, services.contacts, services.auth);
+  registerEventsRoutes(app, services.events, services.auth);
   registerTemplatesRoutes(app, services.templates, services.auth);
   registerUsersRoutes(app, services.users, services.auth);
 
