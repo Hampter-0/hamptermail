@@ -46,4 +46,13 @@ describe("cleanHtml", () => {
     );
     expect(document).not.toContain("/settings");
   });
+
+  it("doesn't tell image servers where your webmail is", () => {
+    const { document } = cleanHtml(
+      '<img src="https://example.org/a.png" referrerpolicy="unsafe-url">',
+      true,
+    );
+    expect(document).toContain('<meta name="referrer" content="no-referrer">');
+    expect(document).not.toContain("unsafe-url");
+  });
 });
