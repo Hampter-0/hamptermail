@@ -1,10 +1,11 @@
 import type { MyMailbox } from "@hamptermail/shared";
 import { PenLine } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
+import { useChangePreferences, usePreferences } from "../../preferences/hooks/usePreferences.js";
 import { folderLabel } from "../format.js";
 import { useFolders } from "../hooks/useFolders.js";
-import { useGrouping } from "../hooks/useGrouping.js";
 import type { MailActions } from "../hooks/useMailActions.js";
+import type { MessageListQuery } from "../mail.api.js";
 import type { MailSearch } from "../mail-search.js";
 import { FolderMenu } from "./FolderMenu.js";
 import { GroupingButton } from "./GroupingButton.js";
@@ -16,18 +17,19 @@ import { RefreshButton } from "./RefreshButton.js";
 interface ListPaneProps {
   mailbox: MyMailbox;
   place: MailSearch;
+  query: MessageListQuery;
   actions: MailActions;
   onChange: (change: Partial<MailSearch>) => void;
 }
 
-export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
+export function ListPane({ mailbox, place, query, actions, onChange }: ListPaneProps) {
   const { data: folders = [] } = useFolders(mailbox.id);
   const folder = folders.find(({ path }) => path === place.folder);
-  const { search = "", filter = "all" } = place;
-  const { isGrouped, toggle } = useGrouping();
+  const { search, filter, group } = query;
+  const { groupConversations } = usePreferences();
+  const { change } = useChangePreferences();
   // While searching you want the messages themselves.
   const canGroup = filter === "all" && !search;
-  const group = isGrouped && canGroup;
   const location = { mailboxId: mailbox.id, folder: place.folder };
 
   let title = place.folder;
@@ -59,6 +61,7 @@ export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
             {mailbox.rights.canSend && (
               <Button
                 size="sm"
+                data-shortcut="c"
                 onClick={() => {
                   onChange({ compose: { kind: "new" } });
                 }}
@@ -82,14 +85,21 @@ export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
               onChange({ filter: value, message: undefined });
             }}
           />
-          {canGroup && <GroupingButton isGrouped={isGrouped} onClick={toggle} />}
+          {canGroup && (
+            <GroupingButton
+              isGrouped={groupConversations}
+              onClick={() => {
+                change({ groupConversations: !groupConversations });
+              }}
+            />
+          )}
         </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <MessageList
           // A selection belongs to what you're looking at.
           key={`${place.folder} ${filter} ${search} ${String(group)}`}
-          query={{ ...location, search, filter, group }}
+          query={query}
           openUid={place.message}
           actions={actions}
           canMove={mailbox.rights.canDelete}

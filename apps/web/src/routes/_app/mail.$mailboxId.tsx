@@ -12,7 +12,7 @@ function MailRoute() {
   const { mailboxId } = Route.useParams();
   const place = Route.useSearch();
   const navigate = Route.useNavigate();
-  const mailbox = useLoaderData({ from: "/_app" }).find(({ id }) => id === mailboxId);
+  const mailbox = useLoaderData({ from: "/_app" }).mailboxes.find(({ id }) => id === mailboxId);
   if (!mailbox) {
     throw notFound();
   }

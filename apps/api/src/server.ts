@@ -9,6 +9,7 @@ import { registerMailRoutes } from "./modules/mail/mail.routes.js";
 import { registerMailboxesRoutes } from "./modules/mailboxes/mailboxes.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerContactsRoutes } from "./modules/contacts/contacts.routes.js";
+import { registerPreferencesRoutes } from "./modules/preferences/preferences.routes.js";
 import { registerTemplatesRoutes } from "./modules/templates/templates.routes.js";
 import { registerUsersRoutes } from "./modules/users/users.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
@@ -29,6 +30,7 @@ export async function buildServer(
   registerMailboxesRoutes(app, services.mailboxes, services.auth);
   registerContactsRoutes(app, services.contacts, services.auth);
   registerEventsRoutes(app, services.events, services.auth);
+  registerPreferencesRoutes(app, services.preferences, services.auth);
   registerTemplatesRoutes(app, services.templates, services.auth);
   registerUsersRoutes(app, services.users, services.auth);
 

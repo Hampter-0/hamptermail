@@ -5,5 +5,5 @@ export const Route = createFileRoute("/_app/")({ component: HomeRoute });
 
 function HomeRoute() {
   const { user } = Route.useRouteContext();
-  return <HomePage user={user} mailboxes={useLoaderData({ from: "/_app" })} />;
+  return <HomePage user={user} mailboxes={useLoaderData({ from: "/_app" }).mailboxes} />;
 }

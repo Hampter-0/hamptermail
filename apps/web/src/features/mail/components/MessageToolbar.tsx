@@ -2,6 +2,7 @@ import type { MailboxRights, Message } from "@hamptermail/shared";
 import { ArrowLeft, Star } from "lucide-react";
 import { IconButton } from "../../../components/ui/IconButton.js";
 import { cn } from "../../../lib/cn.js";
+import { usePreferences } from "../../preferences/hooks/usePreferences.js";
 import { useFolders } from "../hooks/useFolders.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import type { MessageLocation } from "../mail.api.js";
@@ -28,7 +29,8 @@ export function MessageToolbar({
   onClose,
 }: MessageToolbarProps) {
   const { data: folders = [] } = useFolders(mailboxId);
-  const { flagged } = message;
+  const { readingPane } = usePreferences();
+  const { flagged, seen: isRead } = message;
   const isDraft = folders.find(({ path }) => path === folder)?.role === "drafts";
   return (
     <div
@@ -39,7 +41,7 @@ export function MessageToolbar({
       <IconButton
         label="Back to the list"
         icon={<ArrowLeft />}
-        className="lg:hidden"
+        className={cn(readingPane === "right" && "lg:hidden")}
         onClick={onClose}
       />
       {rights.canSend && <ReplyActions message={message} isDraft={isDraft} onCompose={onCompose} />}
@@ -50,15 +52,18 @@ export function MessageToolbar({
         label="Star"
         icon={<Star className={cn(flagged && "fill-accent-soft text-accent-soft")} />}
         aria-pressed={flagged}
+        data-shortcut="s"
         onClick={() => {
           actions.changeFlags([uid], { flagged: !flagged });
         }}
       />
       <ReadToggle
-        hasUnread={false}
+        hasUnread={!isRead}
         onChange={(seen) => {
           actions.changeFlags([uid], { seen });
-          onClose();
+          if (!seen) {
+            onClose();
+          }
         }}
       />
     </div>

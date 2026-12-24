@@ -1,3 +1,4 @@
+import { usePreferences } from "../../preferences/hooks/usePreferences.js";
 import { useConversation } from "../hooks/useConversation.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import type { MessageLocation } from "../mail.api.js";
@@ -10,6 +11,7 @@ interface ConversationPanelProps {
 
 // The other messages it belongs with, also the answers in Sent.
 export function ConversationPanel({ location, actions }: ConversationPanelProps) {
+  const { markRead } = usePreferences();
   const { data: messages = [] } = useConversation(location);
   if (messages.length === 0) {
     return null;
@@ -27,7 +29,8 @@ export function ConversationPanel({ location, actions }: ConversationPanelProps)
             message={message}
             onOpen={() => {
               // The actions belong to the folder you're in.
-              if (!message.seen && message.folder === location.folder) {
+              const canChange = message.folder === location.folder;
+              if (!message.seen && canChange && markRead !== "never") {
                 actions.changeFlags([message.uid], { seen: true });
               }
             }}

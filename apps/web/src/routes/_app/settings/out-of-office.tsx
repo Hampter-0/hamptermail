@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_app/settings/out-of-office")({
 
 function AutoReplyRoute() {
   return (
-    <FilterMailboxPage mailboxes={useLoaderData({ from: "/_app" })}>
+    <FilterMailboxPage mailboxes={useLoaderData({ from: "/_app" }).mailboxes}>
       {(props) => <AutoReplyPage {...props} />}
     </FilterMailboxPage>
   );

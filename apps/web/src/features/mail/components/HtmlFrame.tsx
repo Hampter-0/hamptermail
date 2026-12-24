@@ -15,6 +15,11 @@ export function HtmlFrame({ document }: { document: string }) {
     if (!root) {
       return;
     }
+    // Keys end up in the message after you click in it. This gives them back to the page.
+    const passOn = ({ key, ctrlKey, metaKey, altKey, repeat }: KeyboardEvent) => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key, ctrlKey, metaKey, altKey, repeat }));
+    };
+    root.addEventListener("keydown", passOn);
     // Images come in late and change the height.
     const observer = new ResizeObserver(() => {
       setHeight(root.offsetHeight);
@@ -22,6 +27,7 @@ export function HtmlFrame({ document }: { document: string }) {
     observer.observe(root);
     return () => {
       observer.disconnect();
+      root.removeEventListener("keydown", passOn);
     };
   }, [loads]);
 

@@ -78,14 +78,14 @@ describe("conversations in the list", () => {
   });
 
   it("can be turned off, and remembers that", async () => {
-    await openMailbox();
+    const api = await openMailbox();
     clickButton("Group conversations");
     await waitFor(() => {
       expect(rows()).toEqual(["Select Message 3", "Select Message 2"]);
       expect(screen.queryByRole("button", { name: toggleName })).toBeNull();
     });
     expect(await screen.findByRole("button", { name: "Load older messages" })).toBeDefined();
-    expect(localStorage.length).toBe(1);
+    expect(api.preferences).toEqual({ groupConversations: false });
   });
 });
 

@@ -12,6 +12,7 @@ export function ReadToggle({ hasUnread, onChange }: ReadToggleProps) {
       <IconButton
         label="Mark as read"
         icon={<MailOpen />}
+        data-shortcut="u"
         onClick={() => {
           onChange(true);
         }}
@@ -22,6 +23,7 @@ export function ReadToggle({ hasUnread, onChange }: ReadToggleProps) {
     <IconButton
       label="Mark as unread"
       icon={<Mail />}
+      data-shortcut="u"
       onClick={() => {
         onChange(false);
       }}

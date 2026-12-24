@@ -33,6 +33,7 @@ export function MoveActions({ uids, folders, currentFolder, actions }: MoveActio
         <IconButton
           label="Archive"
           icon={<Archive />}
+          data-shortcut="e"
           onClick={() => {
             actions.move(uids, { role: "archive" }, "Archive");
           }}
@@ -42,6 +43,7 @@ export function MoveActions({ uids, folders, currentFolder, actions }: MoveActio
         <IconButton
           label="Mark as spam"
           icon={<ShieldAlert />}
+          data-shortcut="!"
           onClick={() => {
             actions.move(uids, { role: "junk" }, "Junk");
           }}

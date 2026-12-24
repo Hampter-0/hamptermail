@@ -3,6 +3,7 @@ import { PageHeader } from "../../../components/ui/PageHeader.js";
 import { TabLinks, type TabLink } from "../../../components/ui/TabLinks.js";
 
 const personalTabs: TabLink[] = [
+  { to: "/settings/preferences", label: "Preferences" },
   { to: "/settings/security", label: "Security" },
   { to: "/settings/notifications", label: "Notifications" },
   { to: "/settings/signatures", label: "Signatures" },

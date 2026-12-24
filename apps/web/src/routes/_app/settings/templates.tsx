@@ -9,6 +9,6 @@ export const Route = createFileRoute("/_app/settings/templates")({
 });
 
 function TemplatesRoute() {
-  const mailboxes = useLoaderData({ from: "/_app" });
+  const mailboxes = useLoaderData({ from: "/_app" }).mailboxes;
   return <TemplatesPage templates={Route.useLoaderData()} mailboxes={mailboxes} />;
 }

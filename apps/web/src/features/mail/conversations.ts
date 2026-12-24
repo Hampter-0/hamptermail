@@ -30,3 +30,23 @@ export function summarize({ latest, older }: ConversationGroup): ListedMessage {
     hasAttachments: all.some(({ hasAttachments }) => hasAttachments),
   };
 }
+
+// The newest message of the next conversation, or of the previous one. Skips what is gone.
+export function stepFrom(
+  groups: ConversationGroup[],
+  openUid: number | undefined,
+  step: 1 | -1,
+  gone: number[],
+) {
+  const open = groups.findIndex(({ latest, older }) =>
+    [latest, ...older].some(({ uid }) => uid === openUid),
+  );
+  if (open === -1) {
+    return groups.find(({ latest }) => !gone.includes(latest.uid))?.latest.uid;
+  }
+  let index = open + step;
+  while (gone.includes(groups[index]?.latest.uid ?? -1)) {
+    index += step;
+  }
+  return groups[index]?.latest.uid;
+}

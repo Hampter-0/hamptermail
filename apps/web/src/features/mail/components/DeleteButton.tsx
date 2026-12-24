@@ -11,14 +11,14 @@ interface DeleteButtonProps {
 
 export function DeleteButton({ folderRole, onTrash, onDeleteForever }: DeleteButtonProps) {
   if (folderRole !== "trash") {
-    return <IconButton label="Delete" icon={<Trash2 />} onClick={onTrash} />;
+    return <IconButton label="Delete" icon={<Trash2 />} data-shortcut="#" onClick={onTrash} />;
   }
   return (
     <ConfirmDialog
       title="Delete forever?"
       description="It will be gone for everyone who uses this mailbox. You can't undo this."
       submitLabel="Delete forever"
-      trigger={<IconButton label="Delete forever" icon={<Trash2 />} />}
+      trigger={<IconButton label="Delete forever" icon={<Trash2 />} data-shortcut="#" />}
       onConfirm={onDeleteForever}
     />
   );

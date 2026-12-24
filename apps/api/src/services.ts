@@ -37,6 +37,11 @@ import {
   createMailboxesService,
   type MailboxesService,
 } from "./modules/mailboxes/mailboxes.service.js";
+import { createPreferencesRepository } from "./modules/preferences/preferences.repository.js";
+import {
+  createPreferencesService,
+  type PreferencesService,
+} from "./modules/preferences/preferences.service.js";
 import { generateSetupCode } from "./modules/setup/setup-code.js";
 import { createSetupRepository } from "./modules/setup/setup.repository.js";
 import { createSetupService, type SetupService } from "./modules/setup/setup.service.js";
@@ -60,6 +65,7 @@ export interface Services {
   health: HealthService;
   mail: MailService;
   mailboxes: MailboxesService;
+  preferences: PreferencesService;
   setup: SetupService;
   templates: TemplatesService;
   users: UsersService;
@@ -126,6 +132,7 @@ export function createServices(
       passwords,
       checkLogin: connections.checkLogin ?? checkMailLogin,
     }),
+    preferences: createPreferencesService(createPreferencesRepository(db)),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     templates: createTemplatesService(createTemplatesRepository(db), mailboxes),
     users: createUsersService(
