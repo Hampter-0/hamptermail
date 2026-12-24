@@ -68,6 +68,16 @@ Your mail, folders and mail accounts live on the mail server, not in Roundcube. 
 4. Look at **Settings › Filters**. Filters from Roundcube keep running on the mail server.
 5. Read and send a few messages from every mailbox. After that you can stop Roundcube. Keep a backup of its database for a while, and leave docker-mailserver and its volumes alone.
 
+### Android app
+
+The app opens your own Hamptermail, and adds what a browser on a phone can't do: notifications for new mail and downloads in your Downloads folder.
+
+1. Download `hamptermail.apk` from the [latest release](https://github.com/Hampter-0/hamptermail/releases/latest) on your phone, and open it. It needs Android 10 or newer.
+2. Enter the address of your server. It has to use https.
+3. Sign in, and turn on notifications under **Settings › Notifications**.
+
+Notifications come from your own server, without Google in between. While the app is open in the background they arrive right away. After you close it, your phone looks about every 15 minutes. Passkeys don't work in the app, so sign in with your password there.
+
 ### Settings
 
 These go in `.env`. Run `docker compose up -d` again after a change.
@@ -131,6 +141,16 @@ pnpm typecheck
 pnpm test
 pnpm build
 ```
+
+The Android app is in `apps/mobile`, made with Capacitor. You need Android Studio, which also has the emulator:
+
+```sh
+pnpm --filter @hamptermail/mobile run sync   # after a change in apps/mobile/www
+pnpm --filter @hamptermail/mobile run open   # opens Android Studio
+adb reverse tcp:5180 tcp:5180                # then use http://localhost:5180 as the server
+```
+
+Releases are signed with a key in the repository secrets `ANDROID_KEYSTORE` (base64) and `ANDROID_KEYSTORE_PASSWORD`, with `hamptermail` as its alias. Without them a release has no app.
 
 To build the image yourself:
 

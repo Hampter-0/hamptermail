@@ -1,9 +1,11 @@
 import type { MyMailbox } from "@hamptermail/shared";
 import { SettingsSection } from "../../../components/ui/SettingsSection.js";
+import { isPhoneApp } from "../../../lib/phone.js";
 import { canNotify } from "../browser-notifications.js";
 import { useNotificationSettings } from "../notification-settings.js";
 import { MailboxSwitches } from "./MailboxSwitches.js";
 import { NotificationSwitch } from "./NotificationSwitch.js";
+import { PhoneNotificationSwitch } from "./PhoneNotificationSwitch.js";
 
 export function NotificationsPage({ mailboxes }: { mailboxes: MyMailbox[] }) {
   const { isOn, muted } = useNotificationSettings();
@@ -20,10 +22,18 @@ export function NotificationsPage({ mailboxes }: { mailboxes: MyMailbox[] }) {
       </div>
     );
   }
+  if (isPhoneApp()) {
+    content = (
+      <div className="space-y-5">
+        <PhoneNotificationSwitch isOn={isOn} />
+        {isOn && <MailboxSwitches mailboxes={mailboxes} muted={muted} />}
+      </div>
+    );
+  }
   return (
     <SettingsSection
       title="Notifications"
-      description="Tells you about new mail while you're doing something else. Only for this browser."
+      description="Tells you about new mail while you're doing something else. Only on this device."
     >
       {content}
     </SettingsSection>

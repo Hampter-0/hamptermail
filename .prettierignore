@@ -1,6 +1,7 @@
 pnpm-lock.yaml
 brand/
 public/
+apps/mobile/android/
 dist/
 coverage/
 routeTree.gen.ts

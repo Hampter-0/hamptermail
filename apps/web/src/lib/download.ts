@@ -1,4 +1,10 @@
+import { isPhoneApp, saveOnPhone } from "./phone.js";
+
 export function downloadFile(name: string, type: string, content: string) {
+  if (isPhoneApp()) {
+    void saveOnPhone(name, type, content);
+    return;
+  }
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement("a");
   link.href = url;

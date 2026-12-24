@@ -58,3 +58,30 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: pnpm install --frozen-lockfile --filter @hamptermail/mobile
+
+      - run: pnpm --filter @hamptermail/mobile run sync
+
+      - name: Test & build
+        working-directory: apps/mobile/android
+        run: ./gradlew testDebugUnitTest assembleRelease --console=plain
