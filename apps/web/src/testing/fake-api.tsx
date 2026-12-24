@@ -53,9 +53,12 @@ export interface FakeApiState {
   moved: Message[];
   canDelete: boolean;
   canSend: boolean;
+  canManageFolders: boolean;
   canManageSettings: boolean;
   signature: string;
   templates: Template[];
+  // The ones people made themselves.
+  folders: string[];
   filters?: MailFilters;
   filterProblem?: string;
   contacts: Contact[];
@@ -151,9 +154,11 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     moved: [],
     canDelete: true,
     canSend: true,
+    canManageFolders: true,
     canManageSettings: true,
     signature: "",
     templates: [],
+    folders: ["Clients"],
     contacts: [],
     suggestions: [],
     sent: [],

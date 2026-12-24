@@ -1,4 +1,5 @@
 import type { SecretBox } from "../../lib/secret-box.js";
+import type { MailboxRights } from "@hamptermail/shared";
 import type { MailboxesRepository, ReadableMailbox } from "../mailboxes/mailboxes.repository.js";
 import type { MailAccount } from "./imap-pool.js";
 import { MailboxUnavailableError } from "./mailbox-unavailable-error.js";
@@ -13,7 +14,7 @@ export interface MailAccounts {
   // Undefined when the mailbox doesn't exist, or this user has no access to it.
   find: (
     reader: MailReader,
-    neededRight?: "canDelete" | "canSend" | "canManageSettings",
+    ...neededRights: (keyof MailboxRights)[]
   ) => Promise<MailAccount | undefined>;
 }
 
@@ -33,12 +34,12 @@ export function createMailAccounts({ mailboxes, passwords }: MailAccountsDeps): 
   }
 
   return {
-    find: async ({ mailboxId, userId }, neededRight) => {
+    find: async ({ mailboxId, userId }, ...neededRights) => {
       const mailbox = await mailboxes.findReadable(mailboxId, userId);
       if (!mailbox) {
         return undefined;
       }
-      if (neededRight && !mailbox[neededRight]) {
+      if (neededRights.some((right) => !mailbox[right])) {
         throw new NoPermissionError();
       }
       const { id, address, displayName, server } = mailbox;

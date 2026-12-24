@@ -6,6 +6,7 @@ import { useFolders } from "../hooks/useFolders.js";
 import { useGrouping } from "../hooks/useGrouping.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import type { MailSearch } from "../mail-search.js";
+import { FolderMenu } from "./FolderMenu.js";
 import { GroupingButton } from "./GroupingButton.js";
 import { MessageFilters } from "./MessageFilters.js";
 import { MessageList } from "./MessageList.js";
@@ -44,6 +45,17 @@ export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <RefreshButton location={location} />
+            {folder && (
+              <FolderMenu
+                mailbox={mailbox}
+                folder={folder}
+                folders={folders}
+                actions={actions}
+                onOpen={(path) => {
+                  onChange({ folder: path, message: undefined });
+                }}
+              />
+            )}
             {mailbox.rights.canSend && (
               <Button
                 size="sm"

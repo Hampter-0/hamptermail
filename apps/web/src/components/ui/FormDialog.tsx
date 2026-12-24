@@ -9,7 +9,9 @@ import { Dialog } from "./Dialog.js";
 interface FormDialogProps<Input, Saved> {
   title: string;
   description?: string;
-  trigger: ReactNode;
+  // Without one it opens right away, for a dialog you choose from a menu.
+  trigger?: ReactNode;
+  onClose?: () => void;
   submitLabel: string;
   schema: z.ZodType<Input>;
   // For fields that need more than their plain text value, such as checkboxes.
@@ -25,6 +27,7 @@ export function FormDialog<Input, Saved>({
   title,
   description,
   trigger,
+  onClose,
   submitLabel,
   schema,
   readForm = formValues,
@@ -34,7 +37,7 @@ export function FormDialog<Input, Saved>({
   children,
 }: FormDialogProps<Input, Saved>) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(trigger === undefined);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -45,6 +48,9 @@ export function FormDialog<Input, Saved>({
     setErrors({});
     setFailure(undefined);
     setResult(undefined);
+    if (!next) {
+      onClose?.();
+    }
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -65,6 +71,9 @@ export function FormDialog<Input, Saved>({
       setResult(renderSaved?.(saved));
       setOpen(renderSaved !== undefined);
       await router.invalidate();
+      if (!renderSaved) {
+        onClose?.();
+      }
     } catch (error) {
       setFailure(failureText(error));
     }

@@ -7,8 +7,12 @@ import type {
   MovedMessages,
   MoveTarget,
   OriginalMessage,
+  SavedFolder,
+  SaveFolderInput,
 } from "@hamptermail/shared";
 import type { ImapFlow } from "imapflow";
+import { emptyFolder, removeFolder } from "../folders/remove-folder.js";
+import { changeFolder, createFolder } from "../folders/save-folder.js";
 import { removeDraft, saveMessage } from "./drafts.js";
 import { listFolders } from "./folders.js";
 import { createImapPool, type MailAccount } from "./imap-pool.js";
@@ -22,6 +26,14 @@ import { readMessage, type StoredMessage } from "./read-message.js";
 // The mail itself, which stays on the mail server. Undefined means the folder or message is gone.
 export interface MailStore {
   listFolders: (account: MailAccount) => Promise<MailFolder[]>;
+  createFolder: (account: MailAccount, input: SaveFolderInput) => Promise<SavedFolder | undefined>;
+  changeFolder: (
+    account: MailAccount,
+    path: string,
+    input: SaveFolderInput,
+  ) => Promise<SavedFolder | undefined>;
+  removeFolder: (account: MailAccount, path: string) => Promise<boolean | undefined>;
+  emptyFolder: (account: MailAccount, path: string) => Promise<boolean | undefined>;
   listMessages: (
     account: MailAccount,
     query: ListMessagesQuery,
@@ -84,6 +96,11 @@ export function createImapMailStore(): MailStore {
 
   return {
     listFolders: (account) => pool.use(account, listFolders),
+    createFolder: (account, input) => pool.use(account, (client) => createFolder(client, input)),
+    changeFolder: (account, path, input) =>
+      pool.use(account, (client) => changeFolder(client, path, input)),
+    removeFolder: (account, path) => pool.use(account, (client) => removeFolder(client, path)),
+    emptyFolder: (account, path) => pool.use(account, (client) => emptyFolder(client, path)),
     listMessages: (account, query) =>
       pool.use(account, (client) =>
         inFolder(client, query.folder, () => listMessages(client, query)),

@@ -1,16 +1,11 @@
 import type { MailFolder } from "@hamptermail/shared";
 import { useState } from "react";
 import { Select } from "../../../components/ui/Select.js";
-import { folderLabel } from "../../mail/format.js";
+import { folderOptions } from "../../mail/folder-options.js";
 import { useFolders } from "../../mail/hooks/useFolders.js";
 
 function optionsFor(folders: MailFolder[] | undefined, chosen: string) {
-  const options = (folders ?? [])
-    .filter(({ selectable }) => selectable)
-    .map((folder) => ({
-      value: folder.path,
-      label: `${"\u2003".repeat(folder.depth)}${folderLabel(folder)}`,
-    }));
+  const options = folderOptions((folders ?? []).filter(({ selectable }) => selectable));
   if (options.some(({ value }) => value === chosen)) {
     return options;
   }

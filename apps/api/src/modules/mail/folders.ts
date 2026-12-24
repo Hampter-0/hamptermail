@@ -14,6 +14,7 @@ function toFolder(folder: ListResponse): MailFolder {
   return {
     path: folder.path,
     name: folder.name,
+    parent: folder.parentPath || null,
     role: ROLES[folder.specialUse ?? ""] ?? null,
     depth: folder.parent.length,
     selectable: !folder.flags.has("\\Noselect") && !folder.flags.has("\\NonExistent"),

@@ -1,6 +1,5 @@
 import type {
   ChangeFlagsInput,
-  MailFolder,
   Message,
   MessageFilter,
   MoveTarget,
@@ -8,6 +7,7 @@ import type {
   Upload,
 } from "@hamptermail/shared";
 import { failure, type FakeApiState } from "./fake-api.js";
+import { foldersOf, respondToFolders } from "./fake-folders.js";
 
 const PAGE_SIZE = 2;
 
@@ -45,18 +45,6 @@ export function fakeMessage(overrides: Partial<Message> & { uid: number }): Mess
     attachments: [],
     ...overrides,
   };
-}
-
-function folders(state: FakeApiState): MailFolder[] {
-  const unread = state.messages.filter(({ seen }) => !seen).length;
-  const base = { depth: 0, selectable: true };
-  return [
-    { ...base, path: "INBOX", name: "INBOX", role: "inbox", unread },
-    { ...base, path: "Sent", name: "Sent", role: "sent", unread: 0 },
-    { ...base, path: "Drafts", name: "Drafts", role: "drafts", unread: 0 },
-    { ...base, path: "Clients", name: "Clients", role: null, unread: 0 },
-    { ...base, path: "Trash", name: "Trash", role: "trash", unread: 0 },
-  ];
 }
 
 function matches(message: Message, filter: MessageFilter, search: string) {
@@ -163,7 +151,7 @@ function respondToAction(state: FakeApiState, action: string, body: unknown) {
 
 function respondToRead(state: FakeApiState, path: string, query: URLSearchParams) {
   if (path === "/folders") {
-    return Response.json(folders(state));
+    return Response.json(foldersOf(state));
   }
   if (path === "/messages") {
     return listMessages(state, query);
@@ -193,5 +181,10 @@ export function respondToMail(state: FakeApiState, route: string, body: unknown)
     return respondToRead(state, path, url.searchParams);
   }
   const action = `${method} ${path}`;
-  return respondToCompose(state, action, body) ?? respondToAction(state, action, body);
+  const folder = url.searchParams.get("folder") ?? "";
+  return (
+    respondToFolders(state, action, folder, body) ??
+    respondToCompose(state, action, body) ??
+    respondToAction(state, action, body)
+  );
 }

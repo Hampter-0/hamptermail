@@ -29,6 +29,10 @@ export const summary = {
 export function createFakeStore() {
   return {
     listFolders: vi.fn<MailStore["listFolders"]>().mockResolvedValue([]),
+    createFolder: vi.fn<MailStore["createFolder"]>().mockResolvedValue({ path: "Clients" }),
+    changeFolder: vi.fn<MailStore["changeFolder"]>().mockResolvedValue({ path: "Customers" }),
+    removeFolder: vi.fn<MailStore["removeFolder"]>().mockResolvedValue(true),
+    emptyFolder: vi.fn<MailStore["emptyFolder"]>().mockResolvedValue(true),
     listMessages: vi.fn<MailStore["listMessages"]>().mockResolvedValue({
       messages: [{ ...summary, conversation: summary.uid }],
       total: 1,

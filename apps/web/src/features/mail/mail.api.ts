@@ -4,9 +4,11 @@ import {
   messagePageSchema,
   messageSchema,
   movedMessagesSchema,
+  savedFolderSchema,
   type ChangeFlagsInput,
   type MessageFilter,
   type MoveTarget,
+  type SaveFolderInput,
 } from "@hamptermail/shared";
 import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
@@ -39,6 +41,28 @@ export function attachmentUrl(location: MessageLocation, part: string) {
 export async function listFolders(mailboxId: string) {
   const response = await apiFetch(`/api/my-mailboxes/${mailboxId}/folders`);
   return z.array(mailFolderSchema).parse(await response.json());
+}
+
+function folderUrl({ mailboxId, folder }: FolderLocation, action = "") {
+  const query = new URLSearchParams({ folder });
+  return `/api/my-mailboxes/${mailboxId}/folders${action}?${query.toString()}`;
+}
+
+export async function createFolder(mailboxId: string, input: SaveFolderInput) {
+  await apiFetch(`/api/my-mailboxes/${mailboxId}/folders`, "POST", input);
+}
+
+export async function changeFolder(location: FolderLocation, input: SaveFolderInput) {
+  const response = await apiFetch(folderUrl(location), "PUT", input);
+  return savedFolderSchema.parse(await response.json());
+}
+
+export async function removeFolder(location: FolderLocation) {
+  await apiFetch(folderUrl(location), "DELETE");
+}
+
+export async function emptyFolder(location: FolderLocation) {
+  await apiFetch(folderUrl(location, "/empty"), "POST");
 }
 
 export async function listMessages(
