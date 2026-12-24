@@ -36,6 +36,16 @@ These run on the mail server itself, so they work when nobody has Hamptermail op
 
 Filters a mailbox already has, from Roundcube for example, keep running after the ones you make here. Change them in one app from then on: a mail server runs one set of filters per mailbox, so the last app that saves wins.
 
+### Coming from Roundcube
+
+Your mail, folders and mail accounts live on the mail server, not in Roundcube. They stay when Roundcube goes. What Roundcube keeps to itself are contacts, signatures and personal settings, so run both next to each other first.
+
+1. Install Hamptermail and link every mailbox under **Settings › Mailboxes**.
+2. In Roundcube, open **Contacts** and export each address book. In Hamptermail, import the files under **Contacts**. Only names and email addresses come along, so keep the files if you need phone numbers or groups.
+3. Copy your signatures to **Settings › Signatures**.
+4. Look at **Settings › Filters**. Filters from Roundcube keep running on the mail server.
+5. Read and send a few messages from every mailbox. After that you can stop Roundcube. Keep a backup of its database for a while, and leave docker-mailserver and its volumes alone.
+
 ### Settings
 
 These go in `.env`. Run `docker compose up -d` again after a change.

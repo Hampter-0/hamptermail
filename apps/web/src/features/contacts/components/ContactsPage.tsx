@@ -9,6 +9,8 @@ import { SettingsSection } from "../../../components/ui/SettingsSection.js";
 import { ownerName } from "../../mailboxes/owner.js";
 import { AddContactDialog } from "./AddContactDialog.js";
 import { ContactActions } from "./ContactActions.js";
+import { ExportContactsDialog } from "./ExportContactsDialog.js";
+import { ImportContactsDialog } from "./ImportContactsDialog.js";
 
 interface ContactsPageProps {
   contacts: Contact[];
@@ -21,6 +23,7 @@ function matches({ name, address }: Contact, search: string) {
 
 export function ContactsPage({ contacts, mailboxes }: ContactsPageProps) {
   const [search, setSearch] = useState("");
+  const writable = mailboxes.filter(({ rights }) => rights.canSend);
   const shown = contacts.filter((contact) => matches(contact, search));
   let empty = "No contacts yet.";
   if (contacts.length > 0) {
@@ -43,7 +46,15 @@ export function ContactsPage({ contacts, mailboxes }: ContactsPageProps) {
         <SettingsSection
           title="Address book"
           description="People you already wrote to are suggested without being in here."
-          action={<AddContactDialog mailboxes={mailboxes.filter(({ rights }) => rights.canSend)} />}
+          action={
+            <div className="flex flex-wrap gap-2">
+              <ImportContactsDialog mailboxes={writable} />
+              {contacts.length > 0 && (
+                <ExportContactsDialog contacts={contacts} mailboxes={mailboxes} />
+              )}
+              <AddContactDialog mailboxes={writable} />
+            </div>
+          }
         >
           <List label="Contacts" empty={empty}>
             {shown.map((contact) => (

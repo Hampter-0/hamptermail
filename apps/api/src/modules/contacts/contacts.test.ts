@@ -56,6 +56,28 @@ describe("contacts", () => {
     expect((await admin.send("DELETE", bob)).statusCode).toBe(404);
   });
 
+  it("imports many at once and leaves out who is already there", async () => {
+    const { admin, mailboxId } = setup;
+    await add(ada);
+    const contacts = Array.from({ length: 5000 }, (_, index) => ({
+      name: `Person ${String(index)}`,
+      address: `Person${String(index)}@example.org`,
+    }));
+    const body = { mailboxId: null, contacts: [...contacts.slice(1), { ...ada, name: "Other" }] };
+    const first = await admin.send("POST", "/api/contacts/import", body);
+    expect(first.json()).toEqual({ added: 4999 });
+    const second = await admin.send("POST", "/api/contacts/import", body);
+    expect(second.json()).toEqual({ added: 0 });
+    const saved = await admin.get<Contact[]>("/api/contacts");
+    expect(saved.find(({ address }) => address === ada.address)?.name).toBe(ada.name);
+
+    await setCanSend(false);
+    const shared = await admin.send("POST", "/api/contacts/import", { mailboxId, contacts: [ada] });
+    expect(shared.statusCode).toBe(403);
+    const none = { mailboxId: null, contacts: [] };
+    expect((await admin.send("POST", "/api/contacts/import", none)).statusCode).toBe(400);
+  });
+
   it("needs the right to send for the shared ones", async () => {
     const { admin, mailboxId, url } = setup;
     await add(ada, mailboxId);

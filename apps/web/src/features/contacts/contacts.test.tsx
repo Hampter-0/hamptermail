@@ -2,7 +2,9 @@ import type { Mailbox, Suggestion } from "@hamptermail/shared";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clickButton, fill, installFakeApi, renderApp, slow } from "../../testing/fake-api.js";
+import * as downloads from "../../lib/download.js";
 import { installFakeLayout } from "../../testing/fake-layout.js";
+import { writeVcards } from "./vcard/write-vcards.js";
 
 const support: Mailbox = {
   id: "support",
@@ -40,6 +42,51 @@ describe("contacts", () => {
     clickButton("Remove Ada Vos");
     clickButton("Remove contact");
     expect(await screen.findByText("No contacts yet.")).toBeDefined();
+  });
+});
+
+describe("importing and exporting", () => {
+  function pickFile(text: string) {
+    const file = new File([text], "contacts.vcf");
+    // jsdom doesn't have this one yet.
+    file.arrayBuffer = () => Promise.resolve(new TextEncoder().encode(text).buffer);
+    fireEvent.change(screen.getByLabelText("File"), { target: { files: [file] } });
+  }
+
+  it("imports a file and tells what happened", async () => {
+    const own = { ...ada, id: "ada", mailboxId: null, canEdit: true };
+    const api = installFakeApi({ mailboxes: [support], contacts: [own] });
+    renderApp("/contacts");
+    fireEvent.click(await screen.findByRole("button", { name: "Import" }, slow));
+    clickButton("Import");
+    expect(await screen.findByText("Pick a file with contacts first")).toBeDefined();
+
+    const cards = [ada, { name: "Kim", address: "kim@example.org" }];
+    pickFile(`${writeVcards(cards)}BEGIN:VCARD\nFN:No Mail\nEND:VCARD`);
+    await screen.findByText("2 contacts found. 1 without an email address left out.");
+    clickButton("Import");
+    expect(
+      await screen.findByText("Added 1 contact. 1 already there, and not changed."),
+    ).toBeDefined();
+    expect(api.contacts).toHaveLength(2);
+  });
+
+  it("exports one address book", async () => {
+    const contacts = [
+      { ...ada, id: "ada", mailboxId: null, canEdit: true },
+      { name: "Kim", address: "kim@example.org", id: "kim", mailboxId: "support", canEdit: true },
+    ];
+    installFakeApi({ mailboxes: [support], contacts });
+    const download = vi.spyOn(downloads, "downloadFile").mockReturnValue();
+    renderApp("/contacts");
+    fireEvent.click(await screen.findByRole("button", { name: "Export" }, slow));
+    fill("Which contacts", "support");
+    clickButton("Download");
+    await waitFor(() => {
+      expect(download).toHaveBeenCalledOnce();
+    });
+    expect(download.mock.lastCall?.[2]).toContain("kim@example.org");
+    expect(download.mock.lastCall?.[2]).not.toContain("ada@example.org");
   });
 });
 

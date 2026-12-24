@@ -1,4 +1,9 @@
-import { addContactSchema, suggestionQuerySchema, updateContactSchema } from "@hamptermail/shared";
+import {
+  addContactSchema,
+  importContactsSchema,
+  suggestionQuerySchema,
+  updateContactSchema,
+} from "@hamptermail/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import {
   isUuid,
@@ -10,6 +15,9 @@ import {
 import type { Auth } from "../auth/auth.js";
 import { requireUser, signedInUser } from "../auth/require-user.js";
 import type { ContactResult, ContactsService } from "./contacts.service.js";
+
+// Enough for the most contacts you can import at once.
+const IMPORT_LIMIT = { bodyLimit: 5_000_000 };
 
 type AddressParams = IdParams & { Params: { address: string } };
 
@@ -41,6 +49,18 @@ export function registerContactsRoutes(
       return sendInvalidBody(reply, body.error);
     }
     return sendResult(reply, await contacts.add(signedInUser(request).id, body.data));
+  });
+
+  app.post("/api/contacts/import", { ...signedIn, ...IMPORT_LIMIT }, async (request, reply) => {
+    const body = importContactsSchema.safeParse(request.body);
+    if (!body.success) {
+      return sendInvalidBody(reply, body.error);
+    }
+    const result = await contacts.importAll(signedInUser(request).id, body.data);
+    if (typeof result === "string") {
+      return sendResult(reply, result);
+    }
+    return result;
   });
 
   app.put<IdParams>("/api/contacts/:id", signedIn, async (request, reply) => {

@@ -1,4 +1,11 @@
-import type { AddContactInput, Contact, Suggestion, UpdateContactInput } from "@hamptermail/shared";
+import type {
+  AddContactInput,
+  Contact,
+  ImportContactsInput,
+  ImportedContacts,
+  Suggestion,
+  UpdateContactInput,
+} from "@hamptermail/shared";
 import type { MailboxesRepository } from "../mailboxes/mailboxes.repository.js";
 import type { ContactOwner, ContactsRepository } from "./contacts.repository.js";
 import { MAX_SUGGESTIONS, type SuggestionsRepository } from "./suggestions.repository.js";
@@ -8,6 +15,10 @@ export type ContactResult = "ok" | "not-found" | "forbidden" | "taken";
 export interface ContactsService {
   list: (userId: string) => Promise<Contact[]>;
   add: (userId: string, input: AddContactInput) => Promise<ContactResult>;
+  importAll: (
+    userId: string,
+    input: ImportContactsInput,
+  ) => Promise<ImportedContacts | ContactResult>;
   update: (userId: string, id: string, input: UpdateContactInput) => Promise<ContactResult>;
   remove: (userId: string, id: string) => Promise<ContactResult>;
   // Undefined when this user can't send from the mailbox.
@@ -63,6 +74,15 @@ export function createContactsService({
         return "taken";
       }
       return "ok";
+    },
+    importAll: async (userId, input) => {
+      if (input.mailboxId) {
+        const result = await checkMailbox(input.mailboxId, userId);
+        if (result !== "ok") {
+          return result;
+        }
+      }
+      return { added: await contacts.addAll(input, userId) };
     },
     update: async (userId, id, input) => {
       const owner = await contacts.findOwner(id);
