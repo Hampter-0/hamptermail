@@ -1,16 +1,21 @@
 import { linkMailboxSchema } from "@hamptermail/shared";
-import { Button } from "../../../components/ui/Button.js";
+import type { ReactNode } from "react";
 import { FormDialog } from "../../../components/ui/FormDialog.js";
 import { FormField } from "../../../components/ui/FormField.js";
 import { mailboxErrorText } from "../mailbox-errors.js";
 import { linkMailbox } from "../mailboxes.api.js";
 
-export function LinkMailboxDialog() {
+interface LinkMailboxDialogProps {
+  trigger: ReactNode;
+  address?: string;
+}
+
+export function LinkMailboxDialog({ trigger, address }: LinkMailboxDialogProps) {
   return (
     <FormDialog
       title="Link a mailbox"
       description="Use an account that already exists on your mail server. You get access to it right away."
-      trigger={<Button size="sm">Link mailbox</Button>}
+      trigger={trigger}
       submitLabel="Link mailbox"
       schema={linkMailboxSchema}
       onSave={linkMailbox}
@@ -29,6 +34,7 @@ export function LinkMailboxDialog() {
             label="Address"
             name="address"
             type="email"
+            defaultValue={address}
             placeholder="support@example.com"
             autoComplete="off"
             error={errors.address}

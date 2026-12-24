@@ -30,6 +30,8 @@ const envSchema = z.object({
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   // Without this, a reverse proxy's address counts as everyone's address.
   TRUST_PROXY: booleanFlag("TRUST_PROXY").default(false),
+  // The settings folder of docker-mailserver, to create and remove its accounts.
+  MAILSERVER_CONFIG_DIR: z.preprocess(emptyAsUndefined, z.string().min(1).optional()),
   SETUP_TOKEN: z.preprocess(
     emptyAsUndefined,
     z.string().trim().min(12, "SETUP_TOKEN must be at least 12 characters").optional(),

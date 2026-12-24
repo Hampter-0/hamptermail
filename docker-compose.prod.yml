@@ -13,6 +13,7 @@ services:
       APP_URL: ${APP_URL:-http://localhost:3000}
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
       TRUST_PROXY: ${TRUST_PROXY:-}
+      MAILSERVER_CONFIG_DIR: ${MAILSERVER_CONFIG_DIR:-}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-}

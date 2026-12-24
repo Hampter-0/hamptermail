@@ -1,11 +1,10 @@
 import type { Mailbox, ManagedUser } from "@hamptermail/shared";
 import { Badge } from "../../../components/ui/Badge.js";
-import { Button } from "../../../components/ui/Button.js";
-import { ConfirmDialog } from "../../../components/ui/ConfirmDialog.js";
 import { ListRow } from "../../../components/ui/ListRow.js";
-import { unlinkMailbox } from "../mailboxes.api.js";
 import { AccessDialog } from "./AccessDialog.js";
+import { DeleteMailboxDialog } from "./DeleteMailboxDialog.js";
 import { EditMailboxDialog } from "./EditMailboxDialog.js";
+import { UnlinkMailboxDialog } from "./UnlinkMailboxDialog.js";
 
 function accessLabel(count: number) {
   if (count === 0) {
@@ -17,7 +16,13 @@ function accessLabel(count: number) {
   return `${String(count)} users`;
 }
 
-export function MailboxRow({ mailbox, users }: { mailbox: Mailbox; users: ManagedUser[] }) {
+interface MailboxRowProps {
+  mailbox: Mailbox;
+  users: ManagedUser[];
+  managed: boolean;
+}
+
+export function MailboxRow({ mailbox, users, managed }: MailboxRowProps) {
   return (
     <ListRow
       title={mailbox.displayName}
@@ -26,18 +31,9 @@ export function MailboxRow({ mailbox, users }: { mailbox: Mailbox; users: Manage
       actions={
         <>
           <AccessDialog mailbox={mailbox} users={users} />
-          <EditMailboxDialog mailbox={mailbox} />
-          <ConfirmDialog
-            title={`Unlink ${mailbox.address}?`}
-            description="Nobody can open it in Hamptermail anymore. The mailbox and its mail stay on the mail server."
-            submitLabel="Unlink mailbox"
-            onConfirm={() => unlinkMailbox(mailbox.id)}
-            trigger={
-              <Button variant="ghost" size="sm" aria-label={`Unlink ${mailbox.displayName}`}>
-                Unlink
-              </Button>
-            }
-          />
+          <EditMailboxDialog mailbox={mailbox} managed={managed} />
+          <UnlinkMailboxDialog mailbox={mailbox} />
+          {managed && <DeleteMailboxDialog mailbox={mailbox} />}
         </>
       }
     />

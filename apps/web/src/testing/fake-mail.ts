@@ -174,7 +174,7 @@ export function respondToMail(state: FakeApiState, route: string, body: unknown)
     return undefined;
   }
   if (state.mailProblem) {
-    return failure(502, state.mailProblem);
+    return failure(422, state.mailProblem);
   }
   const path = url.pathname.slice(base.length);
   if (method === "GET") {

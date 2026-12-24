@@ -42,6 +42,11 @@ import {
   createPreferencesService,
   type PreferencesService,
 } from "./modules/preferences/preferences.service.js";
+import { createAccountFiles } from "./modules/server-accounts/account-files.js";
+import {
+  createServerAccountsService,
+  type ServerAccountsService,
+} from "./modules/server-accounts/server-accounts.service.js";
 import { generateSetupCode } from "./modules/setup/setup-code.js";
 import { createSetupRepository } from "./modules/setup/setup.repository.js";
 import { createSetupService, type SetupService } from "./modules/setup/setup.service.js";
@@ -66,6 +71,7 @@ export interface Services {
   mail: MailService;
   mailboxes: MailboxesService;
   preferences: PreferencesService;
+  serverAccounts: ServerAccountsService;
   setup: SetupService;
   templates: TemplatesService;
   users: UsersService;
@@ -79,6 +85,7 @@ export interface Connections {
   sendRaw: SendRaw;
   openInbox: OpenInboxFn;
   scriptStore: ScriptStore;
+  accountWaits: number[];
 }
 
 export function createServices(
@@ -99,6 +106,13 @@ export function createServices(
   const filters = createFiltersService({
     accounts,
     store: connections.scriptStore ?? createSieveScriptStore(),
+  });
+
+  const mailboxesService = createMailboxesService({
+    repository: mailboxes,
+    domains,
+    passwords,
+    checkLogin: connections.checkLogin ?? checkMailLogin,
   });
 
   return {
@@ -126,13 +140,15 @@ export function createServices(
     folders: createFoldersService({ accounts, store, filters, logger }),
     health: createHealthService(createHealthRepository(db)),
     mail: createMailService({ accounts, store }),
-    mailboxes: createMailboxesService({
-      repository: mailboxes,
-      domains,
-      passwords,
-      checkLogin: connections.checkLogin ?? checkMailLogin,
-    }),
+    mailboxes: mailboxesService,
     preferences: createPreferencesService(createPreferencesRepository(db)),
+    serverAccounts: createServerAccountsService({
+      files: createAccountFiles(env.MAILSERVER_CONFIG_DIR),
+      domains,
+      repository: mailboxes,
+      mailboxes: mailboxesService,
+      waits: connections.accountWaits,
+    }),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     templates: createTemplatesService(createTemplatesRepository(db), mailboxes),
     users: createUsersService(

@@ -12,7 +12,9 @@ export function EditUserDialog({ user, isYou }: { user: ManagedUser; isYou: bool
     role = (
       <>
         <input type="hidden" name="role" value={user.role} />
-        <p className="text-sm text-text-muted">Only another admin can change your role.</p>
+        <p className="text-sm text-text-muted">
+          You're an admin. Only another admin can change that.
+        </p>
       </>
     );
   }
