@@ -4,6 +4,7 @@ import { SettingsSection } from "../../../components/ui/SettingsSection.js";
 import { Switch } from "../../../components/ui/Switch.js";
 import { ShortcutsDialog } from "../../shortcuts/components/ShortcutsDialog.js";
 import { useChangePreferences, usePreferences } from "../hooks/usePreferences.js";
+import { ImageSenders } from "./ImageSenders.js";
 import { PreferenceSelect } from "./PreferenceSelect.js";
 
 export function PreferencesPage() {
@@ -56,6 +57,7 @@ export function PreferencesPage() {
           />
         </div>
       </SettingsSection>
+      <ImageSenders />
       <SettingsSection
         title="Keyboard shortcuts"
         description="Go through your mail without the mouse."
