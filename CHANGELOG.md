@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/Hampter-0/hamptermail/compare/v0.1.0...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* add filters and out of office replies ([#15](https://github.com/Hampter-0/hamptermail/issues/15)) ([7489ac0](https://github.com/Hampter-0/hamptermail/commit/7489ac0b0c5516b084359705cf909162936baf40))
+
 ## 0.1.0 (2026-12-24)
 
 
