@@ -63,10 +63,14 @@ export function cleanHtml(html: string, showRemoteImages: boolean): CleanHtml {
   const policy = root.ownerDocument.createElement("meta");
   policy.httpEquiv = "Content-Security-Policy";
   policy.content = contentPolicy(showRemoteImages);
+  // Without this the sender sees where your webmail is, and some servers refuse the image.
+  const referrer = root.ownerDocument.createElement("meta");
+  referrer.name = "referrer";
+  referrer.content = "no-referrer";
   const style = root.ownerDocument.createElement("style");
   style.textContent = BASE_STYLE;
   // First in the head, so the policy holds for everything after it.
-  root.querySelector("head")?.prepend(policy, style);
+  root.querySelector("head")?.prepend(policy, referrer, style);
 
   return { document: `<!doctype html>${root.outerHTML}`, hasRemoteImages };
 }
