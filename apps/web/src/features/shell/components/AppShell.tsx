@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { useLiveMail } from "../../mail/hooks/useLiveMail.js";
+import { useUnreadTitle } from "../../mail/hooks/useUnreadTitle.js";
 import { MobileSidebar } from "./MobileSidebar.js";
 import { Sidebar, type SidebarProps } from "./Sidebar.js";
 
 export function AppShell({ children, ...sidebar }: SidebarProps & { children: ReactNode }) {
-  useLiveMail();
+  useLiveMail(sidebar.mailboxes);
+  useUnreadTitle(sidebar.mailboxes);
   return (
     <div className="flex h-dvh flex-col md:flex-row">
       <MobileSidebar {...sidebar} />
