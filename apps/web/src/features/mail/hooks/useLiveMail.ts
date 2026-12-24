@@ -1,5 +1,8 @@
+import type { MyMailbox } from "@hamptermail/shared";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { becomeLeader } from "../../../lib/tab-leader.js";
+import { useMailNotifier } from "../../notifications/hooks/useMailNotifier.js";
 import { openEventStream } from "../event-stream.js";
 import { mailKeys } from "./mail-keys.js";
 
@@ -19,19 +22,37 @@ function refreshInbox(client: QueryClient, mailboxId: string) {
 }
 
 // Shows new mail, and what colleagues do in the inbox, right away.
-export function useLiveMail() {
+export function useLiveMail(mailboxes: MyMailbox[]) {
   const client = useQueryClient();
-  useEffect(
-    () =>
-      openEventStream({
-        onMail: (mailboxId) => {
-          refreshInbox(client, mailboxId);
-        },
-        onReturn: () => {
-          void client.invalidateQueries({ queryKey: ["messages"] });
-          void client.invalidateQueries({ queryKey: ["folders"] });
-        },
-      }),
-    [client],
-  );
+  const [isLeader, setIsLeader] = useState(false);
+  const notifier = useMailNotifier(mailboxes, isLeader);
+
+  const onMail = useEffectEvent((mailboxId: string) => {
+    refreshInbox(client, mailboxId);
+    notifier?.changed(mailboxId);
+  });
+  const onReturn = useEffectEvent(() => {
+    void client.invalidateQueries({ queryKey: ["messages"] });
+    void client.invalidateQueries({ queryKey: ["folders"] });
+    notifier?.changed();
+  });
+
+  useEffect(() => {
+    const stream = openEventStream({
+      onMail: (mailboxId) => {
+        onMail(mailboxId);
+      },
+      onReturn: () => {
+        onReturn();
+      },
+    });
+    const stopLeading = becomeLeader(() => {
+      setIsLeader(true);
+      stream.keepOpen();
+    });
+    return () => {
+      stopLeading();
+      stream.stop();
+    };
+  }, []);
 }

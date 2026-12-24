@@ -8,12 +8,13 @@ interface EventStreamHandlers {
 
 const TRY_AGAIN_MS = 30_000;
 
-// Listens for new mail while the page is visible. A browser only allows about six connections to
-// one server, so hidden tabs let go of theirs. Returns a function that stops it.
+// Listens for new mail. A browser only allows about six connections to one server, so hidden tabs
+// let go of theirs, except the one that was told to keep it open.
 export function openEventStream({ onMail, onReturn }: EventStreamHandlers) {
   let source: EventSource | undefined;
   let retrying: number | undefined;
   let wasOpen = false;
+  let staysOpen = false;
 
   function close() {
     window.clearTimeout(retrying);
@@ -44,7 +45,10 @@ export function openEventStream({ onMail, onReturn }: EventStreamHandlers) {
   }
 
   function follow() {
-    if (document.visibilityState === "hidden") {
+    if (staysOpen && source && source.readyState !== EventSource.CLOSED) {
+      return;
+    }
+    if (!staysOpen && document.visibilityState === "hidden") {
       close();
       return;
     }
@@ -53,8 +57,14 @@ export function openEventStream({ onMail, onReturn }: EventStreamHandlers) {
 
   follow();
   document.addEventListener("visibilitychange", follow);
-  return () => {
-    document.removeEventListener("visibilitychange", follow);
-    close();
+  return {
+    keepOpen: () => {
+      staysOpen = true;
+      follow();
+    },
+    stop: () => {
+      document.removeEventListener("visibilitychange", follow);
+      close();
+    },
   };
 }

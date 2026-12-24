@@ -21,6 +21,7 @@ import { Route as AppMailMailboxIdRouteImport } from './routes/_app/mail.$mailbo
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsDomainsRouteImport } from './routes/_app/settings/domains'
 import { Route as AppSettingsMailboxesRouteImport } from './routes/_app/settings/mailboxes'
+import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings/security'
 import { Route as AppSettingsSignaturesRouteImport } from './routes/_app/settings/signatures'
 import { Route as AppSettingsTemplatesRouteImport } from './routes/_app/settings/templates'
@@ -85,6 +86,12 @@ const AppSettingsMailboxesRoute = AppSettingsMailboxesRouteImport.update({
   path: '/mailboxes',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsNotificationsRoute =
+  AppSettingsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AppSettingsRoute,
+  } as any)
 const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
   id: '/security',
   path: '/security',
@@ -117,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/mail/$mailboxId': typeof AppMailMailboxIdRoute
   '/settings/domains': typeof AppSettingsDomainsRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/signatures': typeof AppSettingsSignaturesRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
@@ -133,6 +141,7 @@ export interface FileRoutesByTo {
   '/mail/$mailboxId': typeof AppMailMailboxIdRoute
   '/settings/domains': typeof AppSettingsDomainsRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
+  '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/signatures': typeof AppSettingsSignaturesRoute
   '/settings/templates': typeof AppSettingsTemplatesRoute
@@ -152,6 +161,7 @@ export interface FileRoutesById {
   '/_app/mail/$mailboxId': typeof AppMailMailboxIdRoute
   '/_app/settings/domains': typeof AppSettingsDomainsRoute
   '/_app/settings/mailboxes': typeof AppSettingsMailboxesRoute
+  '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/security': typeof AppSettingsSecurityRoute
   '/_app/settings/signatures': typeof AppSettingsSignaturesRoute
   '/_app/settings/templates': typeof AppSettingsTemplatesRoute
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/mail/$mailboxId'
     | '/settings/domains'
     | '/settings/mailboxes'
+    | '/settings/notifications'
     | '/settings/security'
     | '/settings/signatures'
     | '/settings/templates'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/mail/$mailboxId'
     | '/settings/domains'
     | '/settings/mailboxes'
+    | '/settings/notifications'
     | '/settings/security'
     | '/settings/signatures'
     | '/settings/templates'
@@ -205,6 +217,7 @@ export interface FileRouteTypes {
     | '/_app/mail/$mailboxId'
     | '/_app/settings/domains'
     | '/_app/settings/mailboxes'
+    | '/_app/settings/notifications'
     | '/_app/settings/security'
     | '/_app/settings/signatures'
     | '/_app/settings/templates'
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsMailboxesRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/notifications': {
+      id: '/_app/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AppSettingsNotificationsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/security': {
       id: '/_app/settings/security'
       path: '/security'
@@ -340,6 +360,7 @@ declare module '@tanstack/react-router' {
 interface AppSettingsRouteChildren {
   AppSettingsDomainsRoute: typeof AppSettingsDomainsRoute
   AppSettingsMailboxesRoute: typeof AppSettingsMailboxesRoute
+  AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
   AppSettingsSignaturesRoute: typeof AppSettingsSignaturesRoute
   AppSettingsTemplatesRoute: typeof AppSettingsTemplatesRoute
@@ -350,6 +371,7 @@ interface AppSettingsRouteChildren {
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsDomainsRoute: AppSettingsDomainsRoute,
   AppSettingsMailboxesRoute: AppSettingsMailboxesRoute,
+  AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsSecurityRoute: AppSettingsSecurityRoute,
   AppSettingsSignaturesRoute: AppSettingsSignaturesRoute,
   AppSettingsTemplatesRoute: AppSettingsTemplatesRoute,

@@ -4,6 +4,7 @@ import { TabLinks, type TabLink } from "../../../components/ui/TabLinks.js";
 
 const personalTabs: TabLink[] = [
   { to: "/settings/security", label: "Security" },
+  { to: "/settings/notifications", label: "Notifications" },
   { to: "/settings/signatures", label: "Signatures" },
   { to: "/settings/templates", label: "Templates" },
 ];
