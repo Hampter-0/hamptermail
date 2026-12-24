@@ -6,6 +6,12 @@ import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createComposeService, type ComposeService } from "./modules/compose/compose.service.js";
 import { sendOverSmtp, type SendRaw } from "./modules/compose/smtp-sender.js";
 import { createUploadStore } from "./modules/compose/upload-store.js";
+import { createContactsRepository } from "./modules/contacts/contacts.repository.js";
+import {
+  createContactsService,
+  type ContactsService,
+} from "./modules/contacts/contacts.service.js";
+import { createSuggestionsRepository } from "./modules/contacts/suggestions.repository.js";
 import { createDevicesRepository } from "./modules/devices/devices.repository.js";
 import { createDomainsRepository } from "./modules/domains/domains.repository.js";
 import { createDomainsService, type DomainsService } from "./modules/domains/domains.service.js";
@@ -40,6 +46,7 @@ import { createUsersService, type UsersService } from "./modules/users/users.ser
 export interface Services {
   auth: Auth;
   compose: ComposeService;
+  contacts: ContactsService;
   domains: DomainsService;
   health: HealthService;
   mail: MailService;
@@ -69,6 +76,7 @@ export function createServices(
   const mailboxes = createMailboxesRepository(db);
   const passwords = createSecretBox(env.AUTH_SECRET, "mailbox-passwords");
   const accounts = createMailAccounts({ mailboxes, passwords });
+  const suggestions = createSuggestionsRepository(db);
   const store = connections.mailStore ?? createImapMailStore();
 
   return {
@@ -78,7 +86,13 @@ export function createServices(
       store,
       sendRaw: connections.sendRaw ?? sendOverSmtp,
       uploads: createUploadStore(),
+      remember: (mailboxId, people) => suggestions.remember(mailboxId, people),
       logger,
+    }),
+    contacts: createContactsService({
+      contacts: createContactsRepository(db),
+      suggestions,
+      mailboxes,
     }),
     domains: createDomainsService(domains),
     health: createHealthService(createHealthRepository(db)),

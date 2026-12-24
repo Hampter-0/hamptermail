@@ -41,3 +41,33 @@ export function parseAddresses(text: string) {
     invalid: items.filter((_item, index) => !EMAIL_ADDRESS.test(parsed[index]?.address ?? "")),
   };
 }
+
+export function isAddress(text: string) {
+  return EMAIL_ADDRESS.test(text);
+}
+
+// The one address the cursor is in, between the separators around it.
+export function typedAt(text: string, cursor: number) {
+  let start = 0;
+  let end = text.length;
+  for (const { index } of text.matchAll(new RegExp(SEPARATORS, "g"))) {
+    if (index >= cursor) {
+      end = index;
+      break;
+    }
+    start = index + 1;
+  }
+  return { start, end, text: text.slice(start, end).trim() };
+}
+
+// Ends with a comma, ready for the next one.
+export function completeAddress(text: string, cursor: number, person: MailAddress) {
+  const { start, end } = typedAt(text, cursor);
+  let before = text.slice(0, start);
+  if (before) {
+    before = `${before} `;
+  }
+  const completed = `${before}${formatAddress(person)}, `;
+  const after = text.slice(end).replace(/^[,;\s]+/, "");
+  return { value: completed + after, cursor: completed.length };
+}

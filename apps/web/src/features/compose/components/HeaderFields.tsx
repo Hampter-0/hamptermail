@@ -2,10 +2,11 @@ import type { MyMailbox } from "@hamptermail/shared";
 import { useState } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import type { ComposeFields } from "../compose-start.js";
+import { AddressField } from "./AddressField.js";
 import { HeaderField } from "./HeaderField.js";
 
 interface HeaderFieldsProps {
-  from: Pick<MyMailbox, "displayName" | "address">;
+  from: Pick<MyMailbox, "id" | "displayName" | "address">;
   fields: ComposeFields;
   onChange: (update: Partial<ComposeFields>) => void;
 }
@@ -32,8 +33,9 @@ export function HeaderFields({ from, fields, onChange }: HeaderFieldsProps) {
           </Button>
         )}
       </div>
-      <HeaderField
+      <AddressField
         label="To"
+        mailboxId={from.id}
         value={fields.to}
         autoFocus={fields.to === ""}
         onChange={(to) => {
@@ -42,15 +44,17 @@ export function HeaderFields({ from, fields, onChange }: HeaderFieldsProps) {
       />
       {showCopies && (
         <>
-          <HeaderField
+          <AddressField
             label="Cc"
+            mailboxId={from.id}
             value={fields.cc}
             onChange={(cc) => {
               onChange({ cc });
             }}
           />
-          <HeaderField
+          <AddressField
             label="Bcc"
+            mailboxId={from.id}
             value={fields.bcc}
             onChange={(bcc) => {
               onChange({ bcc });

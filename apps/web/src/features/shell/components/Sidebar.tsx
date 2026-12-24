@@ -1,6 +1,6 @@
 import type { MyMailbox, SessionUser } from "@hamptermail/shared";
 import { Link } from "@tanstack/react-router";
-import { Home, Settings } from "lucide-react";
+import { Home, Settings, Users } from "lucide-react";
 import { navItemClasses } from "../../../components/ui/nav-item-classes.js";
 import { UserMenu } from "../../auth/components/UserMenu.js";
 import { Brand } from "./Brand.js";
@@ -18,6 +18,9 @@ export function Sidebar({ user, mailboxes }: SidebarProps) {
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         <Link to="/" activeOptions={{ exact: true }} className={navItemClasses}>
           <Home /> Overview
+        </Link>
+        <Link to="/contacts" className={navItemClasses}>
+          <Users /> Contacts
         </Link>
       </nav>
       <MailboxLinks mailboxes={mailboxes} />
