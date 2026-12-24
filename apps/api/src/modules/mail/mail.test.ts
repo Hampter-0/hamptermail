@@ -82,7 +82,7 @@ describe("reading mail", () => {
       server: { host: "mail.example.com", imapPort: 993 },
       credentials: { address: "support@example.com", password: "mailbox-password" },
     });
-    expect(query).toEqual({ folder: "INBOX", search: "", filter: "all" });
+    expect(query).toEqual({ folder: "INBOX", search: "", filter: "all", skip: 0 });
   });
 
   it("hides mailboxes that aren't shared with you, even from an admin", async () => {
