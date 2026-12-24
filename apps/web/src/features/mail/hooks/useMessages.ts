@@ -12,7 +12,8 @@ export function useMessages(query: MessageListQuery) {
         return undefined;
       }
       // Counted here, because messages you move away leave the pages too.
-      return pages.flatMap((page) => page.messages).length;
+      const loaded = pages.flatMap((page) => page.messages);
+      return new Set(loaded.map(({ conversation }) => conversation)).size;
     },
     refetchInterval: CHECK_MAIL_MS,
   });

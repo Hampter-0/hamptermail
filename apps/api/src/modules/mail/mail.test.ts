@@ -35,13 +35,19 @@ describe("reading mail", () => {
       server: { host: "mail.example.com", imapPort: 993 },
       credentials: { address: "support@example.com", password: "mailbox-password" },
     });
-    expect(query).toEqual({ folder: "INBOX", search: "", filter: "all", skip: 0 });
+    expect(query).toEqual({ folder: "INBOX", search: "", filter: "all", skip: 0, group: false });
   });
 
   it("hides mailboxes that aren't shared with you, even from an admin", async () => {
     await admin.send("PUT", `/api/mailboxes/${mailboxId}/access`, { access: [] });
 
-    for (const path of ["folders", "messages", "messages/7", "messages/7/attachments/2"]) {
+    for (const path of [
+      "folders",
+      "messages",
+      "messages/7",
+      "messages/7/conversation",
+      "messages/7/attachments/2",
+    ]) {
       expect((await admin.send("GET", `${url}/${path}`)).statusCode).toBe(404);
     }
     const change = await admin.send("PATCH", `${url}/messages`, { uids: [7], seen: true });
@@ -49,6 +55,16 @@ describe("reading mail", () => {
     expect((await server.app.inject(`${url}/messages`)).statusCode).toBe(401);
     expect(store.listMessages).not.toHaveBeenCalled();
     expect(store.changeFlags).not.toHaveBeenCalled();
+  });
+
+  it("finds the other messages of a conversation", async () => {
+    store.readConversation.mockResolvedValueOnce([{ ...summary, uid: 3, folder: "Sent" }]);
+    expect(await admin.get(`${url}/messages/7/conversation?folder=Clients`)).toMatchObject([
+      { uid: 3, folder: "Sent" },
+    ]);
+    expect(store.readConversation).toHaveBeenCalledWith(expect.anything(), "Clients", 7);
+    // The message can be gone by now.
+    expect((await admin.send("GET", `${url}/messages/8/conversation`)).statusCode).toBe(404);
   });
 
   it("returns a message with working image links", async () => {

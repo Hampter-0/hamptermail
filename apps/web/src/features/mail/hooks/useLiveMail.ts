@@ -15,6 +15,7 @@ function refreshInbox(client: QueryClient, mailboxId: string) {
   }
   void client.invalidateQueries({ queryKey: mailKeys.lists({ mailboxId, folder: "INBOX" }) });
   void client.invalidateQueries({ queryKey: mailKeys.folders(mailboxId) });
+  void client.invalidateQueries({ queryKey: mailKeys.conversations(mailboxId) });
 }
 
 // Shows new mail, and what colleagues do in the inbox, right away.

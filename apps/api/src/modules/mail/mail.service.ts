@@ -1,5 +1,6 @@
 import type {
   ChangeFlagsInput,
+  ConversationMessage,
   ListMessagesQuery,
   MailFolder,
   Message,
@@ -18,6 +19,12 @@ export interface MailService {
   listFolders: (reader: MailReader) => Promise<MailFolder[] | undefined>;
   listMessages: (reader: MailReader, query: ListMessagesQuery) => Promise<MessagePage | undefined>;
   readMessage: (reader: MailReader, folder: string, uid: number) => Promise<Message | undefined>;
+  // The other messages it belongs with.
+  readConversation: (
+    reader: MailReader,
+    folder: string,
+    uid: number,
+  ) => Promise<ConversationMessage[] | undefined>;
   readAttachment: (
     reader: MailReader,
     location: AttachmentLocation,
@@ -80,6 +87,8 @@ export function createMailService({ accounts, store }: MailDeps): MailService {
         attachments: attachments.map(({ part, name, type, size }) => ({ part, name, type, size })),
       };
     },
+    readConversation: (reader, folder, uid) =>
+      withAccount(reader, (account) => store.readConversation(account, folder, uid)),
     readAttachment: (reader, location) =>
       withAccount(reader, (account) => store.readAttachment(account, location)),
     changeFlags: async (reader, folder, uids, flags) => {

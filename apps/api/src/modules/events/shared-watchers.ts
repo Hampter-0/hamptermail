@@ -21,6 +21,7 @@ const KEEP_OPEN_MS = 5 * 60_000;
 // One connection per mailbox, however many people have it open.
 export function createSharedWatchers(open: OpenInboxFn): SharedWatchers {
   const entries = new Map<string, Entry>();
+  let isClosed = false;
 
   function add(account: MailAccount, settings: string, listeners: Set<() => void>) {
     const watcher = watchInbox(account, open, () => {
@@ -59,6 +60,9 @@ export function createSharedWatchers(open: OpenInboxFn): SharedWatchers {
 
   return {
     listen: (account, listener) => {
+      if (isClosed) {
+        return () => undefined;
+      }
       const { listeners, closing } = entryFor(account);
       clearTimeout(closing);
       listeners.add(listener);
@@ -68,6 +72,7 @@ export function createSharedWatchers(open: OpenInboxFn): SharedWatchers {
       };
     },
     close: () => {
+      isClosed = true;
       for (const { watcher, closing } of entries.values()) {
         clearTimeout(closing);
         watcher.stop();

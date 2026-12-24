@@ -34,6 +34,7 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
     await Promise.all([
       client.invalidateQueries({ queryKey: mailKeys.mailboxLists(location.mailboxId) }),
       client.invalidateQueries({ queryKey: mailKeys.folders(location.mailboxId) }),
+      client.invalidateQueries({ queryKey: mailKeys.conversations(location.mailboxId) }),
     ]);
   }
 

@@ -3,8 +3,10 @@ import { PenLine } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
 import { folderLabel } from "../format.js";
 import { useFolders } from "../hooks/useFolders.js";
+import { useGrouping } from "../hooks/useGrouping.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import type { MailSearch } from "../mail-search.js";
+import { GroupingButton } from "./GroupingButton.js";
 import { MessageFilters } from "./MessageFilters.js";
 import { MessageList } from "./MessageList.js";
 import { MessageSearch } from "./MessageSearch.js";
@@ -21,6 +23,10 @@ export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
   const { data: folders = [] } = useFolders(mailbox.id);
   const folder = folders.find(({ path }) => path === place.folder);
   const { search = "", filter = "all" } = place;
+  const { isGrouped, toggle } = useGrouping();
+  // While searching you want the messages themselves.
+  const canGroup = filter === "all" && !search;
+  const group = isGrouped && canGroup;
   const location = { mailboxId: mailbox.id, folder: place.folder };
 
   let title = place.folder;
@@ -57,18 +63,21 @@ export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
             onChange({ search: value || undefined, message: undefined });
           }}
         />
-        <MessageFilters
-          value={filter}
-          onChange={(value) => {
-            onChange({ filter: value, message: undefined });
-          }}
-        />
+        <div className="flex items-center justify-between">
+          <MessageFilters
+            value={filter}
+            onChange={(value) => {
+              onChange({ filter: value, message: undefined });
+            }}
+          />
+          {canGroup && <GroupingButton isGrouped={isGrouped} onClick={toggle} />}
+        </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <MessageList
           // A selection belongs to what you're looking at.
-          key={`${place.folder} ${filter} ${search}`}
-          query={{ ...location, search, filter }}
+          key={`${place.folder} ${filter} ${search} ${String(group)}`}
+          query={{ ...location, search, filter, group }}
           openUid={place.message}
           actions={actions}
           canMove={mailbox.rights.canDelete}

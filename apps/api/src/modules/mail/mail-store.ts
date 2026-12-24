@@ -1,5 +1,6 @@
 import type {
   ChangeFlagsInput,
+  ConversationMessage,
   ListMessagesQuery,
   MailFolder,
   MessagePage,
@@ -15,6 +16,7 @@ import { inFolder } from "./in-folder.js";
 import { listMessages } from "./message-list.js";
 import { deleteForever, moveMessages } from "./move-messages.js";
 import { readAttachment, type AttachmentFile, type AttachmentLocation } from "./read-attachment.js";
+import { readConversation } from "./read-conversation.js";
 import { readMessage, type StoredMessage } from "./read-message.js";
 
 // The mail itself, which stays on the mail server. Undefined means the folder or message is gone.
@@ -29,6 +31,11 @@ export interface MailStore {
     folder: string,
     uid: number,
   ) => Promise<StoredMessage | undefined>;
+  readConversation: (
+    account: MailAccount,
+    folder: string,
+    uid: number,
+  ) => Promise<ConversationMessage[] | undefined>;
   readAttachment: (
     account: MailAccount,
     location: AttachmentLocation,
@@ -83,6 +90,8 @@ export function createImapMailStore(): MailStore {
       ),
     readMessage: (account, folder, uid) =>
       pool.use(account, (client) => inFolder(client, folder, () => readMessage(client, uid))),
+    readConversation: (account, folder, uid) =>
+      pool.use(account, (client) => readConversation(client, folder, uid)),
     readAttachment: (account, location) => readAttachment(pool, account, location),
     changeFlags: async (account, folder, uids, { seen, flagged }) => {
       const changed = await pool.use(account, (client) =>

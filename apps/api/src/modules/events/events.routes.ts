@@ -17,9 +17,11 @@ const MAX_STREAM_MS = 15 * 60_000;
 
 export function registerEventsRoutes(app: FastifyInstance, events: EventsService, auth: Auth) {
   const streams = new Set<PassThrough>();
+  let isClosing = false;
 
   // Before closing, because the server waits for open requests.
   app.addHook("preClose", () => {
+    isClosing = true;
     for (const stream of streams) {
       stream.end();
     }
@@ -40,9 +42,10 @@ export function registerEventsRoutes(app: FastifyInstance, events: EventsService
       clearTimeout(timeLimit);
       streams.delete(stream);
     });
-    if (reply.raw.destroyed) {
-      // They left while we were looking up their mailboxes.
+    if (isClosing || reply.raw.destroyed) {
+      // They left, or we stopped, while we were looking up their mailboxes.
       stream.destroy();
+      reply.raw.destroy();
       return reply;
     }
     // Something to send, so the browser knows right away that it's connected.

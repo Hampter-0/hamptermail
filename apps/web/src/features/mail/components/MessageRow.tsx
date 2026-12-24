@@ -1,5 +1,6 @@
 import type { MessageSummary } from "@hamptermail/shared";
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { Paperclip, Reply, Star } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
 import { formatShortDate, namesOf, subjectLabel } from "../format.js";
@@ -11,6 +12,10 @@ interface MessageRowProps {
   onToggle: (withShift: boolean) => void;
   // In Sent and Drafts you want to know who it went to.
   showRecipients: boolean;
+  // An earlier message in an opened conversation.
+  isOlder?: boolean;
+  // Opens the rest of the conversation.
+  toggle?: ReactNode;
 }
 
 function people({ from, to }: MessageSummary, showRecipients: boolean) {
@@ -26,12 +31,16 @@ export function MessageRow({
   isSelected,
   onToggle,
   showRecipients,
+  isOlder = false,
+  toggle,
 }: MessageRowProps) {
   const isUnread = !message.seen;
   return (
     <li
       className={cn(
         "relative transition-colors hover:bg-white/5",
+        isOlder &&
+          "before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent/50",
         isSelected && "bg-accent/10 hover:bg-accent/10",
         isOpen && "bg-white/8 hover:bg-white/8",
       )}
@@ -67,7 +76,12 @@ export function MessageRow({
             {formatShortDate(message.date)}
           </time>
         </span>
-        <span className="flex items-center gap-2 text-sm text-text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
+        <span
+          className={cn(
+            "flex items-center gap-2 text-sm text-text-muted [&_svg]:size-3.5 [&_svg]:shrink-0",
+            toggle && "pr-12",
+          )}
+        >
           <span className={cn("mr-auto truncate", isUnread && "text-text")}>
             {subjectLabel(message.subject)}
           </span>
@@ -78,6 +92,7 @@ export function MessageRow({
           )}
         </span>
       </Link>
+      {toggle && <div className="absolute right-4 bottom-2.5">{toggle}</div>}
     </li>
   );
 }

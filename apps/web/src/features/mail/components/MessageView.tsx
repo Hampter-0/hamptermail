@@ -4,6 +4,7 @@ import type { MailActions } from "../hooks/useMailActions.js";
 import type { MessageLocation } from "../mail.api.js";
 import type { ComposeKind } from "../mail-search.js";
 import { AttachmentList } from "./AttachmentList.js";
+import { ConversationPanel } from "./ConversationPanel.js";
 import { MessageBody } from "./MessageBody.js";
 import { MessageHeader } from "./MessageHeader.js";
 import { MessageToolbar } from "./MessageToolbar.js";
@@ -42,6 +43,7 @@ export function MessageView(props: MessageViewProps) {
         {message.truncated && (
           <p className="text-sm text-text-muted">This message is too long to show completely.</p>
         )}
+        <ConversationPanel location={location} actions={actions} />
       </div>
     </article>
   );

@@ -5,11 +5,18 @@ export const mailKeys = {
   mailboxLists: (mailboxId: string) => ["messages", mailboxId],
   // Every list of this folder, whatever the filter or search.
   lists: ({ mailboxId, folder }: FolderLocation) => ["messages", mailboxId, folder],
-  list: ({ mailboxId, folder, search, filter }: MessageListQuery) => [
+  list: ({ mailboxId, folder, search, filter, group }: MessageListQuery) => [
     "messages",
     mailboxId,
     folder,
-    { search, filter },
+    { search, filter, group },
+  ],
+  conversations: (mailboxId: string) => ["conversation", mailboxId],
+  conversation: ({ mailboxId, folder, uid }: MessageLocation) => [
+    "conversation",
+    mailboxId,
+    folder,
+    uid,
   ],
   message: ({ mailboxId, folder, uid }: MessageLocation) => ["message", mailboxId, folder, uid],
 };

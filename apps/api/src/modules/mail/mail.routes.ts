@@ -81,6 +81,16 @@ export function registerMailRoutes(
         return message ?? sendNotFound(reply);
       });
 
+      scope.get<IdParams>("/messages/:uid/conversation", async (request, reply) => {
+        const location = messageSchema.safeParse(locationOf(request));
+        if (!location.success) {
+          return sendInvalidBody(reply, location.error);
+        }
+        const { folder, uid } = location.data;
+        const others = await mail.readConversation(readerOf(request), folder, uid);
+        return others ?? sendNotFound(reply);
+      });
+
       registerMailActionRoutes(scope, mail);
       registerComposeRoutes(scope, compose);
 
