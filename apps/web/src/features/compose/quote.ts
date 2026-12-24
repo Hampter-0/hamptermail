@@ -1,16 +1,11 @@
 import type { Message } from "@hamptermail/shared";
+import { escapeHtml } from "../../lib/html.js";
 import { cleanFragment } from "../mail/clean-html.js";
 import { formatFullDate, fullAddress } from "../mail/format.js";
 
 const QUOTE_ATTRIBUTE = "data-hamptermail-quote";
 // Mail apps ignore style sheets, so the line on the left has to be right here.
 const REPLY_STYLE = "margin:0;padding-left:1em;border-left:2px solid #cccccc";
-
-function escapeHtml(text: string) {
-  const element = document.createElement("div");
-  element.textContent = text;
-  return element.innerHTML;
-}
 
 export function bodyHtml({ html, text }: Pick<Message, "html" | "text">) {
   if (html !== null) {

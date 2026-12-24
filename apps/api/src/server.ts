@@ -7,6 +7,7 @@ import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerMailRoutes } from "./modules/mail/mail.routes.js";
 import { registerMailboxesRoutes } from "./modules/mailboxes/mailboxes.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
+import { registerTemplatesRoutes } from "./modules/templates/templates.routes.js";
 import { registerUsersRoutes } from "./modules/users/users.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
 import type { Services } from "./services.js";
@@ -24,6 +25,7 @@ export async function buildServer(
   registerDomainsRoutes(app, services.domains, services.auth);
   registerMailRoutes(app, services, services.auth);
   registerMailboxesRoutes(app, services.mailboxes, services.auth);
+  registerTemplatesRoutes(app, services.templates, services.auth);
   registerUsersRoutes(app, services.users, services.auth);
 
   if (env.WEB_DIST_DIR) {

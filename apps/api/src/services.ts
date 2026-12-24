@@ -28,6 +28,11 @@ import {
 import { generateSetupCode } from "./modules/setup/setup-code.js";
 import { createSetupRepository } from "./modules/setup/setup.repository.js";
 import { createSetupService, type SetupService } from "./modules/setup/setup.service.js";
+import { createTemplatesRepository } from "./modules/templates/templates.repository.js";
+import {
+  createTemplatesService,
+  type TemplatesService,
+} from "./modules/templates/templates.service.js";
 import { createInviteLinks } from "./modules/users/invite-link.js";
 import { createUsersRepository } from "./modules/users/users.repository.js";
 import { createUsersService, type UsersService } from "./modules/users/users.service.js";
@@ -40,6 +45,7 @@ export interface Services {
   mail: MailService;
   mailboxes: MailboxesService;
   setup: SetupService;
+  templates: TemplatesService;
   users: UsersService;
 }
 
@@ -84,6 +90,7 @@ export function createServices(
       checkLogin: connections.checkLogin ?? checkMailLogin,
     }),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
+    templates: createTemplatesService(createTemplatesRepository(db), mailboxes),
     users: createUsersService(
       createUsersRepository(db),
       createInviteLinks(auth, env.APP_URL),

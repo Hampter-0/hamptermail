@@ -1,9 +1,11 @@
 import type { MyMailbox } from "@hamptermail/shared";
 import { useQuery } from "@tanstack/react-query";
+import { useRouteContext } from "@tanstack/react-router";
 import { MailProblem } from "../../mail/components/MailProblem.js";
 import type { MailActions } from "../../mail/hooks/useMailActions.js";
 import type { ComposeSearch } from "../../mail/mail-search.js";
-import { newMessage } from "../compose-start.js";
+import { fillVariables } from "../../templates/variables.js";
+import { newMessage, withSignature } from "../compose-start.js";
 import { loadStart } from "../load-start.js";
 import { ComposeForm } from "./ComposeForm.js";
 
@@ -17,13 +19,21 @@ interface ComposePaneProps {
 
 export function ComposePane({ mailbox, folder, compose, actions, onClose }: ComposePaneProps) {
   const { kind, uid } = compose;
+  const { user } = useRouteContext({ from: "/_app" });
+  const signature = fillVariables(mailbox.signature, { user, mailbox });
   const { data, error, refetch } = useQuery({
     queryKey: ["compose", mailbox.id, folder, kind, uid],
-    queryFn: () => {
+    queryFn: async () => {
       if (kind === "new" || uid === undefined) {
-        return newMessage;
+        return withSignature(newMessage, signature);
       }
-      return loadStart(kind, { mailboxId: mailbox.id, folder, uid }, mailbox.address);
+      const location = { mailboxId: mailbox.id, folder, uid };
+      const start = await loadStart(kind, location, mailbox.address);
+      // A draft already has it.
+      if (kind === "draft") {
+        return start;
+      }
+      return withSignature(start, signature);
     },
     // Loading it again would throw away what you typed, and next time it has to start fresh.
     staleTime: Infinity,

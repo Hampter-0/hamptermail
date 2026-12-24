@@ -2,7 +2,11 @@ import { Outlet } from "@tanstack/react-router";
 import { PageHeader } from "../../../components/ui/PageHeader.js";
 import { TabLinks, type TabLink } from "../../../components/ui/TabLinks.js";
 
-const personalTabs: TabLink[] = [{ to: "/settings/security", label: "Security" }];
+const personalTabs: TabLink[] = [
+  { to: "/settings/security", label: "Security" },
+  { to: "/settings/signatures", label: "Signatures" },
+  { to: "/settings/templates", label: "Templates" },
+];
 
 const adminTabs: TabLink[] = [
   { to: "/settings/users", label: "Users" },

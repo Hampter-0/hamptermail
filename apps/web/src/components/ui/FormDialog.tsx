@@ -49,6 +49,8 @@ export function FormDialog<Input, Saved>({
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    // A dialog opened from inside another form would submit that one too.
+    event.stopPropagation();
     const parsed = schema.safeParse(readForm(event.currentTarget));
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));

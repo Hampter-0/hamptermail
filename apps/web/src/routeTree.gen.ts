@@ -21,6 +21,8 @@ import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/ind
 import { Route as AppSettingsDomainsRouteImport } from './routes/_app/settings/domains'
 import { Route as AppSettingsMailboxesRouteImport } from './routes/_app/settings/mailboxes'
 import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings/security'
+import { Route as AppSettingsSignaturesRouteImport } from './routes/_app/settings/signatures'
+import { Route as AppSettingsTemplatesRouteImport } from './routes/_app/settings/templates'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 
 const AppRoute = AppRouteImport.update({
@@ -82,6 +84,16 @@ const AppSettingsSecurityRoute = AppSettingsSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsSignaturesRoute = AppSettingsSignaturesRouteImport.update({
+  id: '/signatures',
+  path: '/signatures',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsTemplatesRoute = AppSettingsTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsUsersRoute = AppSettingsUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -99,6 +111,8 @@ export interface FileRoutesByFullPath {
   '/settings/domains': typeof AppSettingsDomainsRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/settings/security': typeof AppSettingsSecurityRoute
+  '/settings/signatures': typeof AppSettingsSignaturesRoute
+  '/settings/templates': typeof AppSettingsTemplatesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/settings/': typeof AppSettingsIndexRoute
 }
@@ -112,6 +126,8 @@ export interface FileRoutesByTo {
   '/settings/domains': typeof AppSettingsDomainsRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/settings/security': typeof AppSettingsSecurityRoute
+  '/settings/signatures': typeof AppSettingsSignaturesRoute
+  '/settings/templates': typeof AppSettingsTemplatesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/settings': typeof AppSettingsIndexRoute
 }
@@ -128,6 +144,8 @@ export interface FileRoutesById {
   '/_app/settings/domains': typeof AppSettingsDomainsRoute
   '/_app/settings/mailboxes': typeof AppSettingsMailboxesRoute
   '/_app/settings/security': typeof AppSettingsSecurityRoute
+  '/_app/settings/signatures': typeof AppSettingsSignaturesRoute
+  '/_app/settings/templates': typeof AppSettingsTemplatesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
 }
@@ -144,6 +162,8 @@ export interface FileRouteTypes {
     | '/settings/domains'
     | '/settings/mailboxes'
     | '/settings/security'
+    | '/settings/signatures'
+    | '/settings/templates'
     | '/settings/users'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
@@ -157,6 +177,8 @@ export interface FileRouteTypes {
     | '/settings/domains'
     | '/settings/mailboxes'
     | '/settings/security'
+    | '/settings/signatures'
+    | '/settings/templates'
     | '/settings/users'
     | '/settings'
   id:
@@ -172,6 +194,8 @@ export interface FileRouteTypes {
     | '/_app/settings/domains'
     | '/_app/settings/mailboxes'
     | '/_app/settings/security'
+    | '/_app/settings/signatures'
+    | '/_app/settings/templates'
     | '/_app/settings/users'
     | '/_app/settings/'
   fileRoutesById: FileRoutesById
@@ -270,6 +294,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSecurityRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/signatures': {
+      id: '/_app/settings/signatures'
+      path: '/signatures'
+      fullPath: '/settings/signatures'
+      preLoaderRoute: typeof AppSettingsSignaturesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/templates': {
+      id: '/_app/settings/templates'
+      path: '/templates'
+      fullPath: '/settings/templates'
+      preLoaderRoute: typeof AppSettingsTemplatesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/users': {
       id: '/_app/settings/users'
       path: '/users'
@@ -284,6 +322,8 @@ interface AppSettingsRouteChildren {
   AppSettingsDomainsRoute: typeof AppSettingsDomainsRoute
   AppSettingsMailboxesRoute: typeof AppSettingsMailboxesRoute
   AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
+  AppSettingsSignaturesRoute: typeof AppSettingsSignaturesRoute
+  AppSettingsTemplatesRoute: typeof AppSettingsTemplatesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
@@ -292,6 +332,8 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsDomainsRoute: AppSettingsDomainsRoute,
   AppSettingsMailboxesRoute: AppSettingsMailboxesRoute,
   AppSettingsSecurityRoute: AppSettingsSecurityRoute,
+  AppSettingsSignaturesRoute: AppSettingsSignaturesRoute,
+  AppSettingsTemplatesRoute: AppSettingsTemplatesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }

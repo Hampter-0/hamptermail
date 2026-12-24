@@ -14,9 +14,17 @@ interface DropdownMenuProps {
   header?: ReactNode;
   side?: "top" | "bottom";
   items: DropdownMenuItem[];
+  // For when choosing something moves the focus itself.
+  keepFocus?: boolean;
 }
 
-export function DropdownMenu({ trigger, header, items, side = "top" }: DropdownMenuProps) {
+export function DropdownMenu({
+  trigger,
+  header,
+  items,
+  side = "top",
+  keepFocus = false,
+}: DropdownMenuProps) {
   return (
     <MenuPrimitive.Root>
       <MenuPrimitive.Trigger asChild>{trigger}</MenuPrimitive.Trigger>
@@ -26,6 +34,11 @@ export function DropdownMenu({ trigger, header, items, side = "top" }: DropdownM
           align="start"
           sideOffset={6}
           collisionPadding={8}
+          onCloseAutoFocus={(event) => {
+            if (keepFocus) {
+              event.preventDefault();
+            }
+          }}
           className="z-50 max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] min-w-56 overflow-y-auto rounded-lg border border-border bg-panel-raised p-1 shadow-xl shadow-black/40"
         >
           {header && (

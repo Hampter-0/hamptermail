@@ -24,6 +24,8 @@ export const mailbox = pgTable(
     displayName: text().notNull(),
     // Encrypted with a key made from AUTH_SECRET; IMAP and SMTP need the real password.
     encryptedPassword: text().notNull(),
+    // HTML, with variables such as {{user.name}}.
+    signature: text().notNull().default(""),
     ...timestamps(),
   },
   (table) => [index().on(table.domainId)],

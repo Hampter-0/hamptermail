@@ -1,5 +1,6 @@
 import { useEditorState, type Editor } from "@tiptap/react";
 import { Bold, Italic, List, ListOrdered, TextQuote, Underline } from "lucide-react";
+import type { ReactNode } from "react";
 import { FormatButton } from "./FormatButton.js";
 import { LinkButton } from "./LinkButton.js";
 
@@ -42,7 +43,7 @@ const FORMATS = [
   },
 ];
 
-export function FormatToolbar({ editor }: { editor: Editor }) {
+export function FormatToolbar({ editor, children }: { editor: Editor; children?: ReactNode }) {
   const active = useEditorState({
     editor,
     selector: ({ editor: current }) =>
@@ -62,6 +63,7 @@ export function FormatToolbar({ editor }: { editor: Editor }) {
         />
       ))}
       <LinkButton editor={editor} />
+      {children}
     </div>
   );
 }

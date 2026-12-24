@@ -15,11 +15,12 @@ function myMailboxes(state: FakeApiState) {
     id,
     address,
     displayName,
+    signature: state.signature,
     rights: {
       canSend: state.canSend,
       canDelete: state.canDelete,
       canManageFolders: true,
-      canManageSettings: true,
+      canManageSettings: state.canManageSettings,
     },
   }));
 }
