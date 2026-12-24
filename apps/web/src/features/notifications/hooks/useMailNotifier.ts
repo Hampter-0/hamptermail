@@ -1,6 +1,7 @@
 import type { MyMailbox } from "@hamptermail/shared";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
+import { isPhoneApp } from "../../../lib/phone.js";
 import { listMessages } from "../../mail/mail.api.js";
 import { showNotification } from "../browser-notifications.js";
 import { createMailNotifier } from "../mail-notifier.js";
@@ -19,7 +20,8 @@ function isWanted(mailboxId: string) {
 // Undefined while this tab doesn't have to tell about new mail.
 export function useMailNotifier(mailboxes: MyMailbox[], isLeader: boolean) {
   const router = useRouter();
-  const isActive = useNotificationSettings().isOn && isLeader;
+  // The app looks for new mail itself, because it has to do that while it's closed too.
+  const isActive = useNotificationSettings().isOn && isLeader && !isPhoneApp();
 
   const notifier = useMemo(() => {
     if (!isActive) {

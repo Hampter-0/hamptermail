@@ -12,6 +12,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "brand/**",
       "public/**",
+      "apps/mobile/android/**",
       "**/routeTree.gen.ts",
     ],
   },

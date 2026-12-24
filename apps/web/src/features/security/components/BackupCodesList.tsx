@@ -1,18 +1,10 @@
 import { Copy, Download } from "lucide-react";
 import { Button } from "../../../components/ui/Button.js";
+import { downloadFile } from "../../../lib/download.js";
 
 interface BackupCodesListProps {
   codes: string[];
   onDone: () => void;
-}
-
-function download(codes: string[]) {
-  const file = new Blob([`${codes.join("\n")}\n`], { type: "text/plain" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = "backup-codes.txt";
-  link.click();
-  URL.revokeObjectURL(link.href);
 }
 
 export function BackupCodesList({ codes, onDone }: BackupCodesListProps) {
@@ -40,7 +32,7 @@ export function BackupCodesList({ codes, onDone }: BackupCodesListProps) {
         <Button
           variant="secondary"
           onClick={() => {
-            download(codes);
+            downloadFile("backup-codes.txt", "text/plain", `${codes.join("\n")}\n`);
           }}
         >
           <Download /> Download

@@ -2,7 +2,9 @@ import { APP_NAME } from "@hamptermail/shared";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { CenteredPage } from "../../../components/ui/CenteredPage.js";
+import { isPhoneApp } from "../../../lib/phone.js";
 import { safeRedirectTarget } from "../redirect-target.js";
+import { ChangeServerButton } from "./ChangeServerButton.js";
 import { LoginForm } from "./LoginForm.js";
 import { PasskeyButton } from "./PasskeyButton.js";
 import { TwoFactorForm } from "./TwoFactorForm.js";
@@ -34,6 +36,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
       <div className="space-y-5">
         <LoginForm onSignedIn={openApp} onTwoFactor={setCodeMethod} />
         <PasskeyButton onSignedIn={openApp} />
+        {isPhoneApp() && <ChangeServerButton />}
       </div>
     </CenteredPage>
   );

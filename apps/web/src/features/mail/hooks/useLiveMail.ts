@@ -2,6 +2,7 @@ import type { MyMailbox } from "@hamptermail/shared";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useState } from "react";
 import { becomeLeader } from "../../../lib/tab-leader.js";
+import { usePhoneNotifier } from "../../notifications/hooks/usePhoneNotifier.js";
 import { useMailNotifier } from "../../notifications/hooks/useMailNotifier.js";
 import { openEventStream } from "../event-stream.js";
 import { mailKeys } from "./mail-keys.js";
@@ -26,10 +27,12 @@ export function useLiveMail(mailboxes: MyMailbox[]) {
   const client = useQueryClient();
   const [isLeader, setIsLeader] = useState(false);
   const notifier = useMailNotifier(mailboxes, isLeader);
+  const checkOnPhone = usePhoneNotifier();
 
   const onMail = useEffectEvent((mailboxId: string) => {
     refreshInbox(client, mailboxId);
     notifier?.changed(mailboxId);
+    checkOnPhone();
   });
   const onReturn = useEffectEvent(() => {
     void client.invalidateQueries({ queryKey: ["messages"] });
