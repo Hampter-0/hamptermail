@@ -9,8 +9,13 @@ export async function createClient(app: FastifyInstance, email: string, password
   });
   const cookie = cookieHeader(signedIn.headers["set-cookie"]);
 
-  function send(method: HTTPMethods, url: string, payload?: object) {
-    return app.inject({ method, url, payload, headers: { cookie } });
+  function send(
+    method: HTTPMethods,
+    url: string,
+    payload?: object,
+    headers: Record<string, string> = {},
+  ) {
+    return app.inject({ method, url, payload, headers: { ...headers, cookie } });
   }
 
   return {

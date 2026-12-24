@@ -1,13 +1,15 @@
 import { text } from "node:stream/consumers";
-import type { MailAddress, MessageSummary } from "@hamptermail/shared";
+import type { MailAddress, MessageSummary, MessageThread } from "@hamptermail/shared";
 import type { ImapFlow } from "imapflow";
 import type { MessageContent } from "./message-body.js";
 import { summaryFields, toAddresses, toSummary } from "./message-list.js";
+import { threadFields, threadOf } from "./thread-headers.js";
 import { messageParts, type AttachmentPart, type ContentPart } from "./message-parts.js";
 
 export interface StoredMessage {
   summary: MessageSummary;
   cc: MailAddress[];
+  thread: MessageThread;
   content: MessageContent[];
   attachments: AttachmentPart[];
   truncated: boolean;
@@ -32,7 +34,11 @@ export async function readMessage(
   client: ImapFlow,
   uid: number,
 ): Promise<StoredMessage | undefined> {
-  const message = await client.fetchOne(String(uid), summaryFields, { uid: true });
+  const message = await client.fetchOne(
+    String(uid),
+    { ...summaryFields, ...threadFields },
+    { uid: true },
+  );
   if (!message) {
     return undefined;
   }
@@ -47,6 +53,11 @@ export async function readMessage(
   return {
     summary: toSummary(message),
     cc: toAddresses(message.envelope?.cc),
+    thread: {
+      ...threadOf(message),
+      replyTo: toAddresses(message.envelope?.replyTo),
+      bcc: toAddresses(message.envelope?.bcc),
+    },
     content,
     attachments,
     truncated: parts.some(({ size }) => size > MAX_CONTENT_BYTES),

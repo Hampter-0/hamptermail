@@ -27,6 +27,13 @@ purify.addHook("afterSanitizeAttributes", (node) => {
   node.setAttribute("rel", "noopener noreferrer");
 });
 
+const FORBIDDEN = ["form", "input", "button", "textarea", "select", "option", "dialog"];
+
+// For quoting in your own message. Without styles, because those would change your text too.
+export function cleanFragment(html: string) {
+  return purify.sanitize(html, { FORBID_TAGS: [...FORBIDDEN, "style"] });
+}
+
 function contentPolicy(showRemoteImages: boolean) {
   const images = [`${window.location.origin}/api/my-mailboxes/`, "data:"];
   if (showRemoteImages) {
@@ -46,7 +53,7 @@ export function cleanHtml(html: string, showRemoteImages: boolean): CleanHtml {
   const root = purify.sanitize(html, {
     WHOLE_DOCUMENT: true,
     RETURN_DOM: true,
-    FORBID_TAGS: ["form", "input", "button", "textarea", "select", "option", "dialog"],
+    FORBID_TAGS: FORBIDDEN,
   });
   if (!root) {
     return { document: "", hasRemoteImages: false };

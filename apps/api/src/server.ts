@@ -22,7 +22,7 @@ export async function buildServer(
   registerAuthRoutes(app, services.auth);
   registerSetupRoutes(app, services.setup);
   registerDomainsRoutes(app, services.domains, services.auth);
-  registerMailRoutes(app, services.mail, services.auth);
+  registerMailRoutes(app, services, services.auth);
   registerMailboxesRoutes(app, services.mailboxes, services.auth);
   registerUsersRoutes(app, services.users, services.auth);
 

@@ -39,6 +39,13 @@ export function nameOf({ name, address }: MailAddress) {
   return address;
 }
 
+export function fullAddress({ name, address }: MailAddress) {
+  if (!name) {
+    return address;
+  }
+  return `${name} <${address}>`;
+}
+
 export function namesOf(addresses: MailAddress[]) {
   if (addresses.length === 0) {
     return "(unknown)";

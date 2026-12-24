@@ -1,5 +1,5 @@
 export class NoPermissionError extends Error {
   constructor() {
-    super("You can only read in this mailbox");
+    super("You don't have the right to do this in this mailbox");
   }
 }

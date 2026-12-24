@@ -13,9 +13,11 @@ interface NewMailbox {
 export interface ReadableMailbox {
   id: string;
   address: string;
+  displayName: string;
   encryptedPassword: string;
   server: MailServer;
   canDelete: boolean;
+  canSend: boolean;
 }
 
 export interface MailboxesRepository {
@@ -79,9 +81,11 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
         .select({
           id: mailbox.id,
           address: mailbox.address,
+          displayName: mailbox.displayName,
           encryptedPassword: mailbox.encryptedPassword,
           server: mailDomain,
           canDelete: mailboxAccess.canDelete,
+          canSend: mailboxAccess.canSend,
         })
         .from(mailboxAccess)
         .innerJoin(mailbox, eq(mailbox.id, mailboxAccess.mailboxId))

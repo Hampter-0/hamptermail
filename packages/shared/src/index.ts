@@ -6,3 +6,5 @@ export * from "./mail.js";
 export * from "./mailboxes.js";
 export * from "./setup.js";
 export * from "./users.js";
+export * from "./compose.js";
+export * from "./mail-address.js";

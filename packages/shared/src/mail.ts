@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { threadSchema } from "./compose.js";
+import { mailAddressSchema } from "./mail-address.js";
 
 export const folderRoleSchema = z.enum(["inbox", "sent", "drafts", "archive", "junk", "trash"]);
 
@@ -12,8 +14,6 @@ export const mailFolderSchema = z.object({
   selectable: z.boolean(),
   unread: z.number(),
 });
-
-export const mailAddressSchema = z.object({ name: z.string(), address: z.string() });
 
 export const messageSummarySchema = z.object({
   uid: z.number(),
@@ -41,6 +41,7 @@ export const attachmentSchema = z.object({
 });
 
 export const messageSchema = messageSummarySchema.extend({
+  ...threadSchema.shape,
   cc: z.array(mailAddressSchema),
   // One of these is filled. The HTML comes straight from the sender, so clean it before showing it.
   html: z.string().nullable(),
@@ -85,7 +86,6 @@ export const movedMessagesSchema = z.object({ folder: z.string(), uids: z.array(
 
 export type FolderRole = z.infer<typeof folderRoleSchema>;
 export type MailFolder = z.infer<typeof mailFolderSchema>;
-export type MailAddress = z.infer<typeof mailAddressSchema>;
 export type MessageSummary = z.infer<typeof messageSummarySchema>;
 export type MessagePage = z.infer<typeof messagePageSchema>;
 export type Attachment = z.infer<typeof attachmentSchema>;

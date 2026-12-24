@@ -1,7 +1,8 @@
-import type { Message } from "@hamptermail/shared";
+import type { MailboxRights, Message } from "@hamptermail/shared";
 import { useEffect, useRef } from "react";
 import type { MailActions } from "../hooks/useMailActions.js";
 import type { MessageLocation } from "../mail.api.js";
+import type { ComposeKind } from "../mail-search.js";
 import { AttachmentList } from "./AttachmentList.js";
 import { MessageBody } from "./MessageBody.js";
 import { MessageHeader } from "./MessageHeader.js";
@@ -11,7 +12,8 @@ export interface MessageViewProps {
   location: MessageLocation;
   message: Message;
   actions: MailActions;
-  canMove: boolean;
+  rights: MailboxRights;
+  onCompose: (kind: ComposeKind) => void;
   onClose: () => void;
 }
 

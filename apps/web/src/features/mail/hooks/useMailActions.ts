@@ -98,6 +98,10 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
 
   return {
     notice,
+    notify: (text: string) => {
+      setNotice({ text });
+    },
+    refresh,
     dismissNotice: () => {
       setNotice(undefined);
     },
