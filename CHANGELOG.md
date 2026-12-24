@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Hampter-0/hamptermail/compare/v0.2.0...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* manage folders and empty the trash ([#17](https://github.com/Hampter-0/hamptermail/issues/17)) ([bf7c065](https://github.com/Hampter-0/hamptermail/commit/bf7c0652efb0af3824d9a852d3ce1435a7b4907b))
+
 ## [0.2.0](https://github.com/Hampter-0/hamptermail/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
