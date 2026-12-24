@@ -64,7 +64,13 @@ describe("mailboxes", () => {
     expect(logins).toEqual([{ address: support.address, password: support.password }]);
     expect(linked).toMatchObject({ address: support.address, displayName: "Support" });
     expect(await admin.get("/api/my-mailboxes")).toEqual([
-      { id: linked.id, address: support.address, displayName: "Support", rights: allRights },
+      {
+        id: linked.id,
+        address: support.address,
+        displayName: "Support",
+        signature: "",
+        rights: allRights,
+      },
     ]);
   });
 

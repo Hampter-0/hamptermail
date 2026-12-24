@@ -1,9 +1,9 @@
 import type { Editor } from "@tiptap/react";
 import { Link } from "lucide-react";
 import { z } from "zod";
-import { FormDialog } from "../../../components/ui/FormDialog.js";
-import { FormField } from "../../../components/ui/FormField.js";
-import { IconButton } from "../../../components/ui/IconButton.js";
+import { FormDialog } from "../ui/FormDialog.js";
+import { FormField } from "../ui/FormField.js";
+import { IconButton } from "../ui/IconButton.js";
 
 function withScheme(address: string) {
   if (/^(https?:|mailto:|tel:)/i.test(address)) {

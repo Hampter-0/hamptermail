@@ -38,6 +38,7 @@ export const myMailboxSchema = z.object({
   id: z.string(),
   address: z.string(),
   displayName: z.string(),
+  signature: z.string(),
   rights: mailboxRightsSchema,
 });
 

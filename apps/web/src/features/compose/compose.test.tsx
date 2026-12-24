@@ -9,6 +9,7 @@ import {
   slow,
   type FakeApiState,
 } from "../../testing/fake-api.js";
+import { installFakeLayout } from "../../testing/fake-layout.js";
 import { fakeMessage, fakeUpload } from "../../testing/fake-mail.js";
 
 const support: Mailbox = {
@@ -18,17 +19,7 @@ const support: Mailbox = {
   access: [],
 };
 
-class FakeResizeObserver {
-  observe = vi.fn();
-  disconnect = vi.fn();
-}
-
-beforeEach(() => {
-  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
-  // jsdom has no layout, and the editor asks where the cursor is.
-  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
-  Range.prototype.getBoundingClientRect = () => new DOMRect();
-});
+beforeEach(installFakeLayout);
 
 afterEach(() => {
   cleanup();

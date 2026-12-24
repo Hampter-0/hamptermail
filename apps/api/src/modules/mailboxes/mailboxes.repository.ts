@@ -1,5 +1,5 @@
 import { and, asc, eq, mailbox, mailboxAccess, mailDomain, type Database } from "@hamptermail/db";
-import type { Mailbox, MailboxAccess, MyMailbox } from "@hamptermail/shared";
+import type { Mailbox, MailboxAccess, MailboxRights, MyMailbox } from "@hamptermail/shared";
 import type { MailServer } from "./check-mail-login.js";
 import { replaceAccess } from "./replace-access.js";
 
@@ -26,12 +26,15 @@ export interface MailboxesRepository {
   find: (id: string) => Promise<{ address: string; server: MailServer } | undefined>;
   // Undefined when the mailbox isn't there, or isn't shared with this user.
   findReadable: (id: string, userId: string) => Promise<ReadableMailbox | undefined>;
+  // Undefined when the mailbox isn't shared with this user.
+  findRights: (id: string, userId: string) => Promise<MailboxRights | undefined>;
   // Returns false when the address is already linked.
   add: (input: NewMailbox, access: MailboxAccess[]) => Promise<boolean>;
   update: (
     id: string,
     input: { displayName: string; encryptedPassword?: string },
   ) => Promise<boolean>;
+  setSignature: (id: string, signature: string) => Promise<void>;
   setAccess: (id: string, access: MailboxAccess[]) => Promise<void>;
   remove: (id: string) => Promise<boolean>;
 }
@@ -56,10 +59,11 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
         .innerJoin(mailbox, eq(mailbox.id, mailboxAccess.mailboxId))
         .where(eq(mailboxAccess.userId, userId))
         .orderBy(asc(mailbox.address));
-      return rows.map(({ mailbox: { id, address, displayName }, rights }) => ({
+      return rows.map(({ mailbox: { id, address, displayName, signature }, rights }) => ({
         id,
         address,
         displayName,
+        signature,
         rights: {
           canSend: rights.canSend,
           canDelete: rights.canDelete,
@@ -93,6 +97,13 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
         .where(and(eq(mailboxAccess.mailboxId, id), eq(mailboxAccess.userId, userId)));
       return found;
     },
+    findRights: async (id, userId) => {
+      const [found] = await db
+        .select()
+        .from(mailboxAccess)
+        .where(and(eq(mailboxAccess.mailboxId, id), eq(mailboxAccess.userId, userId)));
+      return found;
+    },
     add: (input, access) =>
       db.transaction(async (tx) => {
         const [added] = await tx
@@ -113,6 +124,9 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
         .where(eq(mailbox.id, id))
         .returning({ id: mailbox.id });
       return updated.length > 0;
+    },
+    setSignature: async (id, signature) => {
+      await db.update(mailbox).set({ signature }).where(eq(mailbox.id, id));
     },
     setAccess: (id, access) => db.transaction((tx) => replaceAccess(tx, id, access)),
     remove: async (id) => {

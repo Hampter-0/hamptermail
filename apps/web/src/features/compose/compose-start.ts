@@ -43,6 +43,14 @@ export const newMessage: ComposeStart = {
   draftUid: null,
 };
 
+// Two empty lines above it, so there is room to write.
+export function withSignature(start: ComposeStart, signature: string): ComposeStart {
+  if (!signature) {
+    return start;
+  }
+  return { ...start, fields: { ...start.fields, html: `<p></p><p></p>${signature}` } };
+}
+
 function withPrefix(prefix: "Re" | "Fwd", subject: string) {
   if (subject.toLowerCase().startsWith(`${prefix.toLowerCase()}:`)) {
     return subject;

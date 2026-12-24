@@ -19,6 +19,11 @@ export interface MailboxesService {
   listForUser: (userId: string) => Promise<MyMailbox[]>;
   link: (input: LinkMailboxInput, linkedBy: string) => Promise<LinkMailboxResult>;
   update: (id: string, input: UpdateMailboxInput) => Promise<UpdateMailboxResult>;
+  setSignature: (
+    id: string,
+    userId: string,
+    signature: string,
+  ) => Promise<"ok" | "not-found" | "forbidden">;
   setAccess: (id: string, access: MailboxAccess[]) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
 }
@@ -84,6 +89,17 @@ export function createMailboxesService({
       }
       const encryptedPassword = passwords.encrypt(password, address);
       await repository.update(id, { displayName, encryptedPassword });
+      return "ok";
+    },
+    setSignature: async (id, userId, signature) => {
+      const rights = await repository.findRights(id, userId);
+      if (!rights) {
+        return "not-found";
+      }
+      if (!rights.canManageSettings) {
+        return "forbidden";
+      }
+      await repository.setSignature(id, signature);
       return "ok";
     },
     setAccess: async (id, access) => {

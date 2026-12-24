@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { IconButton } from "../../../components/ui/IconButton.js";
-import { cn } from "../../../lib/cn.js";
+import { IconButton } from "../ui/IconButton.js";
+import { cn } from "../../lib/cn.js";
 
 interface FormatButtonProps {
   label: string;

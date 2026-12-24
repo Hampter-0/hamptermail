@@ -1,13 +1,14 @@
 import type { MyMailbox } from "@hamptermail/shared";
 import type { DragEvent, KeyboardEvent } from "react";
 import { Alert } from "../../../components/ui/Alert.js";
+import { TextEditor } from "../../../components/editor/TextEditor.js";
 import type { MailActions } from "../../mail/hooks/useMailActions.js";
 import type { ComposeStart } from "../compose-start.js";
 import { useComposer } from "../hooks/useComposer.js";
 import { ComposeToolbar } from "./ComposeToolbar.js";
 import { HeaderFields } from "./HeaderFields.js";
 import { QuoteBlock } from "./QuoteBlock.js";
-import { TextEditor } from "./TextEditor.js";
+import { TemplateMenu } from "./TemplateMenu.js";
 import { UploadList } from "./UploadList.js";
 
 interface ComposeFormProps {
@@ -60,6 +61,8 @@ export function ComposeForm({ mailbox, start, actions, onClose }: ComposeFormPro
         <HeaderFields from={mailbox} fields={fields} onChange={change} />
         <UploadList items={uploads.items} onRemove={uploads.remove} />
         <TextEditor
+          label="Message text"
+          renderTools={(editor) => <TemplateMenu editor={editor} mailbox={mailbox} />}
           startHtml={start.fields.html}
           autoFocus={start.fields.to !== ""}
           onChange={(html) => {

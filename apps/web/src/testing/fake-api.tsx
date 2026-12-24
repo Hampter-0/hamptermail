@@ -7,6 +7,7 @@ import type {
   OutgoingMessage,
   Role,
   SessionUser,
+  Template,
 } from "@hamptermail/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -17,6 +18,7 @@ import { createAppRouter } from "../router.js";
 import { respondToAdmin } from "./fake-admin.js";
 import { respondToMail } from "./fake-mail.js";
 import { respondToSecurity } from "./fake-security.js";
+import { respondToWriting } from "./fake-writing.js";
 
 export const testPassword = "correct-horse-battery";
 
@@ -42,6 +44,9 @@ export interface FakeApiState {
   moved: Message[];
   canDelete: boolean;
   canSend: boolean;
+  canManageSettings: boolean;
+  signature: string;
+  templates: Template[];
   sent: OutgoingMessage[];
   drafts: OutgoingMessage[];
   removedDraft?: string;
@@ -91,6 +96,7 @@ function respond(state: FakeApiState, route: string, body: unknown) {
   const special =
     respondToSecurity(state, route, body) ??
     respondToAdmin(state, route, body) ??
+    respondToWriting(state, route, body) ??
     respondToMail(state, route, body);
   if (special) {
     return special;
@@ -129,6 +135,9 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     moved: [],
     canDelete: true,
     canSend: true,
+    canManageSettings: true,
+    signature: "",
+    templates: [],
     sent: [],
     drafts: [],
     requests: [],
