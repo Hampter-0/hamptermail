@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 (2026-12-24)
+
+
+### Features
+
+* add admin screens and the Devidian look ([#5](https://github.com/Hampter-0/hamptermail/issues/5)) ([c4f9ab9](https://github.com/Hampter-0/hamptermail/commit/c4f9ab9c83b8abc0204337f27aa1e66c83dac64f))
+* add contacts and complete addresses ([#10](https://github.com/Hampter-0/hamptermail/issues/10)) ([90c654e](https://github.com/Hampter-0/hamptermail/commit/90c654ea41d1d7ed0b70a8853f6258d3ddc6ac5a))
+* add signatures and templates ([#9](https://github.com/Hampter-0/hamptermail/issues/9)) ([441f3f7](https://github.com/Hampter-0/hamptermail/commit/441f3f7e4bf7ea0801c37a2972695a0db4ab4c87))
+* add the setup wizard and sign-in ([#1](https://github.com/Hampter-0/hamptermail/issues/1)) ([c7b423e](https://github.com/Hampter-0/hamptermail/commit/c7b423e1fdad1ad737e7a83efca57cfa5877e22e))
+* add two-step verification and passkeys ([#3](https://github.com/Hampter-0/hamptermail/issues/3)) ([46a945c](https://github.com/Hampter-0/hamptermail/commit/46a945c1c0e4d7b57bf6f36c4d74d5b5628565ff))
+* group messages into conversations ([#12](https://github.com/Hampter-0/hamptermail/issues/12)) ([c64c209](https://github.com/Hampter-0/hamptermail/commit/c64c20945ec716690d475424fe2deb09ebd72b4d))
+* group security under settings tabs ([#4](https://github.com/Hampter-0/hamptermail/issues/4)) ([ed4f74d](https://github.com/Hampter-0/hamptermail/commit/ed4f74d2be93903c7b56a906c67c222d58e48628))
+* move and delete mail ([#7](https://github.com/Hampter-0/hamptermail/issues/7)) ([5c8bcff](https://github.com/Hampter-0/hamptermail/commit/5c8bcff7e1ca0fc318a0af939b6c72ed7221f7e8))
+* notify about new mail ([#13](https://github.com/Hampter-0/hamptermail/issues/13)) ([5fe86af](https://github.com/Hampter-0/hamptermail/commit/5fe86af4a71996b844eacb56570913becc3151c0))
+* read mail ([#6](https://github.com/Hampter-0/hamptermail/issues/6)) ([4e932e8](https://github.com/Hampter-0/hamptermail/commit/4e932e83e38c85ee813b17547bf349589c615649))
+* send mail ([#8](https://github.com/Hampter-0/hamptermail/issues/8)) ([fc7bcab](https://github.com/Hampter-0/hamptermail/commit/fc7bcab55f11415faba352260fdc1debdfe11604))
+* show new mail right away ([#11](https://github.com/Hampter-0/hamptermail/issues/11)) ([17dfdbd](https://github.com/Hampter-0/hamptermail/commit/17dfdbdc42a2b8349508087a9b94950a02e7a925))
