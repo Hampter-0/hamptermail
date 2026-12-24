@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-alpine AS build
+# What comes out is only JavaScript, so there's no need to emulate the other processor.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /app
 RUN corepack enable
 
