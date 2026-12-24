@@ -2,8 +2,10 @@ import {
   mailFolderSchema,
   messagePageSchema,
   messageSchema,
+  movedMessagesSchema,
   type ChangeFlagsInput,
   type MessageFilter,
+  type MoveTarget,
 } from "@hamptermail/shared";
 import { z } from "zod";
 import { apiFetch } from "../../lib/api.js";
@@ -38,11 +40,11 @@ export async function listFolders(mailboxId: string) {
 
 export async function listMessages(
   { mailboxId, folder, search, filter }: MessageListQuery,
-  before: number | null,
+  skip: number,
 ) {
   const query = new URLSearchParams({ folder, search, filter });
-  if (before) {
-    query.set("before", String(before));
+  if (skip > 0) {
+    query.set("skip", String(skip));
   }
   const response = await apiFetch(`/api/my-mailboxes/${mailboxId}/messages?${query.toString()}`);
   return messagePageSchema.parse(await response.json());
@@ -53,6 +55,24 @@ export async function readMessage(location: MessageLocation) {
   return messageSchema.parse(await response.json());
 }
 
-export async function changeFlags(location: MessageLocation, flags: ChangeFlagsInput) {
-  await apiFetch(messageUrl(location), "PATCH", flags);
+function actionUrl({ mailboxId, folder }: FolderLocation, action = "") {
+  const query = new URLSearchParams({ folder });
+  return `/api/my-mailboxes/${mailboxId}/messages${action}?${query.toString()}`;
+}
+
+export async function changeFlags(
+  location: FolderLocation,
+  uids: number[],
+  flags: ChangeFlagsInput,
+) {
+  await apiFetch(actionUrl(location), "PATCH", { uids, ...flags });
+}
+
+export async function moveMessages(location: FolderLocation, uids: number[], target: MoveTarget) {
+  const response = await apiFetch(actionUrl(location, "/move"), "POST", { uids, target });
+  return movedMessagesSchema.parse(await response.json());
+}
+
+export async function deleteForever(location: FolderLocation, uids: number[]) {
+  await apiFetch(actionUrl(location, "/delete-forever"), "POST", { uids });
 }

@@ -18,6 +18,7 @@ function MailRoute() {
   }
   return (
     <MailPage
+      key={mailbox.id}
       mailbox={mailbox}
       place={place}
       onChange={(change) => void navigate({ search: (previous) => ({ ...previous, ...change }) })}

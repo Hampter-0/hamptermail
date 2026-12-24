@@ -1,17 +1,11 @@
 import { useMessage } from "../hooks/useMessage.js";
-import type { MessageLocation } from "../mail.api.js";
 import { MailProblem } from "./MailProblem.js";
-import { MessageView } from "./MessageView.js";
+import { MessageView, type MessageViewProps } from "./MessageView.js";
 
-interface MessagePaneProps {
-  location: MessageLocation;
-  onClose: () => void;
-}
-
-export function MessagePane({ location, onClose }: MessagePaneProps) {
-  const { data: message, error, refetch } = useMessage(location);
+export function MessagePane(props: Omit<MessageViewProps, "message">) {
+  const { data: message, error, refetch } = useMessage(props.location);
   if (message) {
-    return <MessageView location={location} message={message} onClose={onClose} />;
+    return <MessageView {...props} message={message} />;
   }
   if (error) {
     return <MailProblem error={error} onRetry={() => void refetch()} />;

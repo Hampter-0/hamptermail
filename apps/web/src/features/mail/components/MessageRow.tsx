@@ -7,6 +7,8 @@ import { formatShortDate, namesOf, subjectLabel } from "../format.js";
 interface MessageRowProps {
   message: MessageSummary;
   isOpen: boolean;
+  isSelected: boolean;
+  onToggle: (withShift: boolean) => void;
   // In Sent and Drafts you want to know who it went to.
   showRecipients: boolean;
 }
@@ -18,10 +20,31 @@ function people({ from, to }: MessageSummary, showRecipients: boolean) {
   return namesOf(from);
 }
 
-export function MessageRow({ message, isOpen, showRecipients }: MessageRowProps) {
+export function MessageRow({
+  message,
+  isOpen,
+  isSelected,
+  onToggle,
+  showRecipients,
+}: MessageRowProps) {
   const isUnread = !message.seen;
   return (
-    <li>
+    <li
+      className={cn(
+        "relative transition-colors hover:bg-white/5",
+        isSelected && "bg-accent/10 hover:bg-accent/10",
+        isOpen && "bg-white/8 hover:bg-white/8",
+      )}
+    >
+      <input
+        type="checkbox"
+        aria-label={`Select ${subjectLabel(message.subject)}`}
+        checked={isSelected}
+        onChange={(event) => {
+          onToggle("shiftKey" in event.nativeEvent && event.nativeEvent.shiftKey === true);
+        }}
+        className="absolute top-3.5 left-3.5 z-1 size-4 cursor-pointer accent-accent"
+      />
       <Link
         from="/mail/$mailboxId"
         to="."
@@ -29,13 +52,10 @@ export function MessageRow({ message, isOpen, showRecipients }: MessageRowProps)
         // Hovering a row shouldn't fetch anything.
         preload={false}
         aria-current={isOpen}
-        className={cn(
-          "relative block space-y-1 py-2.5 pr-4 pl-7 transition-colors hover:bg-white/5",
-          isOpen && "bg-white/8 hover:bg-white/8",
-        )}
+        className="block space-y-1 py-2.5 pr-4 pl-11"
       >
         {isUnread && (
-          <span className="absolute top-4 left-2.5 size-2 rounded-full bg-accent">
+          <span className="absolute top-9 left-4.5 size-2 rounded-full bg-accent">
             <span className="sr-only">Unread</span>
           </span>
         )}

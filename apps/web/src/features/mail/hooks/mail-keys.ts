@@ -2,6 +2,7 @@ import type { FolderLocation, MessageListQuery, MessageLocation } from "../mail.
 
 export const mailKeys = {
   folders: (mailboxId: string) => ["folders", mailboxId],
+  mailboxLists: (mailboxId: string) => ["messages", mailboxId],
   // Every list of this folder, whatever the filter or search.
   lists: ({ mailboxId, folder }: FolderLocation) => ["messages", mailboxId, folder],
   list: ({ mailboxId, folder, search, filter }: MessageListQuery) => [

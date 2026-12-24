@@ -1,19 +1,18 @@
-import { changeFlagsSchema, folderQuerySchema, listMessagesQuerySchema } from "@hamptermail/shared";
+import { folderQuerySchema, listMessagesQuerySchema } from "@hamptermail/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { isUuid, sendInvalidBody, sendNotFound, type IdParams } from "../../lib/http.js";
 import type { Auth } from "../auth/auth.js";
-import { requireUser, signedInUser } from "../auth/require-user.js";
+import { requireUser } from "../auth/require-user.js";
 import { attachmentHeaders } from "./attachment-headers.js";
+import { registerMailActionRoutes } from "./mail-actions.routes.js";
 import type { MailService } from "./mail.service.js";
 import { MailboxUnavailableError } from "./mailbox-unavailable-error.js";
+import { NoPermissionError } from "./no-permission-error.js";
+import { readerOf } from "./reader-of.js";
 
 const messageSchema = folderQuerySchema.extend({ uid: z.coerce.number().int().positive() });
 const attachmentSchema = messageSchema.extend({ part: z.string().regex(/^\d+(\.\d+)*$/) });
-
-function readerOf(request: FastifyRequest<IdParams>) {
-  return { mailboxId: request.params.id, userId: signedInUser(request).id };
-}
 
 function locationOf(request: FastifyRequest<IdParams>) {
   return { ...(request.query as object), ...request.params };
@@ -36,6 +35,9 @@ export function registerMailRoutes(app: FastifyInstance, mail: MailService, auth
       scope.setErrorHandler((error, _request, reply) => {
         if (error instanceof MailboxUnavailableError) {
           return reply.code(502).send({ message: error.message, code: error.reason });
+        }
+        if (error instanceof NoPermissionError) {
+          return reply.code(403).send({ message: error.message });
         }
         return reply.send(error);
       });
@@ -64,21 +66,7 @@ export function registerMailRoutes(app: FastifyInstance, mail: MailService, auth
         return message ?? sendNotFound(reply);
       });
 
-      scope.patch<IdParams>("/messages/:uid", async (request, reply) => {
-        const location = messageSchema.safeParse(locationOf(request));
-        if (!location.success) {
-          return sendInvalidBody(reply, location.error);
-        }
-        const flags = changeFlagsSchema.safeParse(request.body);
-        if (!flags.success) {
-          return sendInvalidBody(reply, flags.error);
-        }
-        const { folder, uid } = location.data;
-        if (!(await mail.changeFlags(readerOf(request), folder, uid, flags.data))) {
-          return sendNotFound(reply);
-        }
-        return reply.code(204).send();
-      });
+      registerMailActionRoutes(scope, mail);
 
       scope.get<IdParams>("/messages/:uid/attachments/:part", async (request, reply) => {
         const location = attachmentSchema.safeParse(locationOf(request));

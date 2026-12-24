@@ -15,6 +15,7 @@ export interface ReadableMailbox {
   address: string;
   encryptedPassword: string;
   server: MailServer;
+  canDelete: boolean;
 }
 
 export interface MailboxesRepository {
@@ -80,6 +81,7 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
           address: mailbox.address,
           encryptedPassword: mailbox.encryptedPassword,
           server: mailDomain,
+          canDelete: mailboxAccess.canDelete,
         })
         .from(mailboxAccess)
         .innerJoin(mailbox, eq(mailbox.id, mailboxAccess.mailboxId))

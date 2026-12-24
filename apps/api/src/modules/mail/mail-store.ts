@@ -3,12 +3,15 @@ import type {
   ListMessagesQuery,
   MailFolder,
   MessagePage,
+  MovedMessages,
+  MoveTarget,
 } from "@hamptermail/shared";
 import type { ImapFlow } from "imapflow";
 import { listFolders } from "./folders.js";
 import { createImapPool, type MailAccount } from "./imap-pool.js";
 import { inFolder } from "./in-folder.js";
 import { listMessages } from "./message-list.js";
+import { deleteForever, moveMessages } from "./move-messages.js";
 import { readAttachment, type AttachmentFile, type AttachmentLocation } from "./read-attachment.js";
 import { readMessage, type StoredMessage } from "./read-message.js";
 
@@ -31,21 +34,29 @@ export interface MailStore {
   changeFlags: (
     account: MailAccount,
     folder: string,
-    uid: number,
+    uids: number[],
     flags: ChangeFlagsInput,
   ) => Promise<boolean>;
+  moveMessages: (
+    account: MailAccount,
+    folder: string,
+    uids: number[],
+    target: MoveTarget,
+  ) => Promise<MovedMessages | undefined>;
+  // Only works in the trash.
+  deleteForever: (account: MailAccount, folder: string, uids: number[]) => Promise<boolean>;
   close: () => void;
 }
 
-async function setFlag(client: ImapFlow, uid: number, flag: string, on: boolean | undefined) {
+async function setFlag(client: ImapFlow, uids: number[], flag: string, on: boolean | undefined) {
   if (on === undefined) {
     return;
   }
   if (on) {
-    await client.messageFlagsAdd(String(uid), [flag], { uid: true });
+    await client.messageFlagsAdd(uids.join(","), [flag], { uid: true });
     return;
   }
-  await client.messageFlagsRemove(String(uid), [flag], { uid: true });
+  await client.messageFlagsRemove(uids.join(","), [flag], { uid: true });
 }
 
 export function createImapMailStore(): MailStore {
@@ -60,15 +71,21 @@ export function createImapMailStore(): MailStore {
     readMessage: (account, folder, uid) =>
       pool.use(account, (client) => inFolder(client, folder, () => readMessage(client, uid))),
     readAttachment: (account, location) => readAttachment(pool, account, location),
-    changeFlags: async (account, folder, uid, { seen, flagged }) => {
+    changeFlags: async (account, folder, uids, { seen, flagged }) => {
       const changed = await pool.use(account, (client) =>
         inFolder(client, folder, async () => {
-          await setFlag(client, uid, "\\Seen", seen);
-          await setFlag(client, uid, "\\Flagged", flagged);
+          await setFlag(client, uids, "\\Seen", seen);
+          await setFlag(client, uids, "\\Flagged", flagged);
           return true;
         }),
       );
       return changed ?? false;
+    },
+    moveMessages: (account, folder, uids, target) =>
+      pool.use(account, (client) => moveMessages(client, folder, uids, target)),
+    deleteForever: async (account, folder, uids) => {
+      const deleted = await pool.use(account, (client) => deleteForever(client, folder, uids));
+      return deleted ?? false;
     },
     close: () => {
       pool.close();

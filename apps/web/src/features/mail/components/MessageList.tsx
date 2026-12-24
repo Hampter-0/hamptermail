@@ -1,13 +1,16 @@
-import type { MessageListQuery } from "../mail.api.js";
 import { Button } from "../../../components/ui/Button.js";
+import { useFolders } from "../hooks/useFolders.js";
+import type { MailActions } from "../hooks/useMailActions.js";
 import { useMessages } from "../hooks/useMessages.js";
+import type { MessageListQuery } from "../mail.api.js";
 import { MailProblem } from "./MailProblem.js";
-import { MessageRow } from "./MessageRow.js";
+import { MessageItems } from "./MessageItems.js";
 
 interface MessageListProps {
   query: MessageListQuery;
   openUid?: number;
-  showRecipients: boolean;
+  actions: MailActions;
+  canMove: boolean;
 }
 
 function emptyText({ search, filter }: MessageListQuery) {
@@ -17,7 +20,8 @@ function emptyText({ search, filter }: MessageListQuery) {
   return "No messages here.";
 }
 
-export function MessageList({ query, openUid, showRecipients }: MessageListProps) {
+export function MessageList({ query, openUid, actions, canMove }: MessageListProps) {
+  const { data: folders = [] } = useFolders(query.mailboxId);
   const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useMessages(query);
 
@@ -25,25 +29,25 @@ export function MessageList({ query, openUid, showRecipients }: MessageListProps
     return <MailProblem error={error} onRetry={() => void refetch()} />;
   }
   if (!data) {
-    return <p className="px-7 py-6 text-sm text-text-muted">Loading…</p>;
+    return <p className="px-11 py-6 text-sm text-text-muted">Loading…</p>;
   }
 
-  const messages = data.pages.flatMap((page) => page.messages);
-  if (messages.length === 0) {
-    return <p className="px-7 py-6 text-sm text-text-muted">{emptyText(query)}</p>;
-  }
+  // New mail pushes older messages to the next page, so one can be in two pages.
+  const loaded = data.pages.flatMap((page) => page.messages);
+  const messages = [...new Map(loaded.map((message) => [message.uid, message])).values()];
   return (
     <>
-      <ul aria-label="Messages" className="divide-y divide-border">
-        {messages.map((message) => (
-          <MessageRow
-            key={message.uid}
-            message={message}
-            isOpen={message.uid === openUid}
-            showRecipients={showRecipients}
-          />
-        ))}
-      </ul>
+      {messages.length === 0 && (
+        <p className="px-11 py-6 text-sm text-text-muted">{emptyText(query)}</p>
+      )}
+      <MessageItems
+        messages={messages}
+        openUid={openUid}
+        folders={folders}
+        currentFolder={query.folder}
+        actions={actions}
+        canMove={canMove}
+      />
       {hasNextPage && (
         <div className="border-t border-border p-3">
           <Button
