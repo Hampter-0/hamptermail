@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_app/settings/filters")({
 
 function FiltersRoute() {
   return (
-    <FilterMailboxPage mailboxes={useLoaderData({ from: "/_app" })}>
+    <FilterMailboxPage mailboxes={useLoaderData({ from: "/_app" }).mailboxes}>
       {(props) => <FiltersPage {...props} />}
     </FilterMailboxPage>
   );

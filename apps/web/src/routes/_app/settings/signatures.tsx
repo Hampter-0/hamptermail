@@ -7,5 +7,5 @@ export const Route = createFileRoute("/_app/settings/signatures")({
 });
 
 function SignaturesRoute() {
-  return <SignaturesPage mailboxes={useLoaderData({ from: "/_app" })} />;
+  return <SignaturesPage mailboxes={useLoaderData({ from: "/_app" }).mailboxes} />;
 }

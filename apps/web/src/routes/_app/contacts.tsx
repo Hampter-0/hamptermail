@@ -9,6 +9,6 @@ export const Route = createFileRoute("/_app/contacts")({
 });
 
 function ContactsRoute() {
-  const mailboxes = useLoaderData({ from: "/_app" });
+  const mailboxes = useLoaderData({ from: "/_app" }).mailboxes;
   return <ContactsPage contacts={Route.useLoaderData()} mailboxes={mailboxes} />;
 }

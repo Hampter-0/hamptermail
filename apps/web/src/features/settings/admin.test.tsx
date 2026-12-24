@@ -43,7 +43,7 @@ describe("admin settings", () => {
     installFakeApi({ role: "user" });
     renderApp("/settings/users");
 
-    await screen.findByRole("heading", { name: "Two-step verification" }, slow);
+    await screen.findByRole("heading", { name: "Reading mail" }, slow);
     expect(screen.queryByRole("link", { name: "Users" })).toBeNull();
   });
 

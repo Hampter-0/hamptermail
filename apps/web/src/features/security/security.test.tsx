@@ -28,9 +28,9 @@ afterEach(() => {
 });
 
 describe("security settings", () => {
-  it("is the first tab under settings", async () => {
+  it("has its own tab under settings", async () => {
     installFakeApi();
-    renderApp("/settings");
+    renderApp("/settings/security");
 
     const tab = await screen.findByRole("link", { name: "Security" }, slow);
     await waitFor(() => {

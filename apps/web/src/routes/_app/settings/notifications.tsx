@@ -7,5 +7,5 @@ export const Route = createFileRoute("/_app/settings/notifications")({
 });
 
 function NotificationsRoute() {
-  return <NotificationsPage mailboxes={useLoaderData({ from: "/_app" })} />;
+  return <NotificationsPage mailboxes={useLoaderData({ from: "/_app" }).mailboxes} />;
 }

@@ -1,4 +1,5 @@
 import type {
+  ChangePreferencesInput,
   Contact,
   ConversationMessage,
   Domain,
@@ -13,6 +14,7 @@ import type {
   Suggestion,
   Template,
 } from "@hamptermail/shared";
+import { preferencesSchema } from "@hamptermail/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
@@ -59,7 +61,9 @@ export interface FakeApiState {
   templates: Template[];
   // The ones people made themselves.
   folders: string[];
+  preferences: ChangePreferencesInput;
   filters?: MailFilters;
+  preferenceProblem?: boolean;
   filterProblem?: string;
   contacts: Contact[];
   suggestions: Suggestion[];
@@ -108,6 +112,14 @@ function sessionBody(state: FakeApiState) {
   return { user: { ...testUser, role: state.role, twoFactorEnabled: state.twoFactorEnabled } };
 }
 
+function changePreferences(state: FakeApiState, body: unknown) {
+  if (state.preferenceProblem) {
+    return failure(500);
+  }
+  state.preferences = { ...state.preferences, ...(body as ChangePreferencesInput) };
+  return new Response(null, { status: 204 });
+}
+
 function respond(state: FakeApiState, route: string, body: unknown) {
   const special =
     respondToSecurity(state, route, body) ??
@@ -126,6 +138,8 @@ function respond(state: FakeApiState, route: string, body: unknown) {
       state.setupRequired = false;
       return new Response(null, { status: 201 });
     },
+    "GET /api/preferences": () => Response.json(preferencesSchema.parse(state.preferences)),
+    "PATCH /api/preferences": () => changePreferences(state, body),
     "GET /api/auth/get-session": () => Response.json(sessionBody(state)),
     "POST /api/auth/sign-in/email": () => signIn(state, body),
     "POST /api/auth/sign-out": () => {
@@ -159,6 +173,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     signature: "",
     templates: [],
     folders: ["Clients"],
+    preferences: {},
     contacts: [],
     suggestions: [],
     sent: [],

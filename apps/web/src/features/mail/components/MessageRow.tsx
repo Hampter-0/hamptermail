@@ -1,6 +1,6 @@
 import type { MessageSummary } from "@hamptermail/shared";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Paperclip, Reply, Star } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
 import { formatShortDate, namesOf, subjectLabel } from "../format.js";
@@ -35,8 +35,17 @@ export function MessageRow({
   toggle,
 }: MessageRowProps) {
   const isUnread = !message.seen;
+  const row = useRef<HTMLLIElement>(null);
+
+  // With the keyboard you can walk out of view.
+  useEffect(() => {
+    if (isOpen) {
+      row.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [isOpen]);
   return (
     <li
+      ref={row}
       className={cn(
         "relative transition-colors hover:bg-white/5",
         isOlder &&

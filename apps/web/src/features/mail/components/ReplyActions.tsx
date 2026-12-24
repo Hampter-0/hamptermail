@@ -30,6 +30,7 @@ export function ReplyActions({ message, isDraft, onCompose }: ReplyActionsProps)
       <IconButton
         label="Reply"
         icon={<Reply />}
+        data-shortcut="r"
         onClick={() => {
           onCompose("reply");
         }}
@@ -38,6 +39,7 @@ export function ReplyActions({ message, isDraft, onCompose }: ReplyActionsProps)
         <IconButton
           label="Reply to all"
           icon={<ReplyAll />}
+          data-shortcut="a"
           onClick={() => {
             onCompose("replyAll");
           }}
@@ -46,6 +48,7 @@ export function ReplyActions({ message, isDraft, onCompose }: ReplyActionsProps)
       <IconButton
         label="Forward"
         icon={<Forward />}
+        data-shortcut="f"
         onClick={() => {
           onCompose("forward");
         }}

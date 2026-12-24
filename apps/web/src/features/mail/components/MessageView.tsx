@@ -1,6 +1,6 @@
 import type { MailboxRights, Message } from "@hamptermail/shared";
-import { useEffect, useRef } from "react";
 import type { MailActions } from "../hooks/useMailActions.js";
+import { useMarkRead } from "../hooks/useMarkRead.js";
 import type { MessageLocation } from "../mail.api.js";
 import type { ComposeKind } from "../mail-search.js";
 import { AttachmentList } from "./AttachmentList.js";
@@ -20,18 +20,9 @@ export interface MessageViewProps {
 
 export function MessageView(props: MessageViewProps) {
   const { location, message, actions } = props;
-  // Only when it opens, or "Mark as unread" would be undone right away.
-  const wasOpened = useRef(false);
-
-  useEffect(() => {
-    if (wasOpened.current) {
-      return;
-    }
-    wasOpened.current = true;
-    if (!message.seen) {
-      actions.changeFlags([location.uid], { seen: true });
-    }
-  }, [message.seen, actions, location.uid]);
+  useMarkRead(!message.seen, () => {
+    actions.changeFlags([location.uid], { seen: true });
+  });
 
   return (
     <article>

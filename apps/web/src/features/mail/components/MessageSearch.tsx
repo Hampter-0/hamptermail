@@ -22,6 +22,7 @@ export function MessageSearch({ value, onSearch }: MessageSearchProps) {
         key={value}
         type="search"
         name="search"
+        data-shortcut="/"
         aria-label="Search this folder"
         placeholder="Search this folder"
         defaultValue={value}
