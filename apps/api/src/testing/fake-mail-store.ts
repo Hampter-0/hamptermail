@@ -28,10 +28,13 @@ export const summary = {
 export function createFakeStore() {
   return {
     listFolders: vi.fn<MailStore["listFolders"]>().mockResolvedValue([]),
-    listMessages: vi
-      .fn<MailStore["listMessages"]>()
-      .mockResolvedValue({ messages: [summary], total: 1, hasMore: false }),
+    listMessages: vi.fn<MailStore["listMessages"]>().mockResolvedValue({
+      messages: [{ ...summary, conversation: summary.uid }],
+      total: 1,
+      hasMore: false,
+    }),
     readMessage: vi.fn<MailStore["readMessage"]>().mockResolvedValue(undefined),
+    readConversation: vi.fn<MailStore["readConversation"]>().mockResolvedValue(undefined),
     readAttachment: vi.fn<MailStore["readAttachment"]>().mockResolvedValue(undefined),
     changeFlags: vi.fn<MailStore["changeFlags"]>().mockResolvedValue(true),
     moveMessages: vi

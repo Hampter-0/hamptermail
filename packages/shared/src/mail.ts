@@ -27,8 +27,17 @@ export const messageSummarySchema = z.object({
   hasAttachments: z.boolean(),
 });
 
+export const listedMessageSchema = messageSummarySchema.extend({
+  // The same for messages that belong together. Those also follow each other in the list.
+  conversation: z.number(),
+});
+
+// A message of the same conversation can be in another folder.
+export const conversationMessageSchema = messageSummarySchema.extend({ folder: z.string() });
+
 export const messagePageSchema = z.object({
-  messages: z.array(messageSummarySchema),
+  messages: z.array(listedMessageSchema),
+  // Counts conversations.
   total: z.number(),
   hasMore: z.boolean(),
 });
@@ -55,10 +64,12 @@ export const messageFilterSchema = z.enum(["all", "unread", "flagged"]);
 export const folderQuerySchema = z.object({ folder: z.string().min(1).max(500).default("INBOX") });
 
 export const listMessagesQuerySchema = folderQuerySchema.extend({
-  // How many you already have.
+  // How many conversations you already have.
   skip: z.coerce.number().int().nonnegative().default(0),
   search: z.string().trim().max(200).default(""),
   filter: messageFilterSchema.default("all"),
+  // Without this every message is a conversation of its own.
+  group: z.stringbool().default(false),
 });
 
 // No more than a selection of messages in the list.
@@ -87,6 +98,8 @@ export const movedMessagesSchema = z.object({ folder: z.string(), uids: z.array(
 export type FolderRole = z.infer<typeof folderRoleSchema>;
 export type MailFolder = z.infer<typeof mailFolderSchema>;
 export type MessageSummary = z.infer<typeof messageSummarySchema>;
+export type ListedMessage = z.infer<typeof listedMessageSchema>;
+export type ConversationMessage = z.infer<typeof conversationMessageSchema>;
 export type MessagePage = z.infer<typeof messagePageSchema>;
 export type Attachment = z.infer<typeof attachmentSchema>;
 export type Message = z.infer<typeof messageSchema>;

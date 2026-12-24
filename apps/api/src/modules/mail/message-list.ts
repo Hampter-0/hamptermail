@@ -1,5 +1,6 @@
 import type { ListMessagesQuery, MessagePage, MessageSummary } from "@hamptermail/shared";
 import type { FetchMessageObject, ImapFlow, MessageAddressObject, SearchObject } from "imapflow";
+import { groupConversations } from "./group-conversations.js";
 import { messageParts } from "./message-parts.js";
 import { newestFirst } from "./newest-first.js";
 
@@ -63,6 +64,14 @@ function searchFor({ filter, search }: ListMessagesQuery) {
   return criteria;
 }
 
+async function conversationsOf(client: ImapFlow, found: number[], group: boolean) {
+  const uids = await newestFirst(client, found);
+  if (group) {
+    return groupConversations(client, uids);
+  }
+  return uids.map((uid) => ({ id: uid, uids: [uid] }));
+}
+
 // Works on the folder that is open.
 export async function listMessages(
   client: ImapFlow,
@@ -72,17 +81,26 @@ export async function listMessages(
   if (!found) {
     throw new Error("The mail server refused the search");
   }
-  const total = found.length;
+  const conversations = await conversationsOf(client, found, query.group);
+  const total = conversations.length;
   const end = query.skip + PAGE_SIZE;
-  const page = (await newestFirst(client, found)).slice(query.skip, end);
+  const page = conversations.slice(query.skip, end);
   if (page.length === 0) {
     return { messages: [], total, hasMore: false };
   }
 
-  const messages = await client.fetchAll(page.join(","), summaryFields, { uid: true });
-  return {
-    messages: messages.map(toSummary).sort((a, b) => page.indexOf(a.uid) - page.indexOf(b.uid)),
-    total,
-    hasMore: total > end,
-  };
+  const uids = page.flatMap((conversation) => conversation.uids);
+  const fetched = await client.fetchAll(uids.join(","), summaryFields, { uid: true });
+  const summaries = new Map(fetched.map((message) => [message.uid, toSummary(message)]));
+  const messages = page.flatMap(({ id, uids }) =>
+    uids.flatMap((uid) => {
+      const summary = summaries.get(uid);
+      // Someone can delete it in the meantime.
+      if (!summary) {
+        return [];
+      }
+      return { ...summary, conversation: id };
+    }),
+  );
+  return { messages, total, hasMore: total > end };
 }

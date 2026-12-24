@@ -1,13 +1,14 @@
-import type { MailFolder, MessageSummary } from "@hamptermail/shared";
+import type { ListedMessage, MailFolder } from "@hamptermail/shared";
+import { groupMessages } from "../conversations.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import { useSelection } from "../hooks/useSelection.js";
-import { MessageRow } from "./MessageRow.js";
+import { ConversationRows } from "./ConversationRows.js";
 import { MoveActions } from "./MoveActions.js";
 import { ReadToggle } from "./ReadToggle.js";
 import { SelectionBar } from "./SelectionBar.js";
 
 interface MessageItemsProps {
-  messages: MessageSummary[];
+  messages: ListedMessage[];
   openUid?: number;
   folders: MailFolder[];
   currentFolder: string;
@@ -53,16 +54,14 @@ export function MessageItems({
         </SelectionBar>
       )}
       <ul aria-label="Messages" className="divide-y divide-border">
-        {messages.map((message) => (
-          <MessageRow
-            key={message.uid}
-            message={message}
-            isOpen={message.uid === openUid}
-            isSelected={selected.includes(message.uid)}
+        {groupMessages(messages).map((group) => (
+          <ConversationRows
+            key={group.id}
+            group={group}
+            openUid={openUid}
+            selected={selected}
             showRecipients={role === "sent" || role === "drafts"}
-            onToggle={(withShift) => {
-              toggle(message.uid, withShift);
-            }}
+            onToggle={toggle}
           />
         ))}
       </ul>

@@ -1,4 +1,5 @@
 import {
+  conversationMessageSchema,
   mailFolderSchema,
   messagePageSchema,
   messageSchema,
@@ -22,6 +23,8 @@ export interface MessageLocation extends FolderLocation {
 export interface MessageListQuery extends FolderLocation {
   search: string;
   filter: MessageFilter;
+  // Puts messages that belong together in one conversation.
+  group: boolean;
 }
 
 function messageUrl({ mailboxId, folder, uid }: MessageLocation, path = "") {
@@ -39,10 +42,10 @@ export async function listFolders(mailboxId: string) {
 }
 
 export async function listMessages(
-  { mailboxId, folder, search, filter }: MessageListQuery,
+  { mailboxId, folder, search, filter, group }: MessageListQuery,
   skip: number,
 ) {
-  const query = new URLSearchParams({ folder, search, filter });
+  const query = new URLSearchParams({ folder, search, filter, group: String(group) });
   if (skip > 0) {
     query.set("skip", String(skip));
   }
@@ -53,6 +56,11 @@ export async function listMessages(
 export async function readMessage(location: MessageLocation) {
   const response = await apiFetch(messageUrl(location));
   return messageSchema.parse(await response.json());
+}
+
+export async function readConversation(location: MessageLocation) {
+  const response = await apiFetch(messageUrl(location, "/conversation"));
+  return z.array(conversationMessageSchema).parse(await response.json());
 }
 
 function actionUrl({ mailboxId, folder }: FolderLocation, action = "") {

@@ -1,5 +1,6 @@
 import type {
   Contact,
+  ConversationMessage,
   Domain,
   Mailbox,
   ManagedUser,
@@ -44,6 +45,8 @@ export interface FakeApiState {
   domains: Domain[];
   mailboxes: Mailbox[];
   messages: Message[];
+  // The others in the conversation of whatever you open.
+  conversation: ConversationMessage[];
   // What was moved out of the folder, and where to.
   moved: Message[];
   canDelete: boolean;
@@ -139,6 +142,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     domains: [],
     mailboxes: [],
     messages: [],
+    conversation: [],
     moved: [],
     canDelete: true,
     canSend: true,
@@ -154,6 +158,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
   };
   FakeEventSource.opened = [];
   vi.stubGlobal("EventSource", FakeEventSource);
+  localStorage.clear();
   clearSessionCache();
   clearSetupStatusCache();
   vi.stubGlobal("fetch", (path: string, init: RequestInit = {}) => {

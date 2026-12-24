@@ -69,15 +69,28 @@ function matches(message: Message, filter: MessageFilter, search: string) {
   return message.subject.includes(search);
 }
 
+// Good enough for tests: everything with the same first reference.
+function conversationOf({ uid, references }: Message, group: boolean) {
+  if (group && references[0]) {
+    return Number(references[0]);
+  }
+  return uid;
+}
+
 function listMessages(state: FakeApiState, query: URLSearchParams) {
   const skip = Number(query.get("skip") ?? 0);
   const filter = query.get("filter") as MessageFilter;
   const found = state.messages
     .filter((message) => matches(message, filter, query.get("search") ?? ""))
     .sort((a, b) => b.uid - a.uid);
+  const roots = found.map((message) => conversationOf(message, query.get("group") === "true"));
+  const ids = [...new Set(roots)];
   const end = skip + PAGE_SIZE;
-  const messages = found.slice(skip, end);
-  return Response.json({ messages, total: found.length, hasMore: found.length > end });
+  const messages = ids
+    .slice(skip, end)
+    .flatMap((id) => found.filter((_message, index) => roots[index] === id))
+    .map((message) => ({ ...message, conversation: roots[found.indexOf(message)] }));
+  return Response.json({ messages, total: ids.length, hasMore: ids.length > end });
 }
 
 function changeFlags(state: FakeApiState, { uids, ...flags }: ChangeFlagsInput & UidsInput) {
@@ -154,6 +167,9 @@ function respondToRead(state: FakeApiState, path: string, query: URLSearchParams
   }
   if (path === "/messages") {
     return listMessages(state, query);
+  }
+  if (path.endsWith("/conversation")) {
+    return Response.json(state.conversation);
   }
   const message = state.messages.find(({ uid }) => path === `/messages/${String(uid)}`);
   if (!message) {

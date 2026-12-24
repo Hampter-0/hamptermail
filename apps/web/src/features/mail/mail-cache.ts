@@ -1,9 +1,9 @@
-import type { ChangeFlagsInput, Message, MessagePage, MessageSummary } from "@hamptermail/shared";
+import type { ChangeFlagsInput, ListedMessage, Message, MessagePage } from "@hamptermail/shared";
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import { mailKeys } from "./hooks/mail-keys.js";
 import type { FolderLocation } from "./mail.api.js";
 
-type ChangeMessages = (messages: MessageSummary[]) => MessageSummary[];
+type ChangeMessages = (messages: ListedMessage[]) => ListedMessage[];
 
 function updateLists(client: QueryClient, location: FolderLocation, change: ChangeMessages) {
   client.setQueriesData<InfiniteData<MessagePage>>(
