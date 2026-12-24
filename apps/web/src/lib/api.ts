@@ -30,13 +30,18 @@ async function errorBody(response: Response): Promise<ErrorBody> {
   }
 }
 
-export async function apiFetch(path: string, method = "GET", body?: unknown) {
-  const init: RequestInit = { method, credentials: "include" };
+export async function apiFetch(
+  path: string,
+  method = "GET",
+  body?: unknown,
+  headers: Record<string, string> = {},
+) {
+  const init: RequestInit = { method, credentials: "include", headers };
   if (body instanceof Blob) {
-    init.headers = { "content-type": body.type };
+    init.headers = { ...headers, "content-type": body.type };
     init.body = body;
   } else if (body !== undefined) {
-    init.headers = { "content-type": "application/json" };
+    init.headers = { ...headers, "content-type": "application/json" };
     init.body = JSON.stringify(body);
   }
 

@@ -1,49 +1,16 @@
 import { Readable } from "node:stream";
 import type { Mailbox, Message } from "@hamptermail/shared";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createClient, type Client } from "../../testing/admin-client.js";
-import { createTestServer, testEnv } from "../../testing/test-server.js";
-import { createAdmin, jane } from "../../testing/users-fixture.js";
-import type { MailStore } from "./mail-store.js";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { Client } from "../../testing/admin-client.js";
+import {
+  createFakeStore,
+  createMailServer,
+  noThread,
+  summary,
+} from "../../testing/fake-mail-store.js";
 import { MailboxUnavailableError } from "./mailbox-unavailable-error.js";
 
-const domain = {
-  name: "example.com",
-  host: "mail.example.com",
-  imapPort: 993,
-  smtpPort: 587,
-  verifyCertificate: true,
-};
-const summary = {
-  uid: 7,
-  subject: "Hello",
-  from: [{ name: "Ada", address: "ada@example.org" }],
-  to: [],
-  date: "2026-12-01T10:00:00.000Z",
-  seen: false,
-  flagged: false,
-  answered: false,
-  hasAttachments: false,
-};
-
-function createFakeStore() {
-  return {
-    listFolders: vi.fn<MailStore["listFolders"]>().mockResolvedValue([]),
-    listMessages: vi
-      .fn<MailStore["listMessages"]>()
-      .mockResolvedValue({ messages: [summary], total: 1, hasMore: false }),
-    readMessage: vi.fn<MailStore["readMessage"]>().mockResolvedValue(undefined),
-    readAttachment: vi.fn<MailStore["readAttachment"]>().mockResolvedValue(undefined),
-    changeFlags: vi.fn<MailStore["changeFlags"]>().mockResolvedValue(true),
-    moveMessages: vi
-      .fn<MailStore["moveMessages"]>()
-      .mockResolvedValue({ folder: "Trash", uids: [3] }),
-    deleteForever: vi.fn<MailStore["deleteForever"]>().mockResolvedValue(true),
-    close: vi.fn<MailStore["close"]>(),
-  };
-}
-
-let server: Awaited<ReturnType<typeof createTestServer>>;
+let server: Awaited<ReturnType<typeof createMailServer>>["server"];
 let store: ReturnType<typeof createFakeStore>;
 let admin: Client;
 let mailboxId: string;
@@ -51,21 +18,7 @@ let url: string;
 
 beforeEach(async () => {
   store = createFakeStore();
-  server = await createTestServer({}, testEnv, {
-    checkLogin: () => Promise.resolve(undefined),
-    mailStore: store,
-  });
-  await createAdmin(server);
-  admin = await createClient(server.app, jane.email, jane.password);
-  await admin.send("POST", "/api/domains", domain);
-  await admin.send("POST", "/api/mailboxes", {
-    address: "support@example.com",
-    displayName: "Support",
-    password: "mailbox-password",
-  });
-  const [mailbox] = await admin.get<Mailbox[]>("/api/mailboxes");
-  mailboxId = mailbox?.id ?? "";
-  url = `/api/my-mailboxes/${mailboxId}`;
+  ({ server, admin, mailboxId, url } = await createMailServer({ mailStore: store }));
 });
 
 afterEach(async () => {
@@ -102,6 +55,7 @@ describe("reading mail", () => {
     store.readMessage.mockResolvedValue({
       summary,
       cc: [],
+      thread: noThread,
       content: [{ type: "text/html", text: '<img src="cid:logo">' }],
       attachments: [{ part: "2", name: "logo.png", type: "image/png", size: 9, contentId: "logo" }],
       truncated: false,

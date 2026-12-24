@@ -3,6 +3,9 @@ import type { Env } from "./config/env.js";
 import type { Logger } from "./config/logger.js";
 import { createSecretBox } from "./lib/secret-box.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
+import { createComposeService, type ComposeService } from "./modules/compose/compose.service.js";
+import { sendOverSmtp, type SendRaw } from "./modules/compose/smtp-sender.js";
+import { createUploadStore } from "./modules/compose/upload-store.js";
 import { createDevicesRepository } from "./modules/devices/devices.repository.js";
 import { createDomainsRepository } from "./modules/domains/domains.repository.js";
 import { createDomainsService, type DomainsService } from "./modules/domains/domains.service.js";
@@ -13,6 +16,7 @@ import { createSafeMailer } from "./modules/email/safe-mailer.js";
 import { createUserEmails } from "./modules/email/user-emails.js";
 import { createHealthRepository } from "./modules/health/health.repository.js";
 import { createHealthService, type HealthService } from "./modules/health/health.service.js";
+import { createMailAccounts } from "./modules/mail/mail-accounts.js";
 import { createImapMailStore, type MailStore } from "./modules/mail/mail-store.js";
 import { createMailService, type MailService } from "./modules/mail/mail.service.js";
 import { checkMailLogin, type CheckMailLogin } from "./modules/mailboxes/check-mail-login.js";
@@ -30,6 +34,7 @@ import { createUsersService, type UsersService } from "./modules/users/users.ser
 
 export interface Services {
   auth: Auth;
+  compose: ComposeService;
   domains: DomainsService;
   health: HealthService;
   mail: MailService;
@@ -43,6 +48,7 @@ export interface Connections {
   mailer: Mailer;
   checkLogin: CheckMailLogin;
   mailStore: MailStore;
+  sendRaw: SendRaw;
 }
 
 export function createServices(
@@ -56,16 +62,21 @@ export function createServices(
   const domains = createDomainsRepository(db);
   const mailboxes = createMailboxesRepository(db);
   const passwords = createSecretBox(env.AUTH_SECRET, "mailbox-passwords");
+  const accounts = createMailAccounts({ mailboxes, passwords });
+  const store = connections.mailStore ?? createImapMailStore();
 
   return {
     auth,
+    compose: createComposeService({
+      accounts,
+      store,
+      sendRaw: connections.sendRaw ?? sendOverSmtp,
+      uploads: createUploadStore(),
+      logger,
+    }),
     domains: createDomainsService(domains),
     health: createHealthService(createHealthRepository(db)),
-    mail: createMailService({
-      mailboxes,
-      passwords,
-      store: connections.mailStore ?? createImapMailStore(),
-    }),
+    mail: createMailService({ accounts, store }),
     mailboxes: createMailboxesService({
       repository: mailboxes,
       domains,

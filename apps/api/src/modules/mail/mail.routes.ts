@@ -4,6 +4,9 @@ import { z } from "zod";
 import { isUuid, sendInvalidBody, sendNotFound, type IdParams } from "../../lib/http.js";
 import type { Auth } from "../auth/auth.js";
 import { requireUser } from "../auth/require-user.js";
+import { registerComposeRoutes } from "../compose/compose.routes.js";
+import type { ComposeService } from "../compose/compose.service.js";
+import { SendError } from "../compose/send-error.js";
 import { attachmentHeaders } from "./attachment-headers.js";
 import { registerMailActionRoutes } from "./mail-actions.routes.js";
 import type { MailService } from "./mail.service.js";
@@ -18,7 +21,16 @@ function locationOf(request: FastifyRequest<IdParams>) {
   return { ...(request.query as object), ...request.params };
 }
 
-export function registerMailRoutes(app: FastifyInstance, mail: MailService, auth: Auth) {
+interface MailServices {
+  mail: MailService;
+  compose: ComposeService;
+}
+
+export function registerMailRoutes(
+  app: FastifyInstance,
+  { mail, compose }: MailServices,
+  auth: Auth,
+) {
   app.addHook("onClose", () => {
     mail.close();
   });
@@ -38,6 +50,9 @@ export function registerMailRoutes(app: FastifyInstance, mail: MailService, auth
         }
         if (error instanceof NoPermissionError) {
           return reply.code(403).send({ message: error.message });
+        }
+        if (error instanceof SendError) {
+          return reply.code(422).send({ message: error.message, code: error.reason });
         }
         return reply.send(error);
       });
@@ -67,6 +82,7 @@ export function registerMailRoutes(app: FastifyInstance, mail: MailService, auth
       });
 
       registerMailActionRoutes(scope, mail);
+      registerComposeRoutes(scope, compose);
 
       scope.get<IdParams>("/messages/:uid/attachments/:part", async (request, reply) => {
         const location = attachmentSchema.safeParse(locationOf(request));

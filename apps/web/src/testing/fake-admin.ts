@@ -16,7 +16,7 @@ function myMailboxes(state: FakeApiState) {
     address,
     displayName,
     rights: {
-      canSend: true,
+      canSend: state.canSend,
       canDelete: state.canDelete,
       canManageFolders: true,
       canManageSettings: true,

@@ -5,8 +5,10 @@ import type {
   MessagePage,
   MovedMessages,
   MoveTarget,
+  OriginalMessage,
 } from "@hamptermail/shared";
 import type { ImapFlow } from "imapflow";
+import { removeDraft, saveMessage } from "./drafts.js";
 import { listFolders } from "./folders.js";
 import { createImapPool, type MailAccount } from "./imap-pool.js";
 import { inFolder } from "./in-folder.js";
@@ -45,6 +47,15 @@ export interface MailStore {
   ) => Promise<MovedMessages | undefined>;
   // Only works in the trash.
   deleteForever: (account: MailAccount, folder: string, uids: number[]) => Promise<boolean>;
+  // Returns its number in the folder, or null when the mail server doesn't tell.
+  saveMessage: (
+    account: MailAccount,
+    role: "sent" | "drafts",
+    content: Buffer,
+    flags: string[],
+  ) => Promise<number | null>;
+  removeDraft: (account: MailAccount, uid: number) => Promise<void>;
+  markReplied: (account: MailAccount, original: OriginalMessage) => Promise<void>;
   close: () => void;
 }
 
@@ -58,6 +69,8 @@ async function setFlag(client: ImapFlow, uids: number[], flag: string, on: boole
   }
   await client.messageFlagsRemove(uids.join(","), [flag], { uid: true });
 }
+
+const REPLIED_FLAGS = { reply: "\\Answered", forward: "$Forwarded" };
 
 export function createImapMailStore(): MailStore {
   const pool = createImapPool();
@@ -86,6 +99,14 @@ export function createImapMailStore(): MailStore {
     deleteForever: async (account, folder, uids) => {
       const deleted = await pool.use(account, (client) => deleteForever(client, folder, uids));
       return deleted ?? false;
+    },
+    saveMessage: (account, role, content, flags) =>
+      pool.use(account, (client) => saveMessage(client, role, content, flags)),
+    removeDraft: (account, uid) => pool.use(account, (client) => removeDraft(client, uid)),
+    markReplied: async (account, { folder, uid, kind }) => {
+      await pool.use(account, (client) =>
+        inFolder(client, folder, () => setFlag(client, [uid], REPLIED_FLAGS[kind], true)),
+      );
     },
     close: () => {
       pool.close();

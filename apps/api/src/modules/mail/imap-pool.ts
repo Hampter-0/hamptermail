@@ -9,6 +9,7 @@ import { MailboxUnavailableError } from "./mailbox-unavailable-error.js";
 
 export interface MailAccount {
   id: string;
+  displayName: string;
   server: MailServer;
   credentials: MailCredentials;
 }

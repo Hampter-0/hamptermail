@@ -1,12 +1,5 @@
-import type { MailAddress, Message } from "@hamptermail/shared";
-import { formatFullDate, namesOf, subjectLabel } from "../format.js";
-
-function fullAddress({ name, address }: MailAddress) {
-  if (!name) {
-    return address;
-  }
-  return `${name} <${address}>`;
-}
+import type { Message } from "@hamptermail/shared";
+import { formatFullDate, fullAddress, namesOf, subjectLabel } from "../format.js";
 
 export function MessageHeader({ message }: { message: Message }) {
   // The address too, because anyone can pick any name.

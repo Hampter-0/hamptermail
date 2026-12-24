@@ -4,6 +4,7 @@ import type {
   ManagedUser,
   Message,
   MoveTarget,
+  OutgoingMessage,
   Role,
   SessionUser,
 } from "@hamptermail/shared";
@@ -40,6 +41,11 @@ export interface FakeApiState {
   // What was moved out of the folder, and where to.
   moved: Message[];
   canDelete: boolean;
+  canSend: boolean;
+  sent: OutgoingMessage[];
+  drafts: OutgoingMessage[];
+  removedDraft?: string;
+  sendProblem?: string;
   lastTarget?: MoveTarget;
   mailProblem?: string;
   requests: { route: string; body: unknown }[];
@@ -122,6 +128,9 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     messages: [],
     moved: [],
     canDelete: true,
+    canSend: true,
+    sent: [],
+    drafts: [],
     requests: [],
     ...initial,
   };

@@ -7,19 +7,11 @@ import type {
   MovedMessages,
   MoveTarget,
 } from "@hamptermail/shared";
-import type { SecretBox } from "../../lib/secret-box.js";
-import type { MailboxesRepository, ReadableMailbox } from "../mailboxes/mailboxes.repository.js";
 import type { MailAccount } from "./imap-pool.js";
+import type { MailAccounts, MailReader } from "./mail-accounts.js";
 import type { MailStore } from "./mail-store.js";
-import { MailboxUnavailableError } from "./mailbox-unavailable-error.js";
 import { messageBody } from "./message-body.js";
-import { NoPermissionError } from "./no-permission-error.js";
 import type { AttachmentFile, AttachmentLocation } from "./read-attachment.js";
-
-export interface MailReader {
-  mailboxId: string;
-  userId: string;
-}
 
 // Undefined means it doesn't exist, or that this user has no access to the mailbox.
 export interface MailService {
@@ -47,35 +39,18 @@ export interface MailService {
 }
 
 interface MailDeps {
-  mailboxes: Pick<MailboxesRepository, "findReadable">;
-  passwords: SecretBox;
+  accounts: MailAccounts;
   store: MailStore;
 }
 
-export function createMailService({ mailboxes, passwords, store }: MailDeps): MailService {
-  function passwordOf({ encryptedPassword, address }: ReadableMailbox) {
-    try {
-      return passwords.decrypt(encryptedPassword, address);
-    } catch {
-      // Happens after AUTH_SECRET changed. Entering the password again fixes it.
-      throw new MailboxUnavailableError("WRONG_PASSWORD");
-    }
-  }
-
+export function createMailService({ accounts, store }: MailDeps): MailService {
   async function withAccount<T>(
     reader: MailReader,
     task: (account: MailAccount) => Promise<T>,
-    needsDelete = false,
+    neededRight?: "canDelete",
   ) {
-    const mailbox = await mailboxes.findReadable(reader.mailboxId, reader.userId);
-    if (!mailbox) {
-      return undefined;
-    }
-    if (needsDelete && !mailbox.canDelete) {
-      throw new NoPermissionError();
-    }
-    const { id, address, server } = mailbox;
-    return task({ id, server, credentials: { address, password: passwordOf(mailbox) } });
+    const account = await accounts.find(reader, neededRight);
+    return account && task(account);
   }
 
   return {
@@ -98,6 +73,7 @@ export function createMailService({ mailboxes, passwords, store }: MailDeps): Ma
       return {
         ...stored.summary,
         cc: stored.cc,
+        ...stored.thread,
         truncated: stored.truncated,
         html,
         text,
@@ -114,12 +90,16 @@ export function createMailService({ mailboxes, passwords, store }: MailDeps): Ma
     },
     // Moving takes a message away from its folder, so it needs the same right as deleting.
     moveMessages: (reader, folder, uids, target) =>
-      withAccount(reader, (account) => store.moveMessages(account, folder, uids, target), true),
+      withAccount(
+        reader,
+        (account) => store.moveMessages(account, folder, uids, target),
+        "canDelete",
+      ),
     deleteForever: async (reader, folder, uids) => {
       const deleted = await withAccount(
         reader,
         (account) => store.deleteForever(account, folder, uids),
-        true,
+        "canDelete",
       );
       return deleted ?? false;
     },

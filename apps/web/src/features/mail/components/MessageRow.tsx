@@ -48,7 +48,7 @@ export function MessageRow({
       <Link
         from="/mail/$mailboxId"
         to="."
-        search={(previous) => ({ ...previous, message: message.uid })}
+        search={(previous) => ({ ...previous, message: message.uid, compose: undefined })}
         // Hovering a row shouldn't fetch anything.
         preload={false}
         aria-current={isOpen}

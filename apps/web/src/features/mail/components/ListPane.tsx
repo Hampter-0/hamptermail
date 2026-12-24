@@ -1,4 +1,6 @@
 import type { MyMailbox } from "@hamptermail/shared";
+import { PenLine } from "lucide-react";
+import { Button } from "../../../components/ui/Button.js";
 import { folderLabel } from "../format.js";
 import { useFolders } from "../hooks/useFolders.js";
 import type { MailActions } from "../hooks/useMailActions.js";
@@ -34,7 +36,20 @@ export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
             <h1 className="truncate font-semibold">{title}</h1>
             <p className="truncate text-xs text-text-muted">{mailbox.address}</p>
           </div>
-          <RefreshButton location={location} />
+          <div className="flex shrink-0 items-center gap-1">
+            <RefreshButton location={location} />
+            {mailbox.rights.canSend && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  onChange({ compose: { kind: "new" } });
+                }}
+              >
+                <PenLine />
+                New
+              </Button>
+            )}
+          </div>
         </div>
         <MessageSearch
           value={search}

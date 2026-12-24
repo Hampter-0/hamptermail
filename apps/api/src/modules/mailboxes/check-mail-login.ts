@@ -5,6 +5,7 @@ import { imapOptions } from "./imap-options.js";
 export interface MailServer {
   host: string;
   imapPort: number;
+  smtpPort: number;
   verifyCertificate: boolean;
 }
 

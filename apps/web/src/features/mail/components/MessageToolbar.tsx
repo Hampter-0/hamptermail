@@ -1,34 +1,40 @@
-import type { Message } from "@hamptermail/shared";
+import type { MailboxRights, Message } from "@hamptermail/shared";
 import { ArrowLeft, Star } from "lucide-react";
 import { IconButton } from "../../../components/ui/IconButton.js";
 import { cn } from "../../../lib/cn.js";
 import { useFolders } from "../hooks/useFolders.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import type { MessageLocation } from "../mail.api.js";
+import type { ComposeKind } from "../mail-search.js";
 import { MoveActions } from "./MoveActions.js";
 import { ReadToggle } from "./ReadToggle.js";
+import { ReplyActions } from "./ReplyActions.js";
 
 interface MessageToolbarProps {
   location: MessageLocation;
   message: Message;
   actions: MailActions;
-  canMove: boolean;
+  rights: MailboxRights;
+  onCompose: (kind: ComposeKind) => void;
   onClose: () => void;
 }
 
 export function MessageToolbar({
   location: { mailboxId, folder, uid },
-  message: { flagged },
+  message,
   actions,
-  canMove,
+  rights,
+  onCompose,
   onClose,
 }: MessageToolbarProps) {
   const { data: folders = [] } = useFolders(mailboxId);
+  const { flagged } = message;
+  const isDraft = folders.find(({ path }) => path === folder)?.role === "drafts";
   return (
     <div
       role="toolbar"
       aria-label="Message"
-      className="flex items-center gap-1 border-b border-border px-3 py-1.5 md:px-6"
+      className="flex items-center border-b border-border px-1 py-1.5 md:gap-1 md:px-6"
     >
       <IconButton
         label="Back to the list"
@@ -36,7 +42,8 @@ export function MessageToolbar({
         className="lg:hidden"
         onClick={onClose}
       />
-      {canMove && (
+      {rights.canSend && <ReplyActions message={message} isDraft={isDraft} onCompose={onCompose} />}
+      {rights.canDelete && (
         <MoveActions uids={[uid]} folders={folders} currentFolder={folder} actions={actions} />
       )}
       <IconButton
