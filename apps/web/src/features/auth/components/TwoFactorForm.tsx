@@ -5,9 +5,10 @@ import { Checkbox } from "../../../components/ui/Checkbox.js";
 import { FormField } from "../../../components/ui/FormField.js";
 import { codeValue } from "../../../lib/form.js";
 import { twoFactorFailure, type TwoFactorFailure } from "../two-factor-error.js";
-import { verifyTwoFactor, type TwoFactorMethod } from "../two-factor.api.js";
+import { sendEmailCode, verifyTwoFactor, type TwoFactorMethod } from "../two-factor.api.js";
 
 interface TwoFactorFormProps {
+  firstMethod: "totp" | "email";
   onSignedIn: () => void;
   onRestart: () => void;
 }
@@ -21,6 +22,15 @@ const methods = {
     },
     other: "backup",
     otherLabel: "Use a backup code",
+  },
+  email: {
+    field: {
+      label: "Code from your email",
+      hint: "It can take a minute. Also look in your spam folder.",
+      inputMode: "numeric",
+    },
+    other: undefined,
+    otherLabel: "Send a new code",
   },
   backup: {
     field: { label: "Backup code", hint: "Each backup code works once.", inputMode: "text" },
@@ -42,12 +52,29 @@ function fieldError(failure: TwoFactorFailure | undefined) {
   return undefined;
 }
 
-export function TwoFactorForm({ onSignedIn, onRestart }: TwoFactorFormProps) {
-  const [method, setMethod] = useState<TwoFactorMethod>("totp");
+export function TwoFactorForm({ firstMethod, onSignedIn, onRestart }: TwoFactorFormProps) {
+  const [method, setMethod] = useState<TwoFactorMethod>(firstMethod);
   const [failure, setFailure] = useState<TwoFactorFailure>();
   const [pending, setPending] = useState(false);
   const { field, other, otherLabel } = methods[method];
   const alert = failure && alerts[failure];
+
+  async function sendCode() {
+    try {
+      await sendEmailCode();
+    } catch (error) {
+      setFailure(twoFactorFailure(error));
+    }
+  }
+
+  function tryOther() {
+    setFailure(undefined);
+    if (other) {
+      setMethod(other);
+      return;
+    }
+    void sendCode();
+  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,14 +112,7 @@ export function TwoFactorForm({ onSignedIn, onRestart }: TwoFactorFormProps) {
         Verify
       </Button>
       <div className="flex justify-between">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setFailure(undefined);
-            setMethod(other);
-          }}
-        >
+        <Button variant="ghost" size="sm" onClick={tryOther}>
           {otherLabel}
         </Button>
         <Button variant="ghost" size="sm" onClick={onRestart}>

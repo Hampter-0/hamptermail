@@ -13,6 +13,7 @@ export const managedUserSchema = z.object({
   email: z.string(),
   role: roleSchema,
   twoFactorEnabled: z.boolean(),
+  image: z.string().nullish(),
   // Invited, but hasn't chosen a password yet.
   pending: z.boolean(),
 });

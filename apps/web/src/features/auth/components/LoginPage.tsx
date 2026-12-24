@@ -9,19 +9,20 @@ import { TwoFactorForm } from "./TwoFactorForm.js";
 
 export function LoginPage({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
-  const [needsCode, setNeedsCode] = useState(false);
+  const [codeMethod, setCodeMethod] = useState<"totp" | "email">();
 
   function openApp() {
     router.history.push(safeRedirectTarget(redirectTo));
   }
 
-  if (needsCode) {
+  if (codeMethod) {
     return (
       <CenteredPage title="Two-step verification" description="Enter a code to finish signing in.">
         <TwoFactorForm
+          firstMethod={codeMethod}
           onSignedIn={openApp}
           onRestart={() => {
-            setNeedsCode(false);
+            setCodeMethod(undefined);
           }}
         />
       </CenteredPage>
@@ -31,12 +32,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
   return (
     <CenteredPage title={`Sign in to ${APP_NAME}`}>
       <div className="space-y-5">
-        <LoginForm
-          onSignedIn={openApp}
-          onTwoFactor={() => {
-            setNeedsCode(true);
-          }}
-        />
+        <LoginForm onSignedIn={openApp} onTwoFactor={setCodeMethod} />
         <PasskeyButton onSignedIn={openApp} />
       </div>
     </CenteredPage>

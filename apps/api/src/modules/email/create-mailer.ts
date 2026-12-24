@@ -7,6 +7,11 @@ function defaultFrom(appUrl: string) {
   return `${APP_NAME} <noreply@${new URL(appUrl).hostname}>`;
 }
 
+// In development emails end up in the log, which is good enough.
+export function canSendEmail(env: Env) {
+  return env.SMTP_HOST !== undefined || env.NODE_ENV !== "production";
+}
+
 export function createMailer(env: Env, logger: Logger): Mailer {
   if (!env.SMTP_HOST) {
     return createLogMailer(logger, env.NODE_ENV !== "production");

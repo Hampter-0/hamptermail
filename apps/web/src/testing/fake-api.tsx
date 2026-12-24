@@ -1,4 +1,5 @@
 import type {
+  Account,
   ChangePreferencesInput,
   Contact,
   ConversationMessage,
@@ -22,6 +23,7 @@ import { vi } from "vitest";
 import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { createAppRouter } from "../router.js";
+import { respondToAccount, sessionBody, signIn } from "./fake-account.js";
 import { respondToAdmin } from "./fake-admin.js";
 import { respondToContacts } from "./fake-contacts.js";
 import { FakeEventSource } from "./fake-event-source.js";
@@ -44,6 +46,10 @@ export interface FakeApiState {
   setupRequired: boolean;
   signedIn: boolean;
   twoFactorEnabled: boolean;
+  twoFactorMethod: Account["twoFactorMethod"];
+  canEmail: boolean;
+  codesSent: number;
+  user: Partial<SessionUser>;
   passkeys: { id: string; name: string; createdAt: string }[];
   role: Role;
   users: ManagedUser[];
@@ -89,29 +95,11 @@ export function failure(status: number, code?: string) {
   return Response.json({ message: "Nope", code }, { status });
 }
 
-function signIn(state: FakeApiState, body: unknown) {
-  if ((body as { password: string }).password !== testPassword) {
-    return failure(401);
-  }
-  if (state.twoFactorEnabled) {
-    return Response.json({ twoFactorRedirect: true });
-  }
-  state.signedIn = true;
-  return Response.json({});
-}
-
 function resetPassword(body: unknown) {
   if ((body as { token: string }).token !== "valid-token") {
     return failure(400);
   }
   return Response.json({ status: true });
-}
-
-function sessionBody(state: FakeApiState) {
-  if (!state.signedIn) {
-    return null;
-  }
-  return { user: { ...testUser, role: state.role, twoFactorEnabled: state.twoFactorEnabled } };
 }
 
 function changePreferences(state: FakeApiState, body: unknown) {
@@ -124,6 +112,7 @@ function changePreferences(state: FakeApiState, body: unknown) {
 
 function respond(state: FakeApiState, route: string, body: unknown) {
   const special =
+    respondToAccount(state, route, body) ??
     respondToSecurity(state, route, body) ??
     respondToAdmin(state, route, body) ??
     respondToContacts(state, route, body) ??
@@ -160,6 +149,10 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     setupRequired: false,
     signedIn: true,
     twoFactorEnabled: false,
+    twoFactorMethod: "app",
+    canEmail: true,
+    codesSent: 0,
+    user: {},
     passkeys: [],
     role: "admin",
     users: [{ ...testUser, pending: false }],

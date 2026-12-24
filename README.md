@@ -78,7 +78,13 @@ These go in `.env`. Run `docker compose up -d` again after a change.
 | `HAMPTERMAIL_PORT`                                                  | The port on your server, 3000 by default.                                                        |
 | `HAMPTERMAIL_VERSION`                                               | The version to run, such as `0.1`. The latest by default.                                        |
 | `TRUST_PROXY`                                                       | Set to `true` behind a reverse proxy, so sign-in limits apply per visitor.                       |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Used for system emails, such as password resets.                                                 |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Used for system emails, such as password resets and sign-in codes.                               |
+
+Someone who can't get their sign-in codes anymore, because the mail server is down for example, gets in with only their password after this:
+
+```sh
+docker compose exec postgres psql -U hamptermail -c "update \"user\" set two_factor_enabled = false where email = 'you@example.com'"
+```
 
 ### Updating and backups
 

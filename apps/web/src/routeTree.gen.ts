@@ -19,6 +19,7 @@ import { Route as AppContactsRouteImport } from './routes/_app/contacts'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppMailMailboxIdRouteImport } from './routes/_app/mail.$mailboxId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
+import { Route as AppSettingsAccountRouteImport } from './routes/_app/settings/account'
 import { Route as AppSettingsDomainsRouteImport } from './routes/_app/settings/domains'
 import { Route as AppSettingsFiltersRouteImport } from './routes/_app/settings/filters'
 import { Route as AppSettingsMailboxesRouteImport } from './routes/_app/settings/mailboxes'
@@ -77,6 +78,11 @@ const AppMailMailboxIdRoute = AppMailMailboxIdRouteImport.update({
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsAccountRoute = AppSettingsAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppSettingsDomainsRoute = AppSettingsDomainsRouteImport.update({
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/contacts': typeof AppContactsRoute
   '/settings': typeof AppSettingsRouteWithChildren
   '/mail/$mailboxId': typeof AppMailMailboxIdRoute
+  '/settings/account': typeof AppSettingsAccountRoute
   '/settings/domains': typeof AppSettingsDomainsRoute
   '/settings/filters': typeof AppSettingsFiltersRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/contacts': typeof AppContactsRoute
   '/': typeof AppIndexRoute
   '/mail/$mailboxId': typeof AppMailMailboxIdRoute
+  '/settings/account': typeof AppSettingsAccountRoute
   '/settings/domains': typeof AppSettingsDomainsRoute
   '/settings/filters': typeof AppSettingsFiltersRoute
   '/settings/mailboxes': typeof AppSettingsMailboxesRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_app/mail/$mailboxId': typeof AppMailMailboxIdRoute
+  '/_app/settings/account': typeof AppSettingsAccountRoute
   '/_app/settings/domains': typeof AppSettingsDomainsRoute
   '/_app/settings/filters': typeof AppSettingsFiltersRoute
   '/_app/settings/mailboxes': typeof AppSettingsMailboxesRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/contacts'
     | '/settings'
     | '/mail/$mailboxId'
+    | '/settings/account'
     | '/settings/domains'
     | '/settings/filters'
     | '/settings/mailboxes'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/contacts'
     | '/'
     | '/mail/$mailboxId'
+    | '/settings/account'
     | '/settings/domains'
     | '/settings/filters'
     | '/settings/mailboxes'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/'
     | '/_app/mail/$mailboxId'
+    | '/_app/settings/account'
     | '/_app/settings/domains'
     | '/_app/settings/filters'
     | '/_app/settings/mailboxes'
@@ -341,6 +353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsIndexRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/account': {
+      id: '/_app/settings/account'
+      path: '/account'
+      fullPath: '/settings/account'
+      preLoaderRoute: typeof AppSettingsAccountRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/domains': {
       id: '/_app/settings/domains'
       path: '/domains'
@@ -415,6 +434,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppSettingsRouteChildren {
+  AppSettingsAccountRoute: typeof AppSettingsAccountRoute
   AppSettingsDomainsRoute: typeof AppSettingsDomainsRoute
   AppSettingsFiltersRoute: typeof AppSettingsFiltersRoute
   AppSettingsMailboxesRoute: typeof AppSettingsMailboxesRoute
@@ -429,6 +449,7 @@ interface AppSettingsRouteChildren {
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsAccountRoute: AppSettingsAccountRoute,
   AppSettingsDomainsRoute: AppSettingsDomainsRoute,
   AppSettingsFiltersRoute: AppSettingsFiltersRoute,
   AppSettingsMailboxesRoute: AppSettingsMailboxesRoute,

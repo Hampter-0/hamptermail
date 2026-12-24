@@ -13,6 +13,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
 import type { Env } from "../../config/env.js";
+import type { AccountRepository } from "../account/account.repository.js";
 import type { DevicesRepository } from "../devices/devices.repository.js";
 import type { AuthEmails } from "./auth-emails.js";
 import { newDeviceNotice } from "./new-device.js";
@@ -34,7 +35,13 @@ function afterHooks(emails: AuthEmails, devices: DevicesRepository) {
   });
 }
 
-export function createAuth(db: Database, env: Env, emails: AuthEmails, devices: DevicesRepository) {
+interface AuthDeps {
+  emails: AuthEmails;
+  devices: DevicesRepository;
+  accounts: Pick<AccountRepository, "usesApp">;
+}
+
+export function createAuth(db: Database, env: Env, { emails, devices, accounts }: AuthDeps) {
   return betterAuth({
     appName: APP_NAME,
     baseURL: env.APP_URL,
@@ -45,6 +52,8 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, devices: 
       provider: "pg",
       schema: { user, session, account, verification, twoFactor, passkey },
     }),
+    // We have our own routes for these, with more checks.
+    disabledPaths: ["/update-user", "/change-email"],
     user: {
       additionalFields: {
         role: { type: "string", input: false, defaultValue: "user" },
@@ -68,7 +77,7 @@ export function createAuth(db: Database, env: Env, emails: AuthEmails, devices: 
       },
     },
     hooks: { after: afterHooks(emails, devices) },
-    plugins: authPlugins(),
+    plugins: authPlugins(emails, accounts),
     advanced: { database: { generateId: "uuid" } },
     telemetry: { enabled: false },
   });

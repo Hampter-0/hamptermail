@@ -13,8 +13,8 @@ export interface UsersRepository {
 type UserRow = typeof user.$inferSelect;
 
 function toManagedUser(row: UserRow): ManagedUser {
-  const { id, name, email, role, twoFactorEnabled, emailVerified } = row;
-  return { id, name, email, role, twoFactorEnabled, pending: !emailVerified };
+  const { id, name, email, role, twoFactorEnabled, emailVerified, image } = row;
+  return { id, name, email, role, twoFactorEnabled, image, pending: !emailVerified };
 }
 
 export function createUsersRepository(db: Database): UsersRepository {

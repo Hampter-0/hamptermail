@@ -1,37 +1,26 @@
-import { Button } from "../../../components/ui/Button.js";
-import { turnOffTwoFactor } from "../two-factor.api.js";
-import { AuthenticatorDialog } from "./AuthenticatorDialog.js";
-import { ConfirmWithPasswordDialog } from "./ConfirmWithPasswordDialog.js";
-import { NewBackupCodesDialog } from "./NewBackupCodesDialog.js";
+import type { Account } from "@hamptermail/shared";
 import { SettingsSection } from "../../../components/ui/SettingsSection.js";
+import { TwoFactorOff } from "./TwoFactorOff.js";
+import { TwoFactorOn } from "./TwoFactorOn.js";
 
-function TurnedOn() {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <p className="mr-auto text-sm text-success">On, with an authenticator app</p>
-      <NewBackupCodesDialog />
-      <ConfirmWithPasswordDialog
-        title="Turn off two-step verification?"
-        description="Signing in will only need your password. We'll email you that it was turned off."
-        trigger={<Button variant="ghost">Turn off</Button>}
-        submitLabel="Turn off"
-        variant="danger"
-        onConfirm={turnOffTwoFactor}
-      />
-    </div>
-  );
+export interface TwoFactorSettingsProps {
+  account: Account;
+  email: string;
+  isOwnMailbox: boolean;
 }
 
-export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
-  let content = <AuthenticatorDialog trigger={<Button>Set up authenticator app</Button>} />;
-  if (enabled) {
-    content = <TurnedOn />;
+export function TwoFactorSettings({ account, email, isOwnMailbox }: TwoFactorSettingsProps) {
+  let content = (
+    <TwoFactorOff email={email} canEmail={account.canEmail} isOwnMailbox={isOwnMailbox} />
+  );
+  if (account.twoFactorMethod) {
+    content = <TwoFactorOn method={account.twoFactorMethod} email={email} />;
   }
 
   return (
     <SettingsSection
       title="Two-step verification"
-      description="After your password, also ask for a code from an app on your phone."
+      description="After your password, also ask for a code from your phone or your email."
     >
       {content}
     </SettingsSection>

@@ -42,6 +42,8 @@ export const sessionUserSchema = z.object({
   email: z.string(),
   role: roleSchema,
   twoFactorEnabled: z.boolean().default(false),
+  // Where their picture is, if they have one.
+  image: z.string().nullish(),
 });
 
 export type SignInInput = z.infer<typeof signInSchema>;
