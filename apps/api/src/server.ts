@@ -7,6 +7,7 @@ import { registerEventsRoutes } from "./modules/events/events.routes.js";
 import { registerHealthRoutes } from "./modules/health/health.routes.js";
 import { registerMailRoutes } from "./modules/mail/mail.routes.js";
 import { registerMailboxesRoutes } from "./modules/mailboxes/mailboxes.routes.js";
+import { registerServerAccountsRoutes } from "./modules/server-accounts/server-accounts.routes.js";
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerContactsRoutes } from "./modules/contacts/contacts.routes.js";
 import { registerPreferencesRoutes } from "./modules/preferences/preferences.routes.js";
@@ -28,6 +29,7 @@ export async function buildServer(
   registerDomainsRoutes(app, services.domains, services.auth);
   registerMailRoutes(app, services, services.auth);
   registerMailboxesRoutes(app, services.mailboxes, services.auth);
+  registerServerAccountsRoutes(app, services.serverAccounts, services.auth);
   registerContactsRoutes(app, services.contacts, services.auth);
   registerEventsRoutes(app, services.events, services.auth);
   registerPreferencesRoutes(app, services.preferences, services.auth);

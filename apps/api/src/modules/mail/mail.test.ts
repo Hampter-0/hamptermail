@@ -148,7 +148,7 @@ describe("reading mail", () => {
 
     const response = await admin.send("GET", `${url}/folders`);
 
-    expect(response.statusCode).toBe(502);
+    expect(response.statusCode).toBe(422);
     expect(response.json()).toMatchObject({ code: "UNREACHABLE" });
   });
 

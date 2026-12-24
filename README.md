@@ -30,6 +30,28 @@ docker compose up -d   # http://localhost:3000
 
 Hamptermail talks to the mail server like any other mail app, so it can run next to another webmail such as Roundcube.
 
+### Creating mailboxes
+
+Out of the box, Hamptermail only links mailboxes that exist already. Give it the settings folder of docker-mailserver, and admins can also create and delete mailboxes and change their passwords. Put this in `docker-compose.override.yml`, with your own path before the colon:
+
+```yaml
+services:
+  hamptermail:
+    environment:
+      MAILSERVER_CONFIG_DIR: /mailserver-config
+    volumes:
+      - /opt/mailserver/docker-data/dms/config:/mailserver-config
+```
+
+Hamptermail runs as user 1000 and only has to change one file in there:
+
+```sh
+sudo chown 1000 /opt/mailserver/docker-data/dms/config/postfix-accounts.cf
+docker compose up -d
+```
+
+docker-mailserver notices changes by itself within a few seconds. Deleting a mailbox leaves its mail in the files of the mail server. This works for one mail server, and not when your accounts come from LDAP.
+
 ### Filters and out of office
 
 These run on the mail server itself, so they work when nobody has Hamptermail open. In docker-mailserver, set `ENABLE_MANAGESIEVE=1` and make port 4190 reachable for Hamptermail. Without it, everything else still works.

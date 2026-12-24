@@ -10,6 +10,7 @@ import type {
   MoveTarget,
   OutgoingMessage,
   Role,
+  ServerAccounts,
   SessionUser,
   Suggestion,
   Template,
@@ -48,6 +49,7 @@ export interface FakeApiState {
   users: ManagedUser[];
   domains: Domain[];
   mailboxes: Mailbox[];
+  serverAccounts: ServerAccounts;
   messages: Message[];
   // The others in the conversation of whatever you open.
   conversation: ConversationMessage[];
@@ -163,6 +165,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     users: [{ ...testUser, pending: false }],
     domains: [],
     mailboxes: [],
+    serverAccounts: { status: "off", addresses: [] },
     messages: [],
     conversation: [],
     moved: [],

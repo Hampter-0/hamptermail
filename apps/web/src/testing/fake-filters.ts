@@ -22,7 +22,7 @@ export function respondToFilters(state: FakeApiState, route: string, body: unkno
     return undefined;
   }
   if (state.filterProblem) {
-    return failure(502, state.filterProblem);
+    return failure(422, state.filterProblem);
   }
   const current = state.filters ?? noFilters;
   if (route.startsWith("PUT ")) {

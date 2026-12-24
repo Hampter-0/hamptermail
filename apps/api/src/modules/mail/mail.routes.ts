@@ -54,7 +54,8 @@ export function registerMailRoutes(
       });
       scope.setErrorHandler((error, _request, reply) => {
         if (error instanceof MailboxUnavailableError) {
-          return reply.code(502).send({ message: error.message, code: error.reason });
+          // Not a 502: Cloudflare would replace our explanation with its own page.
+          return reply.code(422).send({ message: error.message, code: error.reason });
         }
         if (error instanceof NoPermissionError) {
           return reply.code(403).send({ message: error.message });
@@ -63,6 +64,7 @@ export function registerMailRoutes(
           return reply.code(error.status).send({ message: error.message, code: error.reason });
         }
         if (error instanceof SendError) {
+          // Not a 502: Cloudflare would replace our explanation with its own page.
           return reply.code(422).send({ message: error.message, code: error.reason });
         }
         return reply.send(error);

@@ -78,7 +78,7 @@ describe("filters", () => {
   it("tells when the filter server can't be reached", async () => {
     fake.store.use = () => Promise.reject(new MailboxUnavailableError("UNREACHABLE"));
     const response = await setup.admin.send("GET", `${setup.url}/filters`);
-    expect(response.statusCode).toBe(502);
+    expect(response.statusCode).toBe(422);
     expect(response.json()).toMatchObject({ code: "UNREACHABLE" });
   });
 });

@@ -1,4 +1,5 @@
 import type {
+  CreateAccountInput,
   LinkMailboxInput,
   ManagedUser,
   MailboxAccess,
@@ -38,6 +39,22 @@ function linkMailbox(state: FakeApiState, input: LinkMailboxInput) {
   return noContent();
 }
 
+function createAccount(state: FakeApiState, input: CreateAccountInput) {
+  if (state.serverAccounts.addresses.includes(input.address)) {
+    return failure(422, "ACCOUNT_EXISTS");
+  }
+  state.serverAccounts.addresses.push(input.address);
+  return linkMailbox(state, input);
+}
+
+function deleteAccount(state: FakeApiState) {
+  if (state.serverAccounts.addresses.length === 1) {
+    return failure(422, "LAST_ACCOUNT");
+  }
+  state.mailboxes = [];
+  return noContent();
+}
+
 function inviteUser(state: FakeApiState, input: Pick<ManagedUser, "name" | "email" | "role">) {
   const id = "00000000-0000-4000-8000-000000000002";
   state.users.push({ ...input, id, twoFactorEnabled: false, pending: true });
@@ -69,6 +86,11 @@ export function respondToAdmin(state: FakeApiState, route: string, body: unknown
       state.mailboxes = [];
       return noContent();
     },
+    "GET /api/server-accounts": () => Response.json(state.serverAccounts),
+    "POST /api/server-accounts": () => createAccount(state, body as CreateAccountInput),
+    "PUT /api/mailboxes/support": noContent,
+    "PUT /api/mailboxes/support/server-password": noContent,
+    "DELETE /api/mailboxes/support/server-account": () => deleteAccount(state),
     "POST /api/users": () => inviteUser(state, body as ManagedUser),
   };
   return routes[route]?.();
