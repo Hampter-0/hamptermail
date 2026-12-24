@@ -30,8 +30,7 @@ export const messageSummarySchema = z.object({
 export const messagePageSchema = z.object({
   messages: z.array(messageSummarySchema),
   total: z.number(),
-  // Pass it as `before` to get the next page; null on the last one.
-  nextBefore: z.number().nullable(),
+  hasMore: z.boolean(),
 });
 
 export const attachmentSchema = z.object({
@@ -55,15 +54,34 @@ export const messageFilterSchema = z.enum(["all", "unread", "flagged"]);
 export const folderQuerySchema = z.object({ folder: z.string().min(1).max(500).default("INBOX") });
 
 export const listMessagesQuerySchema = folderQuerySchema.extend({
-  before: z.coerce.number().int().positive().optional(),
+  // How many you already have.
+  skip: z.coerce.number().int().nonnegative().default(0),
   search: z.string().trim().max(200).default(""),
   filter: messageFilterSchema.default("all"),
 });
+
+// No more than a selection of messages in the list.
+const uidsSchema = z.array(z.number().int().positive()).min(1).max(1000);
 
 export const changeFlagsSchema = z.object({
   seen: z.boolean().optional(),
   flagged: z.boolean().optional(),
 });
+
+export const changeMessagesSchema = changeFlagsSchema.extend({ uids: uidsSchema });
+
+export const moveTargetSchema = z.union([
+  z.object({ folder: z.string().min(1).max(500) }),
+  // For when you don't know its name, or it may not exist yet.
+  z.object({ role: folderRoleSchema }),
+]);
+
+export const moveMessagesSchema = z.object({ uids: uidsSchema, target: moveTargetSchema });
+
+export const deleteMessagesSchema = z.object({ uids: uidsSchema });
+
+// Where the messages are now, so they can be moved back.
+export const movedMessagesSchema = z.object({ folder: z.string(), uids: z.array(z.number()) });
 
 export type FolderRole = z.infer<typeof folderRoleSchema>;
 export type MailFolder = z.infer<typeof mailFolderSchema>;
@@ -75,3 +93,5 @@ export type Message = z.infer<typeof messageSchema>;
 export type MessageFilter = z.infer<typeof messageFilterSchema>;
 export type ListMessagesQuery = z.infer<typeof listMessagesQuerySchema>;
 export type ChangeFlagsInput = z.infer<typeof changeFlagsSchema>;
+export type MoveTarget = z.infer<typeof moveTargetSchema>;
+export type MovedMessages = z.infer<typeof movedMessagesSchema>;

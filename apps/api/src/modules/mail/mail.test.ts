@@ -31,10 +31,14 @@ function createFakeStore() {
     listFolders: vi.fn<MailStore["listFolders"]>().mockResolvedValue([]),
     listMessages: vi
       .fn<MailStore["listMessages"]>()
-      .mockResolvedValue({ messages: [summary], total: 1, nextBefore: null }),
+      .mockResolvedValue({ messages: [summary], total: 1, hasMore: false }),
     readMessage: vi.fn<MailStore["readMessage"]>().mockResolvedValue(undefined),
     readAttachment: vi.fn<MailStore["readAttachment"]>().mockResolvedValue(undefined),
     changeFlags: vi.fn<MailStore["changeFlags"]>().mockResolvedValue(true),
+    moveMessages: vi
+      .fn<MailStore["moveMessages"]>()
+      .mockResolvedValue({ folder: "Trash", uids: [3] }),
+    deleteForever: vi.fn<MailStore["deleteForever"]>().mockResolvedValue(true),
     close: vi.fn<MailStore["close"]>(),
   };
 }
@@ -78,7 +82,7 @@ describe("reading mail", () => {
       server: { host: "mail.example.com", imapPort: 993 },
       credentials: { address: "support@example.com", password: "mailbox-password" },
     });
-    expect(query).toEqual({ folder: "INBOX", search: "", filter: "all" });
+    expect(query).toEqual({ folder: "INBOX", search: "", filter: "all", skip: 0 });
   });
 
   it("hides mailboxes that aren't shared with you, even from an admin", async () => {
@@ -87,7 +91,7 @@ describe("reading mail", () => {
     for (const path of ["folders", "messages", "messages/7", "messages/7/attachments/2"]) {
       expect((await admin.send("GET", `${url}/${path}`)).statusCode).toBe(404);
     }
-    const change = await admin.send("PATCH", `${url}/messages/7`, { seen: true });
+    const change = await admin.send("PATCH", `${url}/messages`, { uids: [7], seen: true });
     expect(change.statusCode).toBe(404);
     expect((await server.app.inject(`${url}/messages`)).statusCode).toBe(401);
     expect(store.listMessages).not.toHaveBeenCalled();
@@ -128,10 +132,45 @@ describe("reading mail", () => {
   });
 
   it("changes flags", async () => {
-    const response = await admin.send("PATCH", `${url}/messages/7?folder=Sent`, { seen: true });
+    const response = await admin.send("PATCH", `${url}/messages?folder=Sent`, {
+      uids: [7, 8],
+      seen: true,
+    });
 
     expect(response.statusCode).toBe(204);
-    expect(store.changeFlags.mock.calls[0]?.slice(1)).toEqual(["Sent", 7, { seen: true }]);
+    expect(store.changeFlags.mock.calls[0]?.slice(1)).toEqual(["Sent", [7, 8], { seen: true }]);
+  });
+
+  it("moves messages, and says where they went", async () => {
+    const body = { uids: [7], target: { role: "trash" } };
+    const response = await admin.send("POST", `${url}/messages/move?folder=Sent`, body);
+
+    expect(response.json()).toEqual({ folder: "Trash", uids: [3] });
+    expect(store.moveMessages.mock.calls[0]?.slice(1)).toEqual(["Sent", [7], body.target]);
+  });
+
+  it("only lets people with the right to delete move or delete messages", async () => {
+    const [mailbox] = await admin.get<Mailbox[]>("/api/mailboxes");
+    const access = mailbox?.access.map((entry) => ({ ...entry, canDelete: false }));
+    await admin.send("PUT", `/api/mailboxes/${mailboxId}/access`, { access });
+
+    const target = { role: "trash" };
+    const move = await admin.send("POST", `${url}/messages/move`, { uids: [7], target });
+    const remove = await admin.send("POST", `${url}/messages/delete-forever`, { uids: [7] });
+
+    expect([move.statusCode, remove.statusCode]).toEqual([403, 403]);
+    expect(store.moveMessages).not.toHaveBeenCalled();
+    expect(store.deleteForever).not.toHaveBeenCalled();
+    expect((await admin.send("GET", `${url}/messages`)).statusCode).toBe(200);
+  });
+
+  it("refuses to change nothing or odd message numbers", async () => {
+    for (const uids of [[], [0], ["1:*"], undefined]) {
+      const response = await admin.send("PATCH", `${url}/messages`, { uids, seen: true });
+      expect(response.statusCode).toBe(400);
+    }
+    const noTarget = await admin.send("POST", `${url}/messages/move`, { uids: [7] });
+    expect(noTarget.statusCode).toBe(400);
   });
 
   it("says why the mail server can't be reached", async () => {

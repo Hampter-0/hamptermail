@@ -1,7 +1,17 @@
-import type { ChangeFlagsInput, MailFolder, Message, MessageFilter } from "@hamptermail/shared";
+import type {
+  ChangeFlagsInput,
+  MailFolder,
+  Message,
+  MessageFilter,
+  MoveTarget,
+} from "@hamptermail/shared";
 import { failure, type FakeApiState } from "./fake-api.js";
 
 const PAGE_SIZE = 2;
+
+interface UidsInput {
+  uids: number[];
+}
 
 export function fakeMessage(overrides: Partial<Message> & { uid: number }): Message {
   return {
@@ -28,6 +38,8 @@ function folders(state: FakeApiState): MailFolder[] {
   return [
     { ...base, path: "INBOX", name: "INBOX", role: "inbox", unread },
     { ...base, path: "Sent", name: "Sent", role: "sent", unread: 0 },
+    { ...base, path: "Clients", name: "Clients", role: null, unread: 0 },
+    { ...base, path: "Trash", name: "Trash", role: "trash", unread: 0 },
   ];
 }
 
@@ -42,48 +54,81 @@ function matches(message: Message, filter: MessageFilter, search: string) {
 }
 
 function listMessages(state: FakeApiState, query: URLSearchParams) {
-  const before = Number(query.get("before") ?? Infinity);
+  const skip = Number(query.get("skip") ?? 0);
   const filter = query.get("filter") as MessageFilter;
   const found = state.messages
     .filter((message) => matches(message, filter, query.get("search") ?? ""))
     .sort((a, b) => b.uid - a.uid);
-  const older = found.filter(({ uid }) => uid < before);
-  const messages = older.slice(0, PAGE_SIZE);
-  let nextBefore = null;
-  if (older.length > PAGE_SIZE) {
-    nextBefore = messages.at(-1)?.uid ?? null;
-  }
-  return Response.json({ messages, total: found.length, nextBefore });
+  const end = skip + PAGE_SIZE;
+  const messages = found.slice(skip, end);
+  return Response.json({ messages, total: found.length, hasMore: found.length > end });
 }
 
-function respondToMessage(state: FakeApiState, method: string, uid: number, body: unknown) {
-  const message = state.messages.find((item) => item.uid === uid);
+function changeFlags(state: FakeApiState, { uids, ...flags }: ChangeFlagsInput & UidsInput) {
+  for (const message of state.messages.filter(({ uid }) => uids.includes(uid))) {
+    Object.assign(message, flags);
+  }
+  return new Response(null, { status: 204 });
+}
+
+function takeOut(state: FakeApiState, uids: number[]) {
+  const gone = state.messages.filter(({ uid }) => uids.includes(uid));
+  state.messages = state.messages.filter(({ uid }) => !uids.includes(uid));
+  return gone;
+}
+
+function moveMessages(state: FakeApiState, { uids, target }: UidsInput & { target: MoveTarget }) {
+  state.lastTarget = target;
+  if ("folder" in target && target.folder === "INBOX") {
+    state.messages.push(...state.moved);
+    state.moved = [];
+    return Response.json({ folder: "INBOX", uids });
+  }
+  state.moved = takeOut(state, uids);
+  return Response.json({ folder: "Elsewhere", uids });
+}
+
+function respondToAction(state: FakeApiState, action: string, body: unknown) {
+  if (action === "PATCH /messages") {
+    return changeFlags(state, body as UidsInput);
+  }
+  if (action === "POST /messages/move") {
+    return moveMessages(state, body as UidsInput & { target: MoveTarget });
+  }
+  if (action === "POST /messages/delete-forever") {
+    takeOut(state, (body as UidsInput).uids);
+    return new Response(null, { status: 204 });
+  }
+  return undefined;
+}
+
+function respondToRead(state: FakeApiState, path: string, query: URLSearchParams) {
+  if (path === "/folders") {
+    return Response.json(folders(state));
+  }
+  if (path === "/messages") {
+    return listMessages(state, query);
+  }
+  const message = state.messages.find(({ uid }) => path === `/messages/${String(uid)}`);
   if (!message) {
     return failure(404);
-  }
-  if (method === "PATCH") {
-    Object.assign(message, body as ChangeFlagsInput);
-    return new Response(null, { status: 204 });
   }
   return Response.json(message);
 }
 
 export function respondToMail(state: FakeApiState, route: string, body: unknown) {
-  const [method = "", path = ""] = route.split(" ");
-  const url = new URL(path, "http://localhost");
-  const [, resource, uid] =
-    /^\/api\/my-mailboxes\/support\/(folders|messages)\/?(\d+)?$/.exec(url.pathname) ?? [];
-  if (!resource) {
+  const [method = "", address = ""] = route.split(" ");
+  const url = new URL(address, "http://localhost");
+  const base = "/api/my-mailboxes/support";
+  if (!url.pathname.startsWith(`${base}/`)) {
     return undefined;
   }
   if (state.mailProblem) {
     return failure(502, state.mailProblem);
   }
-  if (resource === "folders") {
-    return Response.json(folders(state));
+  const path = url.pathname.slice(base.length);
+  if (method === "GET") {
+    return respondToRead(state, path, url.searchParams);
   }
-  if (uid) {
-    return respondToMessage(state, method, Number(uid), body);
-  }
-  return listMessages(state, url.searchParams);
+  return respondToAction(state, `${method} ${path}`, body);
 }

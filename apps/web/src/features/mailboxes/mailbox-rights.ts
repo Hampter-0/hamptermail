@@ -9,7 +9,7 @@ interface RightOption {
 
 export const rightOptions: RightOption[] = [
   { key: "canSend", label: "Send", usual: true },
-  { key: "canDelete", label: "Delete", usual: true },
+  { key: "canDelete", label: "Move and delete", usual: true },
   { key: "canManageFolders", label: "Manage folders", usual: false },
   { key: "canManageSettings", label: "Change signatures and filters", usual: false },
 ];

@@ -1,6 +1,7 @@
 import type { MyMailbox } from "@hamptermail/shared";
 import { folderLabel } from "../format.js";
 import { useFolders } from "../hooks/useFolders.js";
+import type { MailActions } from "../hooks/useMailActions.js";
 import type { MailSearch } from "../mail-search.js";
 import { MessageFilters } from "./MessageFilters.js";
 import { MessageList } from "./MessageList.js";
@@ -10,10 +11,11 @@ import { RefreshButton } from "./RefreshButton.js";
 interface ListPaneProps {
   mailbox: MyMailbox;
   place: MailSearch;
+  actions: MailActions;
   onChange: (change: Partial<MailSearch>) => void;
 }
 
-export function ListPane({ mailbox, place, onChange }: ListPaneProps) {
+export function ListPane({ mailbox, place, actions, onChange }: ListPaneProps) {
   const { data: folders = [] } = useFolders(mailbox.id);
   const folder = folders.find(({ path }) => path === place.folder);
   const { search = "", filter = "all" } = place;
@@ -49,9 +51,12 @@ export function ListPane({ mailbox, place, onChange }: ListPaneProps) {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <MessageList
+          // A selection belongs to what you're looking at.
+          key={`${place.folder} ${filter} ${search}`}
           query={{ ...location, search, filter }}
           openUid={place.message}
-          showRecipients={folder?.role === "sent" || folder?.role === "drafts"}
+          actions={actions}
+          canMove={mailbox.rights.canDelete}
         />
       </div>
     </>

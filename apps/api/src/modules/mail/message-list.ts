@@ -1,6 +1,7 @@
 import type { ListMessagesQuery, MessagePage, MessageSummary } from "@hamptermail/shared";
 import type { FetchMessageObject, ImapFlow, MessageAddressObject, SearchObject } from "imapflow";
 import { messageParts } from "./message-parts.js";
+import { newestFirst } from "./newest-first.js";
 
 const PAGE_SIZE = 50;
 
@@ -67,25 +68,21 @@ export async function listMessages(
   client: ImapFlow,
   query: ListMessagesQuery,
 ): Promise<MessagePage> {
-  const { before = Infinity } = query;
   const found = await client.search(searchFor(query), { uid: true });
   if (!found) {
     throw new Error("The mail server refused the search");
   }
-  const older = found.filter((uid) => uid < before).sort((a, b) => b - a);
-  const page = older.slice(0, PAGE_SIZE);
+  const total = found.length;
+  const end = query.skip + PAGE_SIZE;
+  const page = (await newestFirst(client, found)).slice(query.skip, end);
   if (page.length === 0) {
-    return { messages: [], total: found.length, nextBefore: null };
+    return { messages: [], total, hasMore: false };
   }
 
   const messages = await client.fetchAll(page.join(","), summaryFields, { uid: true });
-  let nextBefore = null;
-  if (older.length > page.length) {
-    nextBefore = page.at(-1) ?? null;
-  }
   return {
-    messages: messages.map(toSummary).sort((a, b) => b.uid - a.uid),
-    total: found.length,
-    nextBefore,
+    messages: messages.map(toSummary).sort((a, b) => page.indexOf(a.uid) - page.indexOf(b.uid)),
+    total,
+    hasMore: total > end,
   };
 }

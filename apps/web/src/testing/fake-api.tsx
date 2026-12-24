@@ -1,4 +1,12 @@
-import type { Domain, Mailbox, ManagedUser, Message, Role, SessionUser } from "@hamptermail/shared";
+import type {
+  Domain,
+  Mailbox,
+  ManagedUser,
+  Message,
+  MoveTarget,
+  Role,
+  SessionUser,
+} from "@hamptermail/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
@@ -29,6 +37,10 @@ export interface FakeApiState {
   domains: Domain[];
   mailboxes: Mailbox[];
   messages: Message[];
+  // What was moved out of the folder, and where to.
+  moved: Message[];
+  canDelete: boolean;
+  lastTarget?: MoveTarget;
   mailProblem?: string;
   requests: { route: string; body: unknown }[];
 }
@@ -108,6 +120,8 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     domains: [],
     mailboxes: [],
     messages: [],
+    moved: [],
+    canDelete: true,
     requests: [],
     ...initial,
   };

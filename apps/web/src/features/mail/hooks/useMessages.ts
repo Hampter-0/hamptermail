@@ -6,8 +6,14 @@ export function useMessages(query: MessageListQuery) {
   return useInfiniteQuery({
     queryKey: mailKeys.list(query),
     queryFn: ({ pageParam }) => listMessages(query, pageParam),
-    initialPageParam: null as number | null,
-    getNextPageParam: (page) => page.nextBefore,
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, pages) => {
+      if (!lastPage.hasMore) {
+        return undefined;
+      }
+      // Counted here, because messages you move away leave the pages too.
+      return pages.flatMap((page) => page.messages).length;
+    },
     refetchInterval: CHECK_MAIL_MS,
   });
 }

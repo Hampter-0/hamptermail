@@ -1,8 +1,10 @@
 import type { MyMailbox } from "@hamptermail/shared";
 import { cn } from "../../../lib/cn.js";
+import { useMailActions } from "../hooks/useMailActions.js";
 import type { MailSearch } from "../mail-search.js";
 import { ListPane } from "./ListPane.js";
 import { MessagePane } from "./MessagePane.js";
+import { NoticeBar } from "./NoticeBar.js";
 
 interface MailPageProps {
   mailbox: MyMailbox;
@@ -14,6 +16,18 @@ interface MailPageProps {
 export function MailPage({ mailbox, place, onChange }: MailPageProps) {
   const { folder, message: uid } = place;
   const isReading = uid !== undefined;
+  const location = { mailboxId: mailbox.id, folder };
+
+  function closeMessage() {
+    onChange({ message: undefined });
+  }
+
+  const actions = useMailActions(location, (gone) => {
+    if (isReading && gone.includes(uid)) {
+      closeMessage();
+    }
+  });
+
   return (
     <div data-fill-page className="flex min-h-0 flex-1">
       <section
@@ -23,7 +37,7 @@ export function MailPage({ mailbox, place, onChange }: MailPageProps) {
           isReading && "hidden lg:flex",
         )}
       >
-        <ListPane mailbox={mailbox} place={place} onChange={onChange} />
+        <ListPane mailbox={mailbox} place={place} actions={actions} onChange={onChange} />
       </section>
       <section
         aria-label="Reading pane"
@@ -32,10 +46,10 @@ export function MailPage({ mailbox, place, onChange }: MailPageProps) {
         {isReading && (
           <MessagePane
             key={`${folder} ${String(uid)}`}
-            location={{ mailboxId: mailbox.id, folder, uid }}
-            onClose={() => {
-              onChange({ message: undefined });
-            }}
+            location={{ ...location, uid }}
+            actions={actions}
+            canMove={mailbox.rights.canDelete}
+            onClose={closeMessage}
           />
         )}
         {!isReading && (
@@ -44,6 +58,7 @@ export function MailPage({ mailbox, place, onChange }: MailPageProps) {
           </p>
         )}
       </section>
+      {actions.notice && <NoticeBar notice={actions.notice} onDismiss={actions.dismissNotice} />}
     </div>
   );
 }
