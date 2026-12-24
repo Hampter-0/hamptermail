@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0](https://github.com/Hampter-0/hamptermail/compare/v0.5.0...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* add a command line tool to get back in from the server ([#28](https://github.com/Hampter-0/hamptermail/issues/28)) ([94a47d8](https://github.com/Hampter-0/hamptermail/commit/94a47d86588a320d9dfd7c5fa91519d7d3be48c8))
+* add an account page and sign-in codes by email ([#26](https://github.com/Hampter-0/hamptermail/issues/26)) ([279b5fc](https://github.com/Hampter-0/hamptermail/commit/279b5fcd78c04d558791a443d631f23693c4f0f1))
+* create and delete mailboxes on the mail server ([#24](https://github.com/Hampter-0/hamptermail/issues/24)) ([635b766](https://github.com/Hampter-0/hamptermail/commit/635b7662edc3f45421d84a5f43a636fadc9d24b4))
+
+
+### Bug fixes
+
+* load images in mail without telling where the webmail is ([#27](https://github.com/Hampter-0/hamptermail/issues/27)) ([2557e36](https://github.com/Hampter-0/hamptermail/commit/2557e3623d76b97a5b808c45e74cba06646d572e))
+
 ## [0.5.0](https://github.com/Hampter-0/hamptermail/compare/v0.4.0...v0.5.0) (2026-12-24)
 
 
