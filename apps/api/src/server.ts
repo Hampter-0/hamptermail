@@ -1,6 +1,7 @@
 import { fastify } from "fastify";
 import type { Env } from "./config/env.js";
 import { createLogger, type Logger } from "./config/logger.js";
+import { registerAccountRoutes } from "./modules/account/account.routes.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerDomainsRoutes } from "./modules/domains/domains.routes.js";
 import { registerEventsRoutes } from "./modules/events/events.routes.js";
@@ -25,6 +26,7 @@ export async function buildServer(
 
   registerHealthRoutes(app, services.health);
   registerAuthRoutes(app, services.auth);
+  registerAccountRoutes(app, services.account, services.auth);
   registerSetupRoutes(app, services.setup);
   registerDomainsRoutes(app, services.domains, services.auth);
   registerMailRoutes(app, services, services.auth);

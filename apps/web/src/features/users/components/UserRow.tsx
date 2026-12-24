@@ -1,4 +1,5 @@
 import type { ManagedUser } from "@hamptermail/shared";
+import { Avatar } from "../../../components/ui/Avatar.js";
 import { Badge } from "../../../components/ui/Badge.js";
 import { Button } from "../../../components/ui/Button.js";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog.js";
@@ -23,6 +24,7 @@ export function UserRow({ user, isYou }: { user: ManagedUser; isYou: boolean }) 
     <ListRow
       title={user.name}
       description={user.email}
+      icon={<Avatar name={user.name} image={user.image} size="md" />}
       badges={<UserBadges user={user} isYou={isYou} />}
       actions={
         <>

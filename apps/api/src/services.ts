@@ -2,6 +2,8 @@ import type { Database } from "@hamptermail/db";
 import type { Env } from "./config/env.js";
 import type { Logger } from "./config/logger.js";
 import { createSecretBox } from "./lib/secret-box.js";
+import { createAccountRepository } from "./modules/account/account.repository.js";
+import { createAccountService, type AccountService } from "./modules/account/account.service.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
 import { createComposeService, type ComposeService } from "./modules/compose/compose.service.js";
 import { sendOverSmtp, type SendRaw } from "./modules/compose/smtp-sender.js";
@@ -16,7 +18,7 @@ import { createDevicesRepository } from "./modules/devices/devices.repository.js
 import { createDomainsRepository } from "./modules/domains/domains.repository.js";
 import { createDomainsService, type DomainsService } from "./modules/domains/domains.service.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
-import { createMailer } from "./modules/email/create-mailer.js";
+import { canSendEmail, createMailer } from "./modules/email/create-mailer.js";
 import type { Mailer } from "./modules/email/mailer.js";
 import { createSafeMailer } from "./modules/email/safe-mailer.js";
 import { createUserEmails } from "./modules/email/user-emails.js";
@@ -60,6 +62,7 @@ import { createUsersRepository } from "./modules/users/users.repository.js";
 import { createUsersService, type UsersService } from "./modules/users/users.service.js";
 
 export interface Services {
+  account: AccountService;
   auth: Auth;
   compose: ComposeService;
   contacts: ContactsService;
@@ -95,7 +98,13 @@ export function createServices(
   connections: Partial<Connections> = {},
 ): Services {
   const mailer = createSafeMailer(connections.mailer ?? createMailer(env, logger), logger);
-  const auth = createAuth(db, env, createAuthEmails(mailer, env), createDevicesRepository(db));
+  const account = createAccountRepository(db);
+  const emails = createAuthEmails(mailer, env);
+  const auth = createAuth(db, env, {
+    emails,
+    devices: createDevicesRepository(db),
+    accounts: account,
+  });
   const domains = createDomainsRepository(db);
   const mailboxes = createMailboxesRepository(db);
   const passwords = createSecretBox(env.AUTH_SECRET, "mailbox-passwords");
@@ -116,6 +125,7 @@ export function createServices(
   });
 
   return {
+    account: createAccountService({ repository: account, emails, canEmail: canSendEmail(env) }),
     auth,
     compose: createComposeService({
       accounts,

@@ -48,7 +48,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
             aria-label="Account menu"
             className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-panel-raised"
           >
-            <Avatar name={user.name} />
+            <Avatar name={user.name} image={user.image} />
             <span className="truncate text-sm font-medium">{user.name}</span>
           </button>
         }

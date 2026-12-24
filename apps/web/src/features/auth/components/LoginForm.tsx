@@ -7,10 +7,11 @@ import { FormField } from "../../../components/ui/FormField.js";
 import { ApiError } from "../../../lib/api.js";
 import { fieldErrors, formValues, type FieldErrors } from "../../../lib/form.js";
 import { signIn } from "../session.api.js";
+import { sendEmailCode } from "../two-factor.api.js";
 
 interface LoginFormProps {
   onSignedIn: () => void;
-  onTwoFactor: () => void;
+  onTwoFactor: (method: "totp" | "email") => void;
 }
 
 function errorText(error: unknown) {
@@ -40,9 +41,12 @@ export function LoginForm({ onSignedIn, onTwoFactor }: LoginFormProps) {
     setFailure(undefined);
     setPending(true);
     try {
-      const needsCode = await signIn(parsed.data);
-      if (needsCode) {
-        onTwoFactor();
+      const method = await signIn(parsed.data);
+      if (method === "email") {
+        await sendEmailCode();
+      }
+      if (method) {
+        onTwoFactor(method);
         return;
       }
       onSignedIn();

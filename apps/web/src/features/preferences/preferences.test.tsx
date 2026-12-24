@@ -8,9 +8,9 @@ afterEach(() => {
 });
 
 describe("preferences", () => {
-  it("is the first tab, and saves every change right away", async () => {
+  it("saves every change right away", async () => {
     const api = installFakeApi({ preferences: { afterMove: "next" } });
-    renderApp("/settings");
+    renderApp("/settings/preferences");
     const afterMove = await screen.findByLabelText<HTMLSelectElement>(
       "After you move or delete a message",
       {},

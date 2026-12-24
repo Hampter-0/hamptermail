@@ -4,7 +4,10 @@ import { apiFetch } from "../../lib/api.js";
 
 const sessionResponseSchema = z.object({ user: sessionUserSchema }).nullable();
 
-const signInResponseSchema = z.object({ twoFactorRedirect: z.boolean().default(false) });
+const signInResponseSchema = z.object({
+  twoFactorRedirect: z.boolean().default(false),
+  twoFactorMethods: z.array(z.string()).default([]),
+});
 
 // Only a signed-in user is cached; "signed out" is always rechecked so a fresh sign-in is seen.
 let cachedUser: SessionUser | undefined;
@@ -18,11 +21,19 @@ export async function getSessionUser() {
   return cachedUser;
 }
 
-// Says whether a code is still needed to finish signing in.
+// Says which code is still needed to finish signing in, if any.
 export async function signIn(input: SignInInput) {
   cachedUser = undefined;
   const response = await apiFetch("/api/auth/sign-in/email", "POST", input);
-  return signInResponseSchema.parse(await response.json()).twoFactorRedirect;
+  const { twoFactorRedirect, twoFactorMethods } = signInResponseSchema.parse(await response.json());
+  if (!twoFactorRedirect) {
+    return undefined;
+  }
+  // The server also lists email for people with an app, but doesn't send them anything.
+  if (twoFactorMethods.includes("otp") && !twoFactorMethods.includes("totp")) {
+    return "email";
+  }
+  return "totp";
 }
 
 export async function signOut() {

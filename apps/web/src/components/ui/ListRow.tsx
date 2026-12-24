@@ -6,13 +6,16 @@ interface ListRowProps {
   description: string;
   // Shows all of the description, over more lines if needed.
   wrap?: boolean;
+  // In front of the text, such as a picture.
+  icon?: ReactNode;
   badges?: ReactNode;
   actions?: ReactNode;
 }
 
-export function ListRow({ title, description, wrap, badges, actions }: ListRowProps) {
+export function ListRow({ title, description, wrap, icon, badges, actions }: ListRowProps) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
+      {icon}
       <div className={cn("mr-auto min-w-0", wrap && "flex-1 basis-60")}>
         <div className="flex flex-wrap items-center gap-2">
           <p className="truncate text-sm">{title}</p>

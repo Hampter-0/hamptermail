@@ -1,17 +1,16 @@
 import type { Passkey } from "../passkeys.api.js";
 import { ChangePasswordForm } from "./ChangePasswordForm.js";
 import { PasskeySettings } from "./PasskeySettings.js";
-import { TwoFactorSettings } from "./TwoFactorSettings.js";
+import { TwoFactorSettings, type TwoFactorSettingsProps } from "./TwoFactorSettings.js";
 
-interface SecurityPageProps {
-  twoFactorEnabled: boolean;
+interface SecurityPageProps extends TwoFactorSettingsProps {
   passkeys: Passkey[];
 }
 
-export function SecurityPage({ twoFactorEnabled, passkeys }: SecurityPageProps) {
+export function SecurityPage({ passkeys, ...twoFactor }: SecurityPageProps) {
   return (
     <div className="space-y-8">
-      <TwoFactorSettings enabled={twoFactorEnabled} />
+      <TwoFactorSettings {...twoFactor} />
       <PasskeySettings passkeys={passkeys} />
       <ChangePasswordForm />
     </div>
