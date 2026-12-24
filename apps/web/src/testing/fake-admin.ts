@@ -19,7 +19,7 @@ function myMailboxes(state: FakeApiState) {
     rights: {
       canSend: state.canSend,
       canDelete: state.canDelete,
-      canManageFolders: true,
+      canManageFolders: state.canManageFolders,
       canManageSettings: state.canManageSettings,
     },
   }));

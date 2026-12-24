@@ -54,9 +54,9 @@ export function createMailService({ accounts, store }: MailDeps): MailService {
   async function withAccount<T>(
     reader: MailReader,
     task: (account: MailAccount) => Promise<T>,
-    neededRight?: "canDelete",
+    ...neededRights: "canDelete"[]
   ) {
-    const account = await accounts.find(reader, neededRight);
+    const account = await accounts.find(reader, ...neededRights);
     return account && task(account);
   }
 

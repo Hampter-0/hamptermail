@@ -8,6 +8,8 @@ export const mailFolderSchema = z.object({
   // Identifies the folder on the mail server, such as "INBOX" or "Clients/Acme".
   path: z.string(),
   name: z.string(),
+  // The path of the folder it's in.
+  parent: z.string().nullable(),
   role: folderRoleSchema.nullable(),
   depth: z.number(),
   // Off for folders that only hold other folders.

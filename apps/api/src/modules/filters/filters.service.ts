@@ -1,14 +1,18 @@
 import type { FilterSettings, MailFilters, SaveMailFiltersInput } from "@hamptermail/shared";
+import type { MailAccount } from "../mail/imap-pool.js";
 import type { MailAccounts, MailReader } from "../mail/mail-accounts.js";
 import { OWN_SCRIPT, readFilters } from "./current-filters.js";
 import { FilterError } from "./filter-error.js";
 import { readSettings, writeScript } from "./filter-script.js";
+import { followFolder } from "./follow-folder.js";
 import type { ScriptInfo, Scripts, ScriptStore } from "./script-store.js";
 
 // Undefined means the mailbox isn't there, or isn't shared with this user.
 export interface FiltersService {
   read: (reader: MailReader) => Promise<MailFilters | undefined>;
   save: (reader: MailReader, input: SaveMailFiltersInput) => Promise<MailFilters | undefined>;
+  // For after a folder got another name.
+  followFolder: (account: MailAccount, from: string, to: string) => Promise<void>;
 }
 
 interface FiltersDeps {
@@ -91,5 +95,7 @@ export function createFiltersService({ accounts, store }: FiltersDeps): FiltersS
   return {
     read: (reader) => withScripts(reader, readFilters),
     save: (reader, input) => withScripts(reader, (scripts) => saveFilters(scripts, input)),
+    followFolder: (account, from, to) =>
+      store.use(account, (scripts) => followFolder(scripts, from, to)),
   };
 }

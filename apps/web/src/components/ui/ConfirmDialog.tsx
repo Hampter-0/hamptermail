@@ -7,7 +7,9 @@ import { Dialog } from "./Dialog.js";
 interface ConfirmDialogProps {
   title: string;
   description: string;
-  trigger: ReactNode;
+  // Without one it opens right away, for a dialog you choose from a menu.
+  trigger?: ReactNode;
+  onClose?: () => void;
   submitLabel: string;
   failureText?: (error: unknown) => string;
   onConfirm: () => Promise<void>;
@@ -18,14 +20,22 @@ export function ConfirmDialog({
   title,
   description,
   trigger,
+  onClose,
   submitLabel,
   failureText = () => "That didn't work. Try again.",
   onConfirm,
 }: ConfirmDialogProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(trigger === undefined);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
+
+  function changeOpen(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      onClose?.();
+    }
+  }
 
   async function handleConfirm() {
     setFailure(undefined);
@@ -34,6 +44,7 @@ export function ConfirmDialog({
       await onConfirm();
       setOpen(false);
       await router.invalidate();
+      onClose?.();
     } catch (error) {
       setFailure(failureText(error));
     }
@@ -43,7 +54,7 @@ export function ConfirmDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={changeOpen}
       title={title}
       description={description}
       trigger={trigger}

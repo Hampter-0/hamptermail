@@ -10,15 +10,12 @@ interface NewMailbox {
   encryptedPassword: string;
 }
 
-export interface ReadableMailbox {
+export interface ReadableMailbox extends MailboxRights {
   id: string;
   address: string;
   displayName: string;
   encryptedPassword: string;
   server: MailServer;
-  canDelete: boolean;
-  canSend: boolean;
-  canManageSettings: boolean;
 }
 
 export interface MailboxesRepository {
@@ -91,6 +88,7 @@ export function createMailboxesRepository(db: Database): MailboxesRepository {
           server: mailDomain,
           canDelete: mailboxAccess.canDelete,
           canSend: mailboxAccess.canSend,
+          canManageFolders: mailboxAccess.canManageFolders,
           canManageSettings: mailboxAccess.canManageSettings,
         })
         .from(mailboxAccess)

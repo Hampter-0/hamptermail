@@ -10,6 +10,9 @@ import { SendError } from "../compose/send-error.js";
 import { FilterError } from "../filters/filter-error.js";
 import { registerFiltersRoutes } from "../filters/filters.routes.js";
 import type { FiltersService } from "../filters/filters.service.js";
+import { FolderError } from "../folders/folder-error.js";
+import { registerFoldersRoutes } from "../folders/folders.routes.js";
+import type { FoldersService } from "../folders/folders.service.js";
 import { attachmentHeaders } from "./attachment-headers.js";
 import { registerMailActionRoutes } from "./mail-actions.routes.js";
 import type { MailService } from "./mail.service.js";
@@ -28,11 +31,12 @@ interface MailServices {
   mail: MailService;
   compose: ComposeService;
   filters: FiltersService;
+  folders: FoldersService;
 }
 
 export function registerMailRoutes(
   app: FastifyInstance,
-  { mail, compose, filters }: MailServices,
+  { mail, compose, filters, folders }: MailServices,
   auth: Auth,
 ) {
   app.addHook("onClose", () => {
@@ -55,7 +59,7 @@ export function registerMailRoutes(
         if (error instanceof NoPermissionError) {
           return reply.code(403).send({ message: error.message });
         }
-        if (error instanceof FilterError) {
+        if (error instanceof FilterError || error instanceof FolderError) {
           return reply.code(error.status).send({ message: error.message, code: error.reason });
         }
         if (error instanceof SendError) {
@@ -65,8 +69,8 @@ export function registerMailRoutes(
       });
 
       scope.get<IdParams>("/folders", async (request, reply) => {
-        const folders = await mail.listFolders(readerOf(request));
-        return folders ?? sendNotFound(reply);
+        const list = await mail.listFolders(readerOf(request));
+        return list ?? sendNotFound(reply);
       });
 
       scope.get<IdParams>("/messages", async (request, reply) => {
@@ -101,6 +105,7 @@ export function registerMailRoutes(
       registerMailActionRoutes(scope, mail);
       registerComposeRoutes(scope, compose);
       registerFiltersRoutes(scope, filters);
+      registerFoldersRoutes(scope, folders);
 
       scope.get<IdParams>("/messages/:uid/attachments/:part", async (request, reply) => {
         const location = attachmentSchema.safeParse(locationOf(request));
