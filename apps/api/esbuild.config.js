@@ -1,10 +1,12 @@
 import { build } from "esbuild";
 
-// Bundles the API and every dependency into one file, so the Docker image needs no node_modules.
+// Bundles the API, the command line tool and every dependency, so the Docker image needs no node_modules.
 await build({
-  entryPoints: ["src/main.ts"],
-  outfile: "dist/main.js",
+  entryPoints: ["src/main.ts", "src/cli.ts"],
+  outdir: "dist",
   bundle: true,
+  // So both share their code instead of each having a copy.
+  splitting: true,
   platform: "node",
   target: "node24",
   format: "esm",
