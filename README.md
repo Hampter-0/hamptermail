@@ -10,7 +10,46 @@
 
 Hamptermail is a webmail for [docker-mailserver](https://docker-mailserver.github.io/docker-mailserver/latest/). Instead of one login per mail account, people sign in as themselves and get access to the mailboxes they need, such as `billing@example.com` and `support@example.com`.
 
-> **Status:** early development. Nothing to install yet.
+> **Status:** early. Reading, sending, signatures, templates, contacts and shared mailboxes work. Filters and out-of-office replies are still to come, and things can change between versions.
+
+## Installing
+
+You need Docker, a running docker-mailserver, and a reverse proxy with https for anything other than trying it out.
+
+```sh
+mkdir hamptermail && cd hamptermail
+curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/Hampter-0/hamptermail/main/docker-compose.prod.yml
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env
+docker compose up -d   # http://localhost:3000
+```
+
+1. Find the setup code with `docker compose logs hamptermail`, open Hamptermail in your browser and create the admin account. Use an email address outside this mail server, so a reset link still reaches you when you can't sign in.
+2. Add your domain under **Settings › Domains**, with the address of your docker-mailserver. It connects over IMAP (port 993) and SMTP (port 587).
+3. Link mailboxes under **Settings › Mailboxes** with their mail password, and choose who can use them. Passwords are stored encrypted.
+
+Hamptermail only talks IMAP and SMTP, so it can run next to another webmail such as Roundcube.
+
+### Settings
+
+These go in `.env`. Run `docker compose up -d` again after a change.
+
+| Setting                                                             | What it does                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `APP_URL`                                                           | The address people open, such as `https://mail.example.com`. Sign-in only works on this address. |
+| `HAMPTERMAIL_PORT`                                                  | The port on your server, 3000 by default.                                                        |
+| `HAMPTERMAIL_VERSION`                                               | The version to run, such as `0.1`. The latest by default.                                        |
+| `TRUST_PROXY`                                                       | Set to `true` behind a reverse proxy, so sign-in limits apply per visitor.                       |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Used for system emails, such as password resets.                                                 |
+
+### Updating and backups
+
+```sh
+docker compose exec -T postgres pg_dump -U hamptermail hamptermail > backup.sql
+docker compose pull && docker compose up -d
+```
+
+The database updates itself when the new version starts. Keep a copy of `.env` with your backup: without `AUTH_SECRET` the mailbox passwords can't be read anymore. Your mail itself stays on the mail server.
 
 ## Development
 
@@ -40,28 +79,11 @@ pnpm test
 pnpm build
 ```
 
-## Running with Docker
-
-Hamptermail ships as one image: the API also serves the web app. Published images come with the first release; until then, build it from source:
+To build the image yourself:
 
 ```sh
-echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
-echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env
-docker compose -f docker-compose.prod.yml up -d --build   # http://localhost:3000
+docker build -t ghcr.io/hampter-0/hamptermail:latest .
 ```
-
-Then find the setup code with `docker compose -f docker-compose.prod.yml logs hamptermail` and create the admin account in your browser.
-
-Settings that go in `.env`:
-
-| Setting                                                             | What it does                                                                                     |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `APP_URL`                                                           | The address people open, such as `https://mail.example.com`. Sign-in only works on this address. |
-| `HAMPTERMAIL_PORT`                                                  | The port on your server, 3000 by default.                                                        |
-| `TRUST_PROXY`                                                       | Set to `true` behind a reverse proxy, so sign-in limits apply per visitor.                       |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Used for system emails, such as password resets.                                                 |
-
-Use an email address outside this mail server for the admin account, so a reset link still reaches you when you can't sign in.
 
 ## Contributing
 
