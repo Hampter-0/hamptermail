@@ -1,5 +1,11 @@
 import type { Readable } from "node:stream";
-import type { OutgoingMessage, SavedDraft, SentMessage, Upload } from "@hamptermail/shared";
+import type {
+  MailAddress,
+  OutgoingMessage,
+  SavedDraft,
+  SentMessage,
+  Upload,
+} from "@hamptermail/shared";
 import type { Logger } from "../../config/logger.js";
 import type { MailAccount } from "../mail/imap-pool.js";
 import type { MailAccounts, MailReader } from "../mail/mail-accounts.js";
@@ -35,6 +41,8 @@ interface ComposeDeps {
   store: MailStore;
   sendRaw: SendRaw;
   uploads: UploadStore;
+  // Keeps the people you write to, for completing their address next time.
+  remember: (mailboxId: string, people: MailAddress[]) => Promise<void>;
   logger: Logger;
 }
 
@@ -47,6 +55,7 @@ export function createComposeService({
   store,
   sendRaw,
   uploads,
+  remember,
   logger,
 }: ComposeDeps): ComposeService {
   // Tied to the mailbox too, so losing access to it also closes off its files.
@@ -101,6 +110,8 @@ export function createComposeService({
       if (original) {
         await afterSending("mark the original", () => store.markReplied(account, original));
       }
+      const reached = recipients.filter(({ address }) => !rejected.includes(address));
+      await afterSending("remember the addresses", () => remember(reader.mailboxId, reached));
       return { rejected, savedToSent };
     },
     saveDraft: async (reader, message) => {

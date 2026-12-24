@@ -1,4 +1,5 @@
 import type {
+  Contact,
   Domain,
   Mailbox,
   ManagedUser,
@@ -7,6 +8,7 @@ import type {
   OutgoingMessage,
   Role,
   SessionUser,
+  Suggestion,
   Template,
 } from "@hamptermail/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
@@ -16,6 +18,7 @@ import { clearSessionCache } from "../features/auth/session.api.js";
 import { clearSetupStatusCache } from "../features/setup/setup.api.js";
 import { createAppRouter } from "../router.js";
 import { respondToAdmin } from "./fake-admin.js";
+import { respondToContacts } from "./fake-contacts.js";
 import { respondToMail } from "./fake-mail.js";
 import { respondToSecurity } from "./fake-security.js";
 import { respondToWriting } from "./fake-writing.js";
@@ -47,6 +50,8 @@ export interface FakeApiState {
   canManageSettings: boolean;
   signature: string;
   templates: Template[];
+  contacts: Contact[];
+  suggestions: Suggestion[];
   sent: OutgoingMessage[];
   drafts: OutgoingMessage[];
   removedDraft?: string;
@@ -96,6 +101,7 @@ function respond(state: FakeApiState, route: string, body: unknown) {
   const special =
     respondToSecurity(state, route, body) ??
     respondToAdmin(state, route, body) ??
+    respondToContacts(state, route, body) ??
     respondToWriting(state, route, body) ??
     respondToMail(state, route, body);
   if (special) {
@@ -138,6 +144,8 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     canManageSettings: true,
     signature: "",
     templates: [],
+    contacts: [],
+    suggestions: [],
     sent: [],
     drafts: [],
     requests: [],
