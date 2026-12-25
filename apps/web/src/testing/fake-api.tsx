@@ -28,6 +28,7 @@ import { respondToAdmin } from "./fake-admin.js";
 import { respondToContacts } from "./fake-contacts.js";
 import { FakeEventSource } from "./fake-event-source.js";
 import { respondToFilters } from "./fake-filters.js";
+import { waitForHeld } from "./fake-compose.js";
 import { respondToMail } from "./fake-mail.js";
 import { respondToSecurity } from "./fake-security.js";
 import { respondToWriting } from "./fake-writing.js";
@@ -81,6 +82,10 @@ export interface FakeApiState {
   drafts: OutgoingMessage[];
   removedDraft?: string;
   sendProblem?: string;
+  // Keeps a message waiting until someone takes it back.
+  holdsMail?: boolean;
+  held?: unknown;
+  takeBack?: () => void;
   lastTarget?: MoveTarget;
   mailProblem?: string;
   requests: { route: string; body: unknown }[];
@@ -189,7 +194,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     const route = `${init.method ?? "GET"} ${path}`;
     const body = parseBody(init);
     state.requests.push({ route, body });
-    return Promise.resolve(respond(state, route, body));
+    return waitForHeld(state, route) ?? Promise.resolve(respond(state, route, body));
   });
   return state;
 }

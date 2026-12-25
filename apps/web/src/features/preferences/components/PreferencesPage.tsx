@@ -8,7 +8,8 @@ import { ImageSenders } from "./ImageSenders.js";
 import { PreferenceSelect } from "./PreferenceSelect.js";
 
 export function PreferencesPage() {
-  const { readingPane, groupConversations, markRead, afterMove, shortcuts } = usePreferences();
+  const { readingPane, groupConversations, markRead, afterMove, shortcuts, undoSend } =
+    usePreferences();
   const { change, isError } = useChangePreferences();
   return (
     <div className="space-y-8">
@@ -56,6 +57,24 @@ export function PreferencesPage() {
             }}
           />
         </div>
+      </SettingsSection>
+      <SettingsSection
+        title="Writing mail"
+        description="Hold on to a message before it really goes."
+      >
+        <PreferenceSelect
+          label="Undo sending"
+          value={undoSend}
+          options={{
+            "0": "Send right away",
+            "5": "For 5 seconds",
+            "10": "For 10 seconds",
+            "20": "For 20 seconds",
+          }}
+          onChange={(value) => {
+            change({ undoSend: value });
+          }}
+        />
       </SettingsSection>
       <ImageSenders />
       <SettingsSection

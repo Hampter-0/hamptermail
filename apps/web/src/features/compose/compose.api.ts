@@ -2,6 +2,7 @@ import {
   savedDraftSchema,
   sentMessageSchema,
   uploadSchema,
+  type HoldMessageInput,
   type OutgoingMessage,
 } from "@hamptermail/shared";
 import { z } from "zod";
@@ -19,6 +20,21 @@ export function uploadUrl(mailboxId: string, id: string) {
 export async function sendMessage(mailboxId: string, message: OutgoingMessage) {
   const response = await apiFetch(`${baseUrl(mailboxId)}/send`, "POST", message);
   return sentMessageSchema.parse(await response.json());
+}
+
+// Once this is done the server has it, and sends it even when this page closes.
+export async function holdMessage(mailboxId: string, message: HoldMessageInput) {
+  await apiFetch(`${baseUrl(mailboxId)}/held`, "POST", message);
+}
+
+export async function waitForHeldMessage(mailboxId: string, id: string) {
+  const response = await apiFetch(`${baseUrl(mailboxId)}/held/${id}/result`);
+  return sentMessageSchema.parse(await response.json());
+}
+
+// Fails when it left already.
+export async function takeBackMessage(mailboxId: string, id: string) {
+  await apiFetch(`${baseUrl(mailboxId)}/held/${id}`, "DELETE");
 }
 
 export async function saveDraft(mailboxId: string, message: OutgoingMessage) {

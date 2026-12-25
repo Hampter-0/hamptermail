@@ -1,22 +1,9 @@
-import type {
-  ChangeFlagsInput,
-  Message,
-  MessageFilter,
-  MoveTarget,
-  OutgoingMessage,
-  Upload,
-} from "@hamptermail/shared";
+import type { ChangeFlagsInput, Message, MessageFilter, MoveTarget } from "@hamptermail/shared";
 import { failure, type FakeApiState } from "./fake-api.js";
+import { respondToCompose, send } from "./fake-compose.js";
 import { foldersOf, respondToFolders } from "./fake-folders.js";
 
 const PAGE_SIZE = 2;
-
-export const fakeUpload: Upload = {
-  id: "00000000-0000-4000-8000-0000000000a1",
-  name: "notes.txt",
-  type: "text/plain",
-  size: 5,
-};
 
 interface UidsInput {
   uids: number[];
@@ -114,36 +101,6 @@ function moveMessages(state: FakeApiState, { uids, target }: UidsInput & { targe
   return Response.json({ folder: "Elsewhere", uids });
 }
 
-function send(state: FakeApiState, body: unknown) {
-  if (state.sendProblem) {
-    return failure(422, state.sendProblem);
-  }
-  state.sent.push(body as OutgoingMessage);
-  return Response.json({ rejected: [], savedToSent: true });
-}
-
-function respondToCompose(state: FakeApiState, action: string, body: unknown) {
-  if (action === "POST /send") {
-    return send(state, body);
-  }
-  if (action === "POST /drafts") {
-    state.drafts.push(body as OutgoingMessage);
-    return Response.json({ draftUid: 100 + state.drafts.length });
-  }
-  if (action === "POST /uploads/copy") {
-    const { parts } = body as { parts: string[] };
-    return Response.json(parts.map((part) => ({ ...fakeUpload, name: `copy of ${part}` })));
-  }
-  if (action === "POST /uploads") {
-    return Response.json(fakeUpload);
-  }
-  if (action.startsWith("DELETE /drafts/")) {
-    state.removedDraft = action.split("/").at(-1);
-    return new Response(null, { status: 204 });
-  }
-  return undefined;
-}
-
 function respondToAction(state: FakeApiState, action: string, body: unknown) {
   if (action === "PATCH /messages") {
     return changeFlags(state, body as UidsInput);
@@ -164,6 +121,9 @@ function respondToRead(state: FakeApiState, path: string, query: URLSearchParams
   }
   if (path === "/messages") {
     return listMessages(state, query);
+  }
+  if (path.startsWith("/held/")) {
+    return send(state, state.held);
   }
   if (path === "/search") {
     return searchMessages(state, query);

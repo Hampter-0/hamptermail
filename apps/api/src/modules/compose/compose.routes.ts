@@ -1,7 +1,9 @@
 import {
   copyAttachmentsSchema,
   folderQuerySchema,
+  holdMessageSchema,
   outgoingMessageSchema,
+  type OutgoingMessage,
 } from "@hamptermail/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -14,10 +16,13 @@ import { registerUploadRoute } from "./upload.route.js";
 // A quoted newsletter can be long.
 const MESSAGE_LIMIT = { bodyLimit: 10_000_000 };
 
-const sendSchema = outgoingMessageSchema.refine(
-  ({ to, cc, bcc }) => to.length + cc.length + bcc.length > 0,
-  "Add at least one recipient",
-);
+function hasRecipients({ to, cc, bcc }: Pick<OutgoingMessage, "to" | "cc" | "bcc">) {
+  return to.length + cc.length + bcc.length > 0;
+}
+
+const NO_RECIPIENTS = "Add at least one recipient";
+const sendSchema = outgoingMessageSchema.refine(hasRecipients, NO_RECIPIENTS);
+const holdSchema = holdMessageSchema.refine(hasRecipients, NO_RECIPIENTS);
 const uidSchema = z.coerce.number().int().positive();
 
 type SubParams = IdParams & { Params: { item: string } };
@@ -28,6 +33,8 @@ function folderOf(request: FastifyRequest<IdParams>) {
 
 // Runs inside the mail routes, which check who you are and handle the errors.
 export function registerComposeRoutes(scope: FastifyInstance, compose: ComposeService) {
+  // Before closing, because the server waits for open requests.
+  scope.addHook("preClose", () => compose.releaseHeld());
   scope.addHook("onClose", () => compose.close());
 
   scope.post<IdParams>("/send", MESSAGE_LIMIT, async (request, reply) => {
@@ -37,6 +44,32 @@ export function registerComposeRoutes(scope: FastifyInstance, compose: ComposeSe
     }
     const sent = await compose.send(readerOf(request), message.data);
     return sent ?? sendNotFound(reply);
+  });
+
+  // Answers as soon as we have the message. From then on it goes out, whatever the browser does.
+  scope.post<IdParams>("/held", MESSAGE_LIMIT, async (request, reply) => {
+    const message = holdSchema.safeParse(request.body);
+    if (!message.success) {
+      return sendInvalidBody(reply, message.error);
+    }
+    if (!(await compose.hold(readerOf(request), message.data))) {
+      return sendNotFound(reply);
+    }
+    return reply.code(202).send();
+  });
+
+  // Waits until it's sent, or taken back. Not at the address you take it back with: a browser
+  // only does one request at a time for the same address.
+  scope.get<SubParams>("/held/:item/result", async (request, reply) => {
+    const sent = await compose.heldResult(readerOf(request), request.params.item);
+    return sent ?? sendNotFound(reply);
+  });
+
+  scope.delete<SubParams>("/held/:item", (request, reply) => {
+    if (!compose.takeBack(readerOf(request), request.params.item)) {
+      return sendNotFound(reply);
+    }
+    return reply.code(204).send();
   });
 
   scope.post<IdParams>("/drafts", MESSAGE_LIMIT, async (request, reply) => {
