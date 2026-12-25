@@ -1,11 +1,15 @@
-import type { MyMailbox, OutgoingMessage, SentMessage } from "@hamptermail/shared";
-import { useEffect, useState } from "react";
+import type { MyMailbox, OutgoingMessage } from "@hamptermail/shared";
+import { useEffect, useRef, useState } from "react";
 import type { MailActions } from "../../mail/hooks/useMailActions.js";
+import { useOutbox } from "../../outbox/hooks/useOutbox.js";
+import { usePreferences } from "../../preferences/hooks/usePreferences.js";
 import { parseAddresses } from "../addresses.js";
 import type { ComposeFields, ComposeStart } from "../compose-start.js";
 import { removeDraft, saveDraft, sendMessage } from "../compose.api.js";
 import { sendProblemText } from "../problem-text.js";
 import { joinQuote } from "../quote.js";
+import { sentText } from "../sent-text.js";
+import { useWarnBeforeLeaving } from "../../../lib/useWarnBeforeLeaving.js";
 import { useDraftSaver } from "./useDraftSaver.js";
 import { useUploads, type UploadItem } from "./useUploads.js";
 
@@ -46,17 +50,9 @@ function recipientProblem({ to, cc, bcc }: ComposeFields) {
   return undefined;
 }
 
-function sentText({ rejected, savedToSent }: SentMessage) {
-  if (rejected.length > 0) {
-    return `Sent, but the mail server refused ${rejected.join(", ")}.`;
-  }
-  if (!savedToSent) {
-    return "Sent, but there is no copy in Sent.";
-  }
-  return "Message sent.";
-}
-
 export function useComposer({ mailbox, start, actions, onClose }: ComposerOptions) {
+  const outbox = useOutbox();
+  const undoSeconds = Number(usePreferences().undoSend);
   const [fields, setFields] = useState(start.fields);
   const [problem, setProblem] = useState<string>();
   const [isSending, setIsSending] = useState(false);
@@ -74,11 +70,41 @@ export function useComposer({ mailbox, start, actions, onClose }: ComposerOption
     },
   });
 
+  // You can go to another page while it's being sent, and then there is nothing left to close.
+  const isHere = useRef(true);
+  useEffect(() => {
+    isHere.current = true;
+    return () => {
+      isHere.current = false;
+    };
+  }, []);
+  function closeIfHere() {
+    if (isHere.current) {
+      onClose();
+    }
+  }
+
+  // Until the server has it, closing the browser would stop it.
+  useWarnBeforeLeaving(isSending);
+
   useEffect(() => {
     if (fields !== start.fields || uploads.items !== startItems) {
       saver.changed(toMessage(fields, uploads.items, start));
     }
   }, [fields, uploads.items, start, startItems, saver]);
+
+  // The draft is what you get back when you undo, so without one there is no undo either.
+  async function sendWithUndo(message: OutgoingMessage) {
+    if (undoSeconds === 0) {
+      return false;
+    }
+    const draftUid = await saver.saveNow(message);
+    if (draftUid === null) {
+      return false;
+    }
+    await outbox.send({ mailboxId: mailbox.id, draftUid, message, seconds: undoSeconds });
+    return true;
+  }
 
   async function send() {
     const wrong = recipientProblem(fields);
@@ -89,10 +115,14 @@ export function useComposer({ mailbox, start, actions, onClose }: ComposerOption
     setIsSending(true);
     const message = toMessage(fields, uploads.items, start);
     try {
+      if (await sendWithUndo(message)) {
+        closeIfHere();
+        return;
+      }
       const draftUid = await saver.stop();
       const sent = await sendMessage(mailbox.id, { ...message, draftUid });
       actions.notify(sentText(sent));
-      onClose();
+      closeIfHere();
       void actions.refresh();
     } catch (error) {
       setProblem(sendProblemText(error));

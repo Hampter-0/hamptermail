@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const readingPaneSchema = z.enum(["right", "off"]);
 const markReadSchema = z.enum(["now", "later", "never"]);
+// In seconds.
+const undoSendSchema = z.enum(["0", "5", "10", "20"]);
 const afterMoveSchema = z.enum(["list", "next"]);
 
 // Always in lower case, because people type addresses in every way.
@@ -16,6 +18,8 @@ export const changePreferencesSchema = z
     // What you see after the open message went somewhere else.
     afterMove: afterMoveSchema,
     shortcuts: z.boolean(),
+    // How long you can still take back what you sent.
+    undoSend: undoSendSchema,
     // Images in their mail load without asking.
     imageSenders: imageSendersSchema,
   })
@@ -28,6 +32,7 @@ export const preferencesSchema = z.object({
   markRead: markReadSchema.catch("now"),
   afterMove: afterMoveSchema.catch("list"),
   shortcuts: z.boolean().catch(true),
+  undoSend: undoSendSchema.catch("10"),
   imageSenders: imageSendersSchema.catch([]),
 });
 

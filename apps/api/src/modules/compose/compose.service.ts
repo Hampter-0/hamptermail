@@ -1,5 +1,6 @@
 import type { Readable } from "node:stream";
 import type {
+  HoldMessageInput,
   MailAddress,
   OutgoingMessage,
   SavedDraft,
@@ -11,6 +12,7 @@ import type { MailAccount } from "../mail/imap-pool.js";
 import type { MailAccounts, MailReader } from "../mail/mail-accounts.js";
 import type { MailStore } from "../mail/mail-store.js";
 import { buildMessage, newDetails } from "./build-message.js";
+import { createHeldMessages } from "./held-messages.js";
 import { SendError } from "./send-error.js";
 import type { SendRaw } from "./smtp-sender.js";
 import type { UploadFile, UploadStore } from "./upload-store.js";
@@ -18,6 +20,13 @@ import type { UploadFile, UploadStore } from "./upload-store.js";
 // Undefined means the mailbox or message isn't there for this user.
 export interface ComposeService {
   send: (reader: MailReader, message: OutgoingMessage) => Promise<SentMessage | undefined>;
+  // Sends it a little later, so you can still take it back.
+  hold: (reader: MailReader, message: HoldMessageInput) => Promise<boolean>;
+  // False when it left already.
+  takeBack: (reader: MailReader, id: string) => boolean;
+  heldResult: (reader: MailReader, id: string) => Promise<SentMessage> | undefined;
+  // Lets everything go that is still being held.
+  releaseHeld: () => Promise<void>;
   saveDraft: (reader: MailReader, message: OutgoingMessage) => Promise<SavedDraft | undefined>;
   removeDraft: (reader: MailReader, uid: number) => Promise<boolean>;
   addUpload: (
@@ -58,6 +67,7 @@ export function createComposeService({
   remember,
   logger,
 }: ComposeDeps): ComposeService {
+  const held = createHeldMessages();
   // Tied to the mailbox too, so losing access to it also closes off its files.
   const ownerOf = ({ mailboxId, userId }: MailReader) => `${userId} ${mailboxId}`;
 
@@ -84,36 +94,57 @@ export function createComposeService({
     }
   }
 
+  // The files are read by now, so they can't disappear while a message is waiting.
+  async function deliver(
+    { mailboxId }: MailReader,
+    account: MailAccount,
+    message: OutgoingMessage,
+    files: UploadFile[],
+  ): Promise<SentMessage> {
+    const details = newDetails(senderOf(account));
+    const copy = await buildMessage(message, files, details, "copy");
+    const recipients = [...message.to, ...message.cc, ...message.bcc];
+    const rejected = await sendRaw(
+      account,
+      [...new Set(recipients.map(({ address }) => address))],
+      await buildMessage(message, files, details, "delivery"),
+    );
+
+    const { draftUid, original } = message;
+    const savedToSent = await afterSending("save a copy", () =>
+      store.saveMessage(account, "sent", copy, ["\\Seen"]),
+    );
+    if (draftUid) {
+      await afterSending("remove the draft", () => store.removeDraft(account, draftUid));
+    }
+    if (original) {
+      await afterSending("mark the original", () => store.markReplied(account, original));
+    }
+    const reached = recipients.filter(({ address }) => !rejected.includes(address));
+    await afterSending("remember the addresses", () => remember(mailboxId, reached));
+    return { rejected, savedToSent };
+  }
+
   return {
     send: async (reader, message) => {
       const account = await accounts.find(reader, "canSend");
       if (!account) {
         return undefined;
       }
-      const files = await readFiles(reader, message.uploadIds);
-      const details = newDetails(senderOf(account));
-      const copy = await buildMessage(message, files, details, "copy");
-      const recipients = [...message.to, ...message.cc, ...message.bcc];
-      const rejected = await sendRaw(
-        account,
-        [...new Set(recipients.map(({ address }) => address))],
-        await buildMessage(message, files, details, "delivery"),
-      );
-
-      const { draftUid, original } = message;
-      const savedToSent = await afterSending("save a copy", () =>
-        store.saveMessage(account, "sent", copy, ["\\Seen"]),
-      );
-      if (draftUid) {
-        await afterSending("remove the draft", () => store.removeDraft(account, draftUid));
-      }
-      if (original) {
-        await afterSending("mark the original", () => store.markReplied(account, original));
-      }
-      const reached = recipients.filter(({ address }) => !rejected.includes(address));
-      await afterSending("remember the addresses", () => remember(reader.mailboxId, reached));
-      return { rejected, savedToSent };
+      return deliver(reader, account, message, await readFiles(reader, message.uploadIds));
     },
+    hold: async (reader, { id, seconds, ...message }) => {
+      const account = await accounts.find(reader, "canSend");
+      if (!account) {
+        return false;
+      }
+      const files = await readFiles(reader, message.uploadIds);
+      held.hold(ownerOf(reader), id, seconds, () => deliver(reader, account, message, files));
+      return true;
+    },
+    takeBack: (reader, id) => held.takeBack(ownerOf(reader), id),
+    heldResult: (reader, id) => held.resultOf(ownerOf(reader), id),
+    releaseHeld: () => held.release(),
     saveDraft: async (reader, message) => {
       const account = await accounts.find(reader, "canSend");
       if (!account) {

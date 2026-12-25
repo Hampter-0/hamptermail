@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { changeFlags, deleteForever, moveMessages, type FolderLocation } from "../mail.api.js";
 import { changeInLists, changeOpenMessages, removeFromLists } from "../mail-cache.js";
+import { refreshMailbox } from "../refresh-mailbox.js";
 import { mailKeys } from "./mail-keys.js";
 
 export interface MailNotice {
@@ -31,11 +32,7 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
   const [notice, setNotice] = useState<MailNotice>();
 
   async function refresh() {
-    await Promise.all([
-      client.invalidateQueries({ queryKey: mailKeys.mailboxLists(location.mailboxId) }),
-      client.invalidateQueries({ queryKey: mailKeys.folders(location.mailboxId) }),
-      client.invalidateQueries({ queryKey: mailKeys.conversations(location.mailboxId) }),
-    ]);
+    await refreshMailbox(client, location.mailboxId);
   }
 
   // Shows the result right away instead of waiting for the mail server.

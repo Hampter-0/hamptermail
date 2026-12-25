@@ -3,6 +3,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { getSessionUser } from "../features/auth/session.api.js";
 import { listMyMailboxes } from "../features/mailboxes/mailboxes.api.js";
+import { OutboxProvider } from "../features/outbox/components/OutboxProvider.js";
 import { createQueryClient } from "../features/preferences/hooks/usePreferences.js";
 import { fetchPreferences } from "../features/preferences/preferences.api.js";
 import { redirectToSetupIfNeeded } from "../features/setup/setup.api.js";
@@ -34,7 +35,9 @@ function AppLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppShell user={user} mailboxes={mailboxes}>
-        <Outlet />
+        <OutboxProvider>
+          <Outlet />
+        </OutboxProvider>
       </AppShell>
     </QueryClientProvider>
   );

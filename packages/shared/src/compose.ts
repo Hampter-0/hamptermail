@@ -38,6 +38,12 @@ export const outgoingMessageSchema = z.object({
   draftUid: z.number().int().positive().nullable().default(null),
 });
 
+// Waiting a little before it goes out gives you time to take it back, with this id.
+export const holdMessageSchema = outgoingMessageSchema.extend({
+  id: z.string().min(1).max(64),
+  seconds: z.number().int().min(1).max(30),
+});
+
 export const uploadSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -58,7 +64,7 @@ export const sentMessageSchema = z.object({
   savedToSent: z.boolean(),
 });
 
-export const sendFailureSchema = z.enum(["TOO_LARGE", "REFUSED", "UPLOAD_GONE"]);
+export const sendFailureSchema = z.enum(["TOO_LARGE", "REFUSED", "UPLOAD_GONE", "TAKEN_BACK"]);
 
 // What a message says about the conversation it belongs to, on top of what the list shows.
 export const threadSchema = z.object({
@@ -72,6 +78,7 @@ export const threadSchema = z.object({
 
 export type OriginalMessage = z.infer<typeof originalMessageSchema>;
 export type OutgoingMessage = z.infer<typeof outgoingMessageSchema>;
+export type HoldMessageInput = z.infer<typeof holdMessageSchema>;
 export type Upload = z.infer<typeof uploadSchema>;
 export type SentMessage = z.infer<typeof sentMessageSchema>;
 export type SavedDraft = z.infer<typeof savedDraftSchema>;

@@ -18,6 +18,7 @@ const defaults = {
   markRead: "now",
   afterMove: "list",
   shortcuts: true,
+  undoSend: "10",
   imageSenders: [],
 };
 

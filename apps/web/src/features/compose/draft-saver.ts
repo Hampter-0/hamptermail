@@ -35,6 +35,10 @@ export function createDraftSaver({ draftUid, save, onStatus }: DraftSaverOptions
     }
   }
 
+  function hasUnsaved() {
+    return waiting !== undefined;
+  }
+
   function flush() {
     clearTimeout(timer);
     queue = queue.then(saveWaiting);
@@ -48,6 +52,15 @@ export function createDraftSaver({ draftUid, save, onStatus }: DraftSaverOptions
       timer = setTimeout(() => void flush(), WAIT_MS);
     },
     flush,
+    // Saves this right away. Null when that failed, or when the mail server gives no number.
+    saveNow: async (message: OutgoingMessage) => {
+      waiting = message;
+      await flush();
+      if (hasUnsaved()) {
+        return null;
+      }
+      return uid;
+    },
     // Forgets what wasn't saved yet, and waits for what is being saved.
     stop: async () => {
       waiting = undefined;
@@ -56,7 +69,7 @@ export function createDraftSaver({ draftUid, save, onStatus }: DraftSaverOptions
       waiting = undefined;
       return uid;
     },
-    hasUnsaved: () => waiting !== undefined,
+    hasUnsaved,
   };
 }
 

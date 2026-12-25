@@ -10,7 +10,8 @@ import {
   type FakeApiState,
 } from "../../testing/fake-api.js";
 import { installFakeLayout } from "../../testing/fake-layout.js";
-import { fakeMessage, fakeUpload } from "../../testing/fake-mail.js";
+import { fakeUpload } from "../../testing/fake-compose.js";
+import { fakeMessage } from "../../testing/fake-mail.js";
 
 const support: Mailbox = {
   id: "support",
@@ -132,8 +133,41 @@ describe("writing mail", () => {
     });
   });
 
-  it("keeps the form when sending fails", async () => {
-    open(composeSearch("reply"), { sendProblem: "TOO_LARGE" });
+  it("lets you take it back", async () => {
+    const draft = { ...fakeMessage({ uid: 101, subject: "Re: Offer" }), folder: "Drafts" };
+    const api = open(composeSearch("reply"), { holdsMail: true, elsewhere: [draft] });
+    await screen.findByLabelText("Message text", {}, slow);
+    clickButton("Send");
+
+    await screen.findByText("Sending…");
+    expect(screen.queryByLabelText("Message text")).toBeNull();
+    // Saved first, so there is something to go back to.
+    expect(api.drafts[0]).toMatchObject({ subject: "Re: Offer", inReplyTo: "<offer@x>" });
+    expect(api.held).toMatchObject({ draftUid: 101, seconds: 10 });
+
+    clickButton("Undo");
+    await screen.findByLabelText("Message text", {}, slow);
+    expect(api.requests.some(({ route }) => route.includes("/messages/101?folder=Drafts"))).toBe(
+      true,
+    );
+    expect(screen.queryByText("Sending…")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open draft" })).toBeNull();
+  });
+
+  it("keeps the draft when it couldn't be sent after all", async () => {
+    const draft = { ...fakeMessage({ uid: 101, subject: "Re: Offer" }), folder: "Drafts" };
+    open(composeSearch("reply"), { sendProblem: "TOO_LARGE", elsewhere: [draft] });
+    await screen.findByLabelText("Message text", {}, slow);
+    clickButton("Send");
+
+    await screen.findByText(/too big for the mail server/);
+    clickButton("Open draft");
+    await screen.findByLabelText("Message text", {}, slow);
+    expect(screen.getByLabelText<HTMLInputElement>("Subject").value).toBe("Re: Offer");
+  });
+
+  it("keeps the form when sending right away fails", async () => {
+    open(composeSearch("reply"), { sendProblem: "TOO_LARGE", preferences: { undoSend: "0" } });
     await screen.findByLabelText("Message text", {}, slow);
     clickButton("Send");
 
