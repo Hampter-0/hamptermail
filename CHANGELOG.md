@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/Hampter-0/hamptermail/compare/v0.11.0...v0.12.0) (2026-12-25)
+
+
+### Features
+
+* unsubscribe from newsletters ([#43](https://github.com/Hampter-0/hamptermail/issues/43)) ([739a88b](https://github.com/Hampter-0/hamptermail/commit/739a88bd1bc5f49b3804deff3d222c16a23f672a))
+
 ## [0.11.0](https://github.com/Hampter-0/hamptermail/compare/v0.10.0...v0.11.0) (2026-12-25)
 
 
