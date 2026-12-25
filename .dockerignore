@@ -20,3 +20,6 @@ logos
 apps/mobile/android
 Dockerfile
 docker-compose*.yml
+google-services*.json
+service-account*.json
+*firebase-adminsdk*.json

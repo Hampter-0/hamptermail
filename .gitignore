@@ -22,6 +22,11 @@ coverage/
 .env.*
 !.env.example
 
+# files of a Firebase project
+google-services*.json
+service-account*.json
+*firebase-adminsdk*.json
+
 # logs
 *.log
 
