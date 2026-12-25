@@ -1,15 +1,18 @@
 import type { Message } from "@hamptermail/shared";
+import { trustedSender } from "../trusted-sender.js";
 import { HtmlBody } from "./HtmlBody.js";
 import { TextBody } from "./TextBody.js";
 
-export function MessageBody({ message }: { message: Message }) {
+interface MessageBodyProps {
+  message: Message;
+  onShowImages?: () => void;
+}
+
+export function MessageBody({ message, onShowImages }: MessageBodyProps) {
   if (message.html !== null) {
-    let sender = message.from[0]?.address;
-    // A fake shouldn't get the images you allowed for the real one.
-    if (message.warnings.length > 0) {
-      sender = undefined;
-    }
-    return <HtmlBody html={message.html} sender={sender} />;
+    return (
+      <HtmlBody html={message.html} sender={trustedSender(message)} onShowImages={onShowImages} />
+    );
   }
   return <TextBody text={message.text ?? ""} />;
 }

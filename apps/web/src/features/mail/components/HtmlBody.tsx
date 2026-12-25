@@ -4,7 +4,14 @@ import { useImageSender } from "../hooks/useImageSender.js";
 import { HiddenImages } from "./HiddenImages.js";
 import { HtmlFrame } from "./HtmlFrame.js";
 
-export function HtmlBody({ html, sender }: { html: string; sender?: string }) {
+interface HtmlBodyProps {
+  html: string;
+  sender?: string;
+  // Hears that you want to see them this time.
+  onShowImages?: () => void;
+}
+
+export function HtmlBody({ html, sender, onShowImages }: HtmlBodyProps) {
   const { isTrusted, trust } = useImageSender(sender);
   const [wantsImages, setWantsImages] = useState(false);
   const showImages = wantsImages || isTrusted;
@@ -20,6 +27,7 @@ export function HtmlBody({ html, sender }: { html: string; sender?: string }) {
         <HiddenImages
           onShow={() => {
             setWantsImages(true);
+            onShowImages?.();
           }}
           onAlwaysShow={onAlwaysShow}
         />

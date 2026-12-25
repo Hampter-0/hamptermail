@@ -8,6 +8,7 @@ import type { MailActions } from "../hooks/useMailActions.js";
 import type { MessageLocation } from "../mail.api.js";
 import type { ComposeKind } from "../mail-search.js";
 import { MoveActions } from "./MoveActions.js";
+import { PrintButton } from "./PrintButton.js";
 import { ReadToggle } from "./ReadToggle.js";
 import { ReplyActions } from "./ReplyActions.js";
 
@@ -16,6 +17,7 @@ interface MessageToolbarProps {
   message: Message;
   actions: MailActions;
   rights: MailboxRights;
+  showsImages: boolean;
   onCompose: (kind: ComposeKind) => void;
   onClose: () => void;
 }
@@ -25,6 +27,7 @@ export function MessageToolbar({
   message,
   actions,
   rights,
+  showsImages,
   onCompose,
   onClose,
 }: MessageToolbarProps) {
@@ -66,6 +69,7 @@ export function MessageToolbar({
           }
         }}
       />
+      <PrintButton message={message} showsImages={showsImages} />
     </div>
   );
 }

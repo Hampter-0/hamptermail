@@ -1,4 +1,5 @@
 import type { MailboxRights, Message } from "@hamptermail/shared";
+import { useState } from "react";
 import type { MailActions } from "../hooks/useMailActions.js";
 import { useMarkRead } from "../hooks/useMarkRead.js";
 import type { MessageLocation } from "../mail.api.js";
@@ -20,6 +21,7 @@ export interface MessageViewProps {
 }
 
 export function MessageView(props: MessageViewProps) {
+  const [showsImages, setShowsImages] = useState(false);
   const { location, message, actions } = props;
   useMarkRead(!message.seen, () => {
     actions.changeFlags([location.uid], { seen: true });
@@ -27,12 +29,17 @@ export function MessageView(props: MessageViewProps) {
 
   return (
     <article>
-      <MessageToolbar {...props} />
+      <MessageToolbar {...props} showsImages={showsImages} />
       <div className="space-y-6 px-5 py-6 md:px-8">
         <MessageHeader message={message} />
         <SenderWarnings message={message} />
         <AttachmentList location={location} attachments={message.attachments} />
-        <MessageBody message={message} />
+        <MessageBody
+          message={message}
+          onShowImages={() => {
+            setShowsImages(true);
+          }}
+        />
         {message.truncated && (
           <p className="text-sm text-text-muted">This message is too long to show completely.</p>
         )}
