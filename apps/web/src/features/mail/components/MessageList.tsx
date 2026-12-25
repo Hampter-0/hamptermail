@@ -3,6 +3,7 @@ import { useFolders } from "../hooks/useFolders.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import { useMessages } from "../hooks/useMessages.js";
 import type { MessageListQuery } from "../mail.api.js";
+import { LoadMoreButton } from "./LoadMoreButton.js";
 import { MailProblem } from "./MailProblem.js";
 import { MessageItems } from "./MessageItems.js";
 
@@ -11,6 +12,7 @@ interface MessageListProps {
   openUid?: number;
   actions: MailActions;
   canMove: boolean;
+  onSearchEverywhere: () => void;
 }
 
 function emptyText({ search, filter }: MessageListQuery) {
@@ -20,7 +22,13 @@ function emptyText({ search, filter }: MessageListQuery) {
   return "No messages here.";
 }
 
-export function MessageList({ query, openUid, actions, canMove }: MessageListProps) {
+export function MessageList({
+  query,
+  openUid,
+  actions,
+  canMove,
+  onSearchEverywhere,
+}: MessageListProps) {
   const { data: folders = [] } = useFolders(query.mailboxId);
   const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useMessages(query);
@@ -38,7 +46,14 @@ export function MessageList({ query, openUid, actions, canMove }: MessageListPro
   return (
     <>
       {messages.length === 0 && (
-        <p className="px-11 py-6 text-sm text-text-muted">{emptyText(query)}</p>
+        <div className="space-y-3 px-11 py-6 text-sm text-text-muted">
+          <p>{emptyText(query)}</p>
+          {query.search && (
+            <Button variant="secondary" size="sm" onClick={onSearchEverywhere}>
+              Search all folders
+            </Button>
+          )}
+        </div>
       )}
       <MessageItems
         messages={messages}
@@ -49,17 +64,7 @@ export function MessageList({ query, openUid, actions, canMove }: MessageListPro
         canMove={canMove}
       />
       {hasNextPage && (
-        <div className="border-t border-border p-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full"
-            disabled={isFetchingNextPage}
-            onClick={() => void fetchNextPage()}
-          >
-            Load older messages
-          </Button>
-        </div>
+        <LoadMoreButton disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} />
       )}
     </>
   );

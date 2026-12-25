@@ -7,6 +7,8 @@ import type {
   MessagePage,
   MovedMessages,
   MoveTarget,
+  SearchMessagesQuery,
+  SearchPage,
 } from "@hamptermail/shared";
 import type { MailAccount } from "./imap-pool.js";
 import type { MailAccounts, MailReader } from "./mail-accounts.js";
@@ -18,6 +20,10 @@ import type { AttachmentFile, AttachmentLocation } from "./read-attachment.js";
 export interface MailService {
   listFolders: (reader: MailReader) => Promise<MailFolder[] | undefined>;
   listMessages: (reader: MailReader, query: ListMessagesQuery) => Promise<MessagePage | undefined>;
+  searchMessages: (
+    reader: MailReader,
+    query: SearchMessagesQuery,
+  ) => Promise<SearchPage | undefined>;
   readMessage: (reader: MailReader, folder: string, uid: number) => Promise<Message | undefined>;
   // The other messages it belongs with.
   readConversation: (
@@ -64,6 +70,8 @@ export function createMailService({ accounts, store }: MailDeps): MailService {
     listFolders: (reader) => withAccount(reader, (account) => store.listFolders(account)),
     listMessages: (reader, query) =>
       withAccount(reader, (account) => store.listMessages(account, query)),
+    searchMessages: (reader, query) =>
+      withAccount(reader, (account) => store.searchEverywhere(account, query)),
     readMessage: async (reader, folder, uid) => {
       const stored = await withAccount(reader, (account) =>
         store.readMessage(account, folder, uid),

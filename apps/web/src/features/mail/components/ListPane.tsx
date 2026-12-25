@@ -6,13 +6,15 @@ import { folderLabel } from "../format.js";
 import { useFolders } from "../hooks/useFolders.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import type { MessageListQuery } from "../mail.api.js";
-import type { MailSearch } from "../mail-search.js";
+import { searchesEverywhere, type MailSearch } from "../mail-search.js";
+import { EverywhereButton } from "./EverywhereButton.js";
 import { FolderMenu } from "./FolderMenu.js";
 import { GroupingButton } from "./GroupingButton.js";
 import { MessageFilters } from "./MessageFilters.js";
 import { MessageList } from "./MessageList.js";
 import { MessageSearch } from "./MessageSearch.js";
 import { RefreshButton } from "./RefreshButton.js";
+import { SearchResults } from "./SearchResults.js";
 
 interface ListPaneProps {
   mailbox: MyMailbox;
@@ -32,9 +34,20 @@ export function ListPane({ mailbox, place, query, actions, onChange }: ListPaneP
   const canGroup = filter === "all" && !search;
   const location = { mailboxId: mailbox.id, folder: place.folder };
 
+  const isEverywhere = searchesEverywhere(place);
+
   let title = place.folder;
+  let searchLabel = "Search this folder";
   if (folder) {
     title = folderLabel(folder);
+  }
+  if (isEverywhere) {
+    title = "All folders";
+    searchLabel = "Search all folders";
+  }
+
+  function searchEverywhere(wanted: boolean) {
+    onChange({ everywhere: wanted || undefined, message: undefined });
   }
 
   return (
@@ -46,8 +59,8 @@ export function ListPane({ mailbox, place, query, actions, onChange }: ListPaneP
             <p className="truncate text-xs text-text-muted">{mailbox.address}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <RefreshButton location={location} />
-            {folder && (
+            {!isEverywhere && <RefreshButton location={location} />}
+            {folder && !isEverywhere && (
               <FolderMenu
                 mailbox={mailbox}
                 folder={folder}
@@ -74,8 +87,13 @@ export function ListPane({ mailbox, place, query, actions, onChange }: ListPaneP
         </div>
         <MessageSearch
           value={search}
+          label={searchLabel}
           onSearch={(value) => {
-            onChange({ search: value || undefined, message: undefined });
+            if (!value) {
+              onChange({ search: undefined, everywhere: undefined, message: undefined });
+              return;
+            }
+            onChange({ search: value, message: undefined });
           }}
         />
         <div className="flex items-center justify-between">
@@ -85,6 +103,14 @@ export function ListPane({ mailbox, place, query, actions, onChange }: ListPaneP
               onChange({ filter: value, message: undefined });
             }}
           />
+          {search && (
+            <EverywhereButton
+              isOn={isEverywhere}
+              onClick={() => {
+                searchEverywhere(!isEverywhere);
+              }}
+            />
+          )}
           {canGroup && (
             <GroupingButton
               isGrouped={groupConversations}
@@ -96,14 +122,20 @@ export function ListPane({ mailbox, place, query, actions, onChange }: ListPaneP
         </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <MessageList
-          // A selection belongs to what you're looking at.
-          key={`${place.folder} ${filter} ${search} ${String(group)}`}
-          query={query}
-          openUid={place.message}
-          actions={actions}
-          canMove={mailbox.rights.canDelete}
-        />
+        {isEverywhere && <SearchResults query={query} place={place} />}
+        {!isEverywhere && (
+          <MessageList
+            // A selection belongs to what you're looking at.
+            key={`${place.folder} ${filter} ${search} ${String(group)}`}
+            query={query}
+            openUid={place.message}
+            actions={actions}
+            canMove={mailbox.rights.canDelete}
+            onSearchEverywhere={() => {
+              searchEverywhere(true);
+            }}
+          />
+        )}
       </div>
     </>
   );

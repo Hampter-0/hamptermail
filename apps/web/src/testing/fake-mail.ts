@@ -81,6 +81,15 @@ function listMessages(state: FakeApiState, query: URLSearchParams) {
   return Response.json({ messages, total: ids.length, hasMore: ids.length > end });
 }
 
+function searchMessages(state: FakeApiState, query: URLSearchParams) {
+  const filter = query.get("filter") as MessageFilter;
+  const found = [
+    ...state.messages.map((message) => ({ ...message, folder: "INBOX" })),
+    ...state.elsewhere,
+  ].filter((message) => matches(message, filter, query.get("search") ?? ""));
+  return Response.json({ messages: found, total: found.length, hasMore: false });
+}
+
 function changeFlags(state: FakeApiState, { uids, ...flags }: ChangeFlagsInput & UidsInput) {
   for (const message of state.messages.filter(({ uid }) => uids.includes(uid))) {
     Object.assign(message, flags);
@@ -156,10 +165,17 @@ function respondToRead(state: FakeApiState, path: string, query: URLSearchParams
   if (path === "/messages") {
     return listMessages(state, query);
   }
+  if (path === "/search") {
+    return searchMessages(state, query);
+  }
   if (path.endsWith("/conversation")) {
     return Response.json(state.conversation);
   }
-  const message = state.messages.find(({ uid }) => path === `/messages/${String(uid)}`);
+  const folder = query.get("folder");
+  const others = state.elsewhere.filter((message) => message.folder === folder);
+  const message = [...others, ...state.messages].find(
+    ({ uid }) => path === `/messages/${String(uid)}`,
+  );
   if (!message) {
     return failure(404);
   }

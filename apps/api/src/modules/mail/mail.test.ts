@@ -44,6 +44,7 @@ describe("reading mail", () => {
     for (const path of [
       "folders",
       "messages",
+      "search?search=hello",
       "messages/7",
       "messages/7/conversation",
       "messages/7/attachments/2",
@@ -55,6 +56,19 @@ describe("reading mail", () => {
     expect((await server.app.inject(`${url}/messages`)).statusCode).toBe(401);
     expect(store.listMessages).not.toHaveBeenCalled();
     expect(store.changeFlags).not.toHaveBeenCalled();
+  });
+
+  it("searches every folder", async () => {
+    expect(await admin.get(`${url}/search?search=hello&filter=unread`)).toMatchObject({
+      messages: [{ ...summary, folder: "Clients" }],
+    });
+    expect(store.searchEverywhere).toHaveBeenCalledWith(expect.anything(), {
+      search: "hello",
+      filter: "unread",
+      skip: 0,
+    });
+    // Without a word it would list all mail there is.
+    expect((await admin.send("GET", `${url}/search?search=`)).statusCode).toBe(400);
   });
 
   it("finds the other messages of a conversation", async () => {

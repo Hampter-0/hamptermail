@@ -18,7 +18,7 @@ export function toAddresses(addresses: MessageAddressObject[] = []) {
   return addresses.map(({ name = "", address = "" }) => ({ name, address }));
 }
 
-function toIsoDate(date: Date | string | undefined) {
+export function toIsoDate(date: Date | string | undefined) {
   const parsed = new Date(date ?? 0);
   if (Number.isNaN(parsed.getTime())) {
     return new Date(0).toISOString();
@@ -50,7 +50,7 @@ export function toSummary(message: FetchMessageObject): MessageSummary {
   };
 }
 
-function searchFor({ filter, search }: ListMessagesQuery) {
+export function searchFor({ filter, search }: Pick<ListMessagesQuery, "filter" | "search">) {
   const criteria: SearchObject = { deleted: false };
   if (filter === "unread") {
     criteria.seen = false;

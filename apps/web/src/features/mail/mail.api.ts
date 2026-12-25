@@ -5,6 +5,7 @@ import {
   messageSchema,
   movedMessagesSchema,
   savedFolderSchema,
+  searchPageSchema,
   type ChangeFlagsInput,
   type MessageFilter,
   type MoveTarget,
@@ -28,6 +29,8 @@ export interface MessageListQuery extends FolderLocation {
   // Puts messages that belong together in one conversation.
   group: boolean;
 }
+
+export type MessageSearchQuery = Pick<MessageListQuery, "mailboxId" | "search" | "filter">;
 
 function messageUrl({ mailboxId, folder, uid }: MessageLocation, path = "") {
   const query = new URLSearchParams({ folder });
@@ -75,6 +78,15 @@ export async function listMessages(
   }
   const response = await apiFetch(`/api/my-mailboxes/${mailboxId}/messages?${query.toString()}`);
   return messagePageSchema.parse(await response.json());
+}
+
+export async function searchMessages(
+  { mailboxId, search, filter }: MessageSearchQuery,
+  skip: number,
+) {
+  const query = new URLSearchParams({ search, filter, skip: String(skip) });
+  const response = await apiFetch(`/api/my-mailboxes/${mailboxId}/search?${query.toString()}`);
+  return searchPageSchema.parse(await response.json());
 }
 
 export async function readMessage(location: MessageLocation) {
