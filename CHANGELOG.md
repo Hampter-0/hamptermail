@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/Hampter-0/hamptermail/compare/v0.9.0...v0.10.0) (2026-12-25)
+
+
+### Features
+
+* show all inboxes in one list ([#37](https://github.com/Hampter-0/hamptermail/issues/37)) ([561ed10](https://github.com/Hampter-0/hamptermail/commit/561ed10d1505273c0f32f4c1b9dfc9dad6adba4d))
+* warn about senders that could be fake ([#39](https://github.com/Hampter-0/hamptermail/issues/39)) ([f2e9737](https://github.com/Hampter-0/hamptermail/commit/f2e9737194e0c31ee8af3b30b13e593f7b797e8b))
+
 ## [0.9.0](https://github.com/Hampter-0/hamptermail/compare/v0.8.0...v0.9.0) (2026-12-25)
 
 
