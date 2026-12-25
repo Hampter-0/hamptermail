@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/Hampter-0/hamptermail/compare/v0.8.0...v0.9.0) (2026-12-25)
+
+
+### Features
+
+* search in all folders at once ([#34](https://github.com/Hampter-0/hamptermail/issues/34)) ([885d260](https://github.com/Hampter-0/hamptermail/commit/885d260a8277c069f991f7b73e768ab4781fcce3))
+* undo sending a message ([#36](https://github.com/Hampter-0/hamptermail/issues/36)) ([18ac79c](https://github.com/Hampter-0/hamptermail/commit/18ac79cd23aaff9ee65be17cede79621dd09d4e8))
+
 ## [0.8.0](https://github.com/Hampter-0/hamptermail/compare/v0.7.0...v0.8.0) (2026-12-25)
 
 
