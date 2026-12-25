@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0](https://github.com/Hampter-0/hamptermail/compare/v0.10.0...v0.11.0) (2026-12-25)
+
+
+### Features
+
+* show notifications on Android right away ([#42](https://github.com/Hampter-0/hamptermail/issues/42)) ([f2d2d44](https://github.com/Hampter-0/hamptermail/commit/f2d2d44293bfe64a3a7de9ab4c0c982b1b0e245f))
+* view attachments and print messages ([#40](https://github.com/Hampter-0/hamptermail/issues/40)) ([3b869b3](https://github.com/Hampter-0/hamptermail/commit/3b869b3ebc9d2fb1f0d9af55a647f3bd49e49ad9))
+
 ## [0.10.0](https://github.com/Hampter-0/hamptermail/compare/v0.9.0...v0.10.0) (2026-12-25)
 
 
