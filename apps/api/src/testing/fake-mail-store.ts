@@ -38,6 +38,11 @@ export function createFakeStore() {
       total: 1,
       hasMore: false,
     }),
+    searchEverywhere: vi.fn<MailStore["searchEverywhere"]>().mockResolvedValue({
+      messages: [{ ...summary, folder: "Clients" }],
+      total: 1,
+      hasMore: false,
+    }),
     readMessage: vi.fn<MailStore["readMessage"]>().mockResolvedValue(undefined),
     readConversation: vi.fn<MailStore["readConversation"]>().mockResolvedValue(undefined),
     readAttachment: vi.fn<MailStore["readAttachment"]>().mockResolvedValue(undefined),

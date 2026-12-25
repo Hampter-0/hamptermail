@@ -8,8 +8,11 @@ import { formatShortDate, namesOf, subjectLabel } from "../format.js";
 interface MessageRowProps {
   message: MessageSummary;
   isOpen: boolean;
-  isSelected: boolean;
-  onToggle: (withShift: boolean) => void;
+  isSelected?: boolean;
+  // Missing when you can't tick it.
+  onToggle?: (withShift: boolean) => void;
+  // For lists with messages from several folders.
+  folder?: { path: string; label: string };
   // Missing when you can't move messages.
   onDragStart?: (event: DragEvent) => void;
   // In Sent and Drafts you want to know who it went to.
@@ -30,8 +33,9 @@ function people({ from, to }: MessageSummary, showRecipients: boolean) {
 export function MessageRow({
   message,
   isOpen,
-  isSelected,
+  isSelected = false,
   onToggle,
+  folder,
   onDragStart,
   showRecipients,
   isOlder = false,
@@ -57,19 +61,26 @@ export function MessageRow({
         isOpen && "bg-white/8 hover:bg-white/8",
       )}
     >
-      <input
-        type="checkbox"
-        aria-label={`Select ${subjectLabel(message.subject)}`}
-        checked={isSelected}
-        onChange={(event) => {
-          onToggle("shiftKey" in event.nativeEvent && event.nativeEvent.shiftKey === true);
-        }}
-        className="absolute top-3.5 left-3.5 z-1 size-4 cursor-pointer accent-accent"
-      />
+      {onToggle && (
+        <input
+          type="checkbox"
+          aria-label={`Select ${subjectLabel(message.subject)}`}
+          checked={isSelected}
+          onChange={(event) => {
+            onToggle("shiftKey" in event.nativeEvent && event.nativeEvent.shiftKey === true);
+          }}
+          className="absolute top-3.5 left-3.5 z-1 size-4 cursor-pointer accent-accent"
+        />
+      )}
       <Link
         from="/mail/$mailboxId"
         to="."
-        search={(previous) => ({ ...previous, message: message.uid, compose: undefined })}
+        search={(previous) => ({
+          ...previous,
+          folder: folder?.path ?? previous.folder,
+          message: message.uid,
+          compose: undefined,
+        })}
         // Hovering a row shouldn't fetch anything.
         preload={false}
         aria-current={isOpen}
@@ -99,6 +110,11 @@ export function MessageRow({
           <span className={cn("mr-auto truncate", isUnread && "text-text")}>
             {subjectLabel(message.subject)}
           </span>
+          {folder && (
+            <span className="max-w-32 shrink-0 truncate rounded bg-white/8 px-1.5 text-xs">
+              {folder.label}
+            </span>
+          )}
           {message.answered && <Reply aria-label="Answered" />}
           {message.hasAttachments && <Paperclip aria-label="Has attachments" />}
           {message.flagged && (

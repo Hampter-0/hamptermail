@@ -5,10 +5,11 @@ import { formValues } from "../../../lib/form.js";
 
 interface MessageSearchProps {
   value: string;
+  label: string;
   onSearch: (value: string) => void;
 }
 
-export function MessageSearch({ value, onSearch }: MessageSearchProps) {
+export function MessageSearch({ value, label, onSearch }: MessageSearchProps) {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch(String(formValues(event.currentTarget).search).trim());
@@ -23,8 +24,8 @@ export function MessageSearch({ value, onSearch }: MessageSearchProps) {
         type="search"
         name="search"
         data-shortcut="/"
-        aria-label="Search this folder"
-        placeholder="Search this folder"
+        aria-label={label}
+        placeholder={label}
         defaultValue={value}
         className="h-9 pl-9"
         onChange={(event) => {

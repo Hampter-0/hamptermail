@@ -74,6 +74,19 @@ export const listMessagesQuerySchema = folderQuerySchema.extend({
   group: z.stringbool().default(false),
 });
 
+// For looking in every folder of a mailbox at once.
+export const searchMessagesQuerySchema = z.object({
+  search: z.string().trim().min(1).max(200),
+  filter: messageFilterSchema.default("all"),
+  skip: z.coerce.number().int().nonnegative().default(0),
+});
+
+export const searchPageSchema = z.object({
+  messages: z.array(conversationMessageSchema),
+  total: z.number(),
+  hasMore: z.boolean(),
+});
+
 // No more than a selection of messages in the list.
 const uidsSchema = z.array(z.number().int().positive()).min(1).max(1000);
 
@@ -107,6 +120,8 @@ export type Attachment = z.infer<typeof attachmentSchema>;
 export type Message = z.infer<typeof messageSchema>;
 export type MessageFilter = z.infer<typeof messageFilterSchema>;
 export type ListMessagesQuery = z.infer<typeof listMessagesQuerySchema>;
+export type SearchMessagesQuery = z.infer<typeof searchMessagesQuerySchema>;
+export type SearchPage = z.infer<typeof searchPageSchema>;
 export type ChangeFlagsInput = z.infer<typeof changeFlagsSchema>;
 export type MoveTarget = z.infer<typeof moveTargetSchema>;
 export type MovedMessages = z.infer<typeof movedMessagesSchema>;

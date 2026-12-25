@@ -57,6 +57,8 @@ export interface FakeApiState {
   mailboxes: Mailbox[];
   serverAccounts: ServerAccounts;
   messages: Message[];
+  // Only a search in all folders finds these.
+  elsewhere: (Message & { folder: string })[];
   // The others in the conversation of whatever you open.
   conversation: ConversationMessage[];
   // What was moved out of the folder, and where to.
@@ -160,6 +162,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     mailboxes: [],
     serverAccounts: { status: "off", addresses: [] },
     messages: [],
+    elsewhere: [],
     conversation: [],
     moved: [],
     canDelete: true,

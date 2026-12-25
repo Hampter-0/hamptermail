@@ -1,25 +1,45 @@
-import type { ChangeFlagsInput, ListedMessage, Message, MessagePage } from "@hamptermail/shared";
+import type { ChangeFlagsInput, Message } from "@hamptermail/shared";
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import { mailKeys } from "./hooks/mail-keys.js";
 import type { FolderLocation } from "./mail.api.js";
 
-type ChangeMessages = (messages: ListedMessage[]) => ListedMessage[];
+interface Row {
+  uid: number;
+  // Only search results say this. The others are all in the folder of their list.
+  folder?: string;
+}
 
-function updateLists(client: QueryClient, location: FolderLocation, change: ChangeMessages) {
-  client.setQueriesData<InfiniteData<MessagePage>>(
-    { queryKey: mailKeys.lists(location) },
-    (data) => {
-      if (!data) {
-        return undefined;
-      }
-      const pages = data.pages.map((page) => ({ ...page, messages: change(page.messages) }));
-      return { ...data, pages };
-    },
-  );
+type ChangeRow = (row: Row) => Row[];
+
+function updatePages(client: QueryClient, queryKey: unknown[], change: ChangeRow) {
+  client.setQueriesData<InfiniteData<{ messages: Row[] }>>({ queryKey }, (data) => {
+    if (!data) {
+      return undefined;
+    }
+    const pages = data.pages.map((page) => ({ ...page, messages: page.messages.flatMap(change) }));
+    return { ...data, pages };
+  });
+}
+
+// Changes these messages in the lists of their folder, and where a search found them.
+function updateLists(
+  client: QueryClient,
+  { mailboxId, folder }: FolderLocation,
+  uids: number[],
+  change: ChangeRow,
+) {
+  function changeRow(row: Row) {
+    if (!uids.includes(row.uid) || (row.folder ?? folder) !== folder) {
+      return [row];
+    }
+    return change(row);
+  }
+  updatePages(client, mailKeys.lists({ mailboxId, folder }), changeRow);
+  updatePages(client, mailKeys.searches(mailboxId), changeRow);
 }
 
 export function removeFromLists(client: QueryClient, location: FolderLocation, uids: number[]) {
-  updateLists(client, location, (messages) => messages.filter(({ uid }) => !uids.includes(uid)));
+  updateLists(client, location, uids, () => []);
 }
 
 export function changeInLists(
@@ -28,14 +48,7 @@ export function changeInLists(
   uids: number[],
   flags: ChangeFlagsInput,
 ) {
-  updateLists(client, location, (messages) =>
-    messages.map((message) => {
-      if (!uids.includes(message.uid)) {
-        return message;
-      }
-      return { ...message, ...flags };
-    }),
-  );
+  updateLists(client, location, uids, (row) => [{ ...row, ...flags }]);
 }
 
 export function changeOpenMessages(

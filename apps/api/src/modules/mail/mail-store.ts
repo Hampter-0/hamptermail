@@ -9,19 +9,22 @@ import type {
   OriginalMessage,
   SavedFolder,
   SaveFolderInput,
+  SearchMessagesQuery,
+  SearchPage,
 } from "@hamptermail/shared";
 import type { ImapFlow } from "imapflow";
 import { emptyFolder, removeFolder } from "../folders/remove-folder.js";
 import { changeFolder, createFolder } from "../folders/save-folder.js";
 import { removeDraft, saveMessage } from "./drafts.js";
 import { listFolders } from "./folders.js";
-import { createImapPool, type MailAccount } from "./imap-pool.js";
+import { createImapPool, type ImapPool, type MailAccount } from "./imap-pool.js";
 import { inFolder } from "./in-folder.js";
 import { listMessages } from "./message-list.js";
 import { deleteForever, moveMessages } from "./move-messages.js";
 import { readAttachment, type AttachmentFile, type AttachmentLocation } from "./read-attachment.js";
 import { readConversation } from "./read-conversation.js";
 import { readMessage, type StoredMessage } from "./read-message.js";
+import { searchEverywhere } from "./search-everywhere.js";
 
 // The mail itself, which stays on the mail server. Undefined means the folder or message is gone.
 export interface MailStore {
@@ -38,6 +41,7 @@ export interface MailStore {
     account: MailAccount,
     query: ListMessagesQuery,
   ) => Promise<MessagePage | undefined>;
+  searchEverywhere: (account: MailAccount, query: SearchMessagesQuery) => Promise<SearchPage>;
   readMessage: (
     account: MailAccount,
     folder: string,
@@ -89,6 +93,22 @@ async function setFlag(client: ImapFlow, uids: number[], flag: string, on: boole
   await client.messageFlagsRemove(uids.join(","), [flag], { uid: true });
 }
 
+// Reading every folder can take a while, so it doesn't use the connection that opens your mail.
+async function searchOnOwnConnection(
+  pool: ImapPool,
+  account: MailAccount,
+  query: SearchMessagesQuery,
+) {
+  const folders = await pool.use(account, listFolders);
+  const paths = folders.filter(({ selectable }) => selectable).map(({ path }) => path);
+  const client = await pool.open(account);
+  try {
+    return await searchEverywhere(client, paths, query);
+  } finally {
+    client.close();
+  }
+}
+
 const REPLIED_FLAGS = { reply: "\\Answered", forward: "$Forwarded" };
 
 export function createImapMailStore(): MailStore {
@@ -105,6 +125,7 @@ export function createImapMailStore(): MailStore {
       pool.use(account, (client) =>
         inFolder(client, query.folder, () => listMessages(client, query)),
       ),
+    searchEverywhere: (account, query) => searchOnOwnConnection(pool, account, query),
     readMessage: (account, folder, uid) =>
       pool.use(account, (client) => inFolder(client, folder, () => readMessage(client, uid))),
     readConversation: (account, folder, uid) =>

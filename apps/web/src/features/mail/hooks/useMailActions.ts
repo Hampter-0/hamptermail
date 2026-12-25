@@ -43,6 +43,7 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
     setNotice(undefined);
     onGone(uids);
     await client.cancelQueries({ queryKey: mailKeys.lists(location) });
+    await client.cancelQueries({ queryKey: mailKeys.searches(location.mailboxId) });
     removeFromLists(client, location, uids);
   }
 

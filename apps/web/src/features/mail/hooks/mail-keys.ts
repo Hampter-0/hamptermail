@@ -1,4 +1,9 @@
-import type { FolderLocation, MessageListQuery, MessageLocation } from "../mail.api.js";
+import type {
+  FolderLocation,
+  MessageListQuery,
+  MessageLocation,
+  MessageSearchQuery,
+} from "../mail.api.js";
 
 export const mailKeys = {
   folders: (mailboxId: string) => ["folders", mailboxId],
@@ -10,6 +15,14 @@ export const mailKeys = {
     mailboxId,
     folder,
     { search, filter, group },
+  ],
+  // Searches in all folders. Under the lists of the mailbox, so they refresh together.
+  searches: (mailboxId: string) => ["messages", mailboxId, null],
+  search: ({ mailboxId, search, filter }: MessageSearchQuery) => [
+    "messages",
+    mailboxId,
+    null,
+    { search, filter },
   ],
   conversations: (mailboxId: string) => ["conversation", mailboxId],
   conversation: ({ mailboxId, folder, uid }: MessageLocation) => [

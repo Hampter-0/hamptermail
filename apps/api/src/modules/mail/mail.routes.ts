@@ -1,4 +1,8 @@
-import { folderQuerySchema, listMessagesQuerySchema } from "@hamptermail/shared";
+import {
+  folderQuerySchema,
+  listMessagesQuerySchema,
+  searchMessagesQuerySchema,
+} from "@hamptermail/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { isUuid, sendInvalidBody, sendNotFound, type IdParams } from "../../lib/http.js";
@@ -81,6 +85,15 @@ export function registerMailRoutes(
           return sendInvalidBody(reply, query.error);
         }
         const page = await mail.listMessages(readerOf(request), query.data);
+        return page ?? sendNotFound(reply);
+      });
+
+      scope.get<IdParams>("/search", async (request, reply) => {
+        const query = searchMessagesQuerySchema.safeParse(request.query);
+        if (!query.success) {
+          return sendInvalidBody(reply, query.error);
+        }
+        const page = await mail.searchMessages(readerOf(request), query.data);
         return page ?? sendNotFound(reply);
       });
 

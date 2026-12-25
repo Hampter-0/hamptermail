@@ -33,7 +33,7 @@ export function MailPage({ mailbox, place, onChange }: MailPageProps) {
   const { readingPane, afterMove, shortcuts } = usePreferences();
   const [showShortcuts, setShowShortcuts] = useState(false);
   const query = useListQuery(mailbox.id, place);
-  const findNeighbour = useNeighbours(query);
+  const findNeighbour = useNeighbours(query, place);
   const isSplit = readingPane === "right";
 
   function closeMessage() {
@@ -54,16 +54,16 @@ export function MailPage({ mailbox, place, onChange }: MailPageProps) {
       return;
     }
     if (afterMove === "next") {
-      onChange({ message: findNeighbour(uid, 1, gone) });
+      onChange(findNeighbour(1, gone) ?? { message: undefined });
       return;
     }
     closeMessage();
   });
 
   function step(direction: 1 | -1) {
-    const next = findNeighbour(uid, direction);
-    if (next !== undefined) {
-      onChange({ message: next });
+    const next = findNeighbour(direction);
+    if (next) {
+      onChange(next);
     }
   }
 
