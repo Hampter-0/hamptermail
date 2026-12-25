@@ -142,9 +142,20 @@ function respondToRead(state: FakeApiState, path: string, query: URLSearchParams
   return Response.json(message);
 }
 
+function allInboxes(state: FakeApiState, query: URLSearchParams) {
+  const own = state.messages.map((message) => ({ ...message, mailboxId: "support" }));
+  const messages = [...own, ...state.otherInboxes.messages]
+    .filter(({ seen }) => query.get("filter") !== "unread" || !seen)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return Response.json({ messages, hasMore: false, failed: state.otherInboxes.failed });
+}
+
 export function respondToMail(state: FakeApiState, route: string, body: unknown) {
   const [method = "", address = ""] = route.split(" ");
   const url = new URL(address, "http://localhost");
+  if (method === "GET" && url.pathname === "/api/inbox") {
+    return allInboxes(state, url.searchParams);
+  }
   const base = "/api/my-mailboxes/support";
   if (!url.pathname.startsWith(`${base}/`)) {
     return undefined;

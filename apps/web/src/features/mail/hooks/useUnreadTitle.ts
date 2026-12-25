@@ -1,22 +1,11 @@
-import type { MailFolder, MyMailbox } from "@hamptermail/shared";
-import { useQueries, type UseQueryResult } from "@tanstack/react-query";
+import type { MyMailbox } from "@hamptermail/shared";
 import { useEffect } from "react";
 import { setTitleCount } from "../../../lib/title-count.js";
-import { foldersQuery } from "./useFolders.js";
-
-function countUnread(results: UseQueryResult<MailFolder[]>[]) {
-  return results
-    .flatMap(({ data = [] }) => data)
-    .filter(({ role }) => role === "inbox")
-    .reduce((total, { unread }) => total + unread, 0);
-}
+import { useUnreadCount } from "./useUnreadCount.js";
 
 // Counts the inboxes of all your mailboxes in the title of the tab.
 export function useUnreadTitle(mailboxes: MyMailbox[]) {
-  const unread = useQueries({
-    queries: mailboxes.map(({ id }) => foldersQuery(id)),
-    combine: countUnread,
-  });
+  const unread = useUnreadCount(mailboxes);
   useEffect(() => {
     setTitleCount(unread);
     return () => {

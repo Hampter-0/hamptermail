@@ -12,11 +12,26 @@ export interface MailNotice {
   undo?: () => void;
 }
 
+// Every action remembers where it was for. By the time it's done, you can be in another mailbox.
+interface FlagsInput {
+  location: FolderLocation;
+  uids: number[];
+  change: ChangeFlagsInput;
+}
+
 interface MoveInput {
+  location: FolderLocation;
   uids: number[];
   target: MoveTarget;
   // What to call the folder in the notice.
   label: string;
+}
+
+interface UndoInput {
+  // Where they came from.
+  location: FolderLocation;
+  from: string;
+  uids: number[];
 }
 
 function countText(count: number) {
@@ -31,8 +46,8 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
   const client = useQueryClient();
   const [notice, setNotice] = useState<MailNotice>();
 
-  async function refresh() {
-    await refreshMailbox(client, location.mailboxId);
+  async function refresh(place = location) {
+    await refreshMailbox(client, place.mailboxId);
   }
 
   // Shows the result right away instead of waiting for the mail server.
@@ -41,43 +56,46 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
     onGone(uids);
     await client.cancelQueries({ queryKey: mailKeys.lists(location) });
     await client.cancelQueries({ queryKey: mailKeys.searches(location.mailboxId) });
+    await client.cancelQueries({ queryKey: mailKeys.inboxes });
     removeFromLists(client, location, uids);
   }
 
   const flags = useMutation({
-    mutationFn: ({ uids, change }: { uids: number[]; change: ChangeFlagsInput }) =>
-      changeFlags(location, uids, change),
-    onMutate: ({ uids, change }) => {
-      changeInLists(client, location, uids, change);
-      changeOpenMessages(client, location, uids, change);
+    mutationFn: (input: FlagsInput) => changeFlags(input.location, input.uids, input.change),
+    onMutate: (input) => {
+      changeInLists(client, input.location, input.uids, input.change);
+      changeOpenMessages(client, input.location, input.uids, input.change);
     },
-    onError: async (_error, { uids }) => {
+    onError: async (_error, input) => {
       setNotice({ text: "Could not change that. Try again." });
-      for (const uid of uids) {
-        await client.invalidateQueries({ queryKey: mailKeys.message({ ...location, uid }) });
+      for (const uid of input.uids) {
+        await client.invalidateQueries({ queryKey: mailKeys.message({ ...input.location, uid }) });
       }
-      await refresh();
+      await refresh(input.location);
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: mailKeys.folders(location.mailboxId) }),
+    onSuccess: (_result, input) =>
+      client.invalidateQueries({ queryKey: mailKeys.folders(input.location.mailboxId) }),
   });
 
   const undo = useMutation({
-    mutationFn: ({ from, uids, folder }: { from: string; uids: number[]; folder: string }) =>
-      moveMessages({ mailboxId: location.mailboxId, folder: from }, uids, { folder }),
+    mutationFn: (input: UndoInput) =>
+      moveMessages({ mailboxId: input.location.mailboxId, folder: input.from }, input.uids, {
+        folder: input.location.folder,
+      }),
     onMutate: () => {
       setNotice(undefined);
     },
     onError: () => {
       setNotice({ text: "Could not put it back." });
     },
-    onSettled: refresh,
+    onSettled: (_result, _error, input) => refresh(input.location),
   });
 
   const move = useMutation({
-    mutationFn: ({ uids, target }: MoveInput) => moveMessages(location, uids, target),
+    mutationFn: (input: MoveInput) => moveMessages(input.location, input.uids, input.target),
     onMutate: ({ uids }) => takeAway(uids),
-    onSuccess: (moved, { uids, label }) => {
-      const text = `Moved ${countText(uids.length)} to ${label}.`;
+    onSuccess: (moved, input) => {
+      const text = `Moved ${countText(input.uids.length)} to ${input.label}.`;
       if (moved.uids.length === 0) {
         setNotice({ text });
         return;
@@ -85,14 +103,14 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
       setNotice({
         text,
         undo: () => {
-          undo.mutate({ from: moved.folder, uids: moved.uids, folder: location.folder });
+          undo.mutate({ location: input.location, from: moved.folder, uids: moved.uids });
         },
       });
     },
     onError: () => {
       setNotice({ text: "Could not move that. Try again." });
     },
-    onSettled: refresh,
+    onSettled: (_result, _error, input) => refresh(input.location),
   });
 
   return {
@@ -100,15 +118,15 @@ export function useMailActions(location: FolderLocation, onGone: (uids: number[]
     notify: (text: string) => {
       setNotice({ text });
     },
-    refresh,
+    refresh: () => refresh(),
     dismissNotice: () => {
       setNotice(undefined);
     },
     changeFlags: (uids: number[], change: ChangeFlagsInput) => {
-      flags.mutate({ uids, change });
+      flags.mutate({ location, uids, change });
     },
     move: (uids: number[], target: MoveTarget, label: string) => {
-      move.mutate({ uids, target, label });
+      move.mutate({ location, uids, target, label });
     },
     deleteForever: async (uids: number[]) => {
       await deleteForever(location, uids);

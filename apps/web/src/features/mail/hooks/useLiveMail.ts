@@ -18,6 +18,7 @@ function refreshInbox(client: QueryClient, mailboxId: string) {
     return;
   }
   void client.invalidateQueries({ queryKey: mailKeys.lists({ mailboxId, folder: "INBOX" }) });
+  void client.invalidateQueries({ queryKey: mailKeys.inboxes });
   void client.invalidateQueries({ queryKey: mailKeys.folders(mailboxId) });
   void client.invalidateQueries({ queryKey: mailKeys.conversations(mailboxId) });
 }
@@ -36,6 +37,7 @@ export function useLiveMail(mailboxes: MyMailbox[]) {
   });
   const onReturn = useEffectEvent(() => {
     void client.invalidateQueries({ queryKey: ["messages"] });
+    void client.invalidateQueries({ queryKey: mailKeys.inboxes });
     void client.invalidateQueries({ queryKey: ["folders"] });
     notifier?.changed();
   });

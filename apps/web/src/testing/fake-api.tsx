@@ -3,6 +3,7 @@ import type {
   ChangePreferencesInput,
   Contact,
   ConversationMessage,
+  InboxPage,
   Domain,
   Mailbox,
   MailFilters,
@@ -58,6 +59,8 @@ export interface FakeApiState {
   mailboxes: Mailbox[];
   serverAccounts: ServerAccounts;
   messages: Message[];
+  // What the other mailboxes have.
+  otherInboxes: Omit<InboxPage, "hasMore">;
   // Only a search in all folders finds these.
   elsewhere: (Message & { folder: string })[];
   // The others in the conversation of whatever you open.
@@ -167,6 +170,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     mailboxes: [],
     serverAccounts: { status: "off", addresses: [] },
     messages: [],
+    otherInboxes: { messages: [], failed: [] },
     elsewhere: [],
     conversation: [],
     moved: [],
