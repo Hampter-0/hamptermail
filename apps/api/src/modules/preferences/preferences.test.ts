@@ -18,6 +18,7 @@ const defaults = {
   markRead: "now",
   afterMove: "list",
   shortcuts: true,
+  imageSenders: [],
 };
 
 describe("preferences", () => {
@@ -32,6 +33,15 @@ describe("preferences", () => {
       ...defaults,
       markRead: "never",
       shortcuts: false,
+    });
+  });
+
+  it("keeps senders in lower case", async () => {
+    const { admin } = setup;
+    await admin.send("PATCH", "/api/preferences", { imageSenders: ["News@Shop.example"] });
+    expect(await admin.get("/api/preferences")).toEqual({
+      ...defaults,
+      imageSenders: ["news@shop.example"],
     });
   });
 

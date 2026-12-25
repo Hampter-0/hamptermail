@@ -40,6 +40,18 @@ describe("preferences", () => {
     });
   });
 
+  it("forgets a sender whose images you always saw", async () => {
+    const api = installFakeApi({
+      preferences: { imageSenders: ["a@shop.example", "b@shop.example"] },
+    });
+    renderApp("/settings/preferences");
+    fireEvent.click(await screen.findByRole("button", { name: "Remove a@shop.example" }, slow));
+    await waitFor(() => {
+      expect(api.preferences.imageSenders).toEqual(["b@shop.example"]);
+    });
+    expect(screen.queryByText("a@shop.example")).toBeNull();
+  });
+
   it("lists the shortcuts", async () => {
     installFakeApi();
     renderApp("/settings/preferences");

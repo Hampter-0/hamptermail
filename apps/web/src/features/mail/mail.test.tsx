@@ -119,6 +119,23 @@ describe("mail", () => {
     );
   });
 
+  it("remembers whose images to show", async () => {
+    const message = fakeMessage({
+      uid: 1,
+      from: [{ name: "Shop", address: "News@shop.example" }],
+      text: null,
+      html: '<img src="https://shop.example/a.png">',
+    });
+    const { api } = await openMailbox([message], "?message=1");
+    const frame = await screen.findByTitle("Message");
+    clickButton("Always for this sender");
+
+    await waitFor(() => {
+      expect(frame.getAttribute("srcdoc")).toMatch(/img-src[^;]* https: http:;/);
+    });
+    expect(api.preferences).toEqual({ imageSenders: ["news@shop.example"] });
+  });
+
   it("explains what is wrong with the mail server and can try again", async () => {
     const api = installFakeApi({ mailboxes: [support], mailProblem: "WRONG_PASSWORD" });
     renderApp("/mail/support");
