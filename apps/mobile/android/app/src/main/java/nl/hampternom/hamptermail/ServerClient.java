@@ -20,16 +20,34 @@ class ServerClient {
         this.server = server;
     }
 
-    String get(String path) throws IOException {
+    private HttpURLConnection connect(String path, int silenceMs) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(server + path).openConnection();
         connection.setConnectTimeout(TIMEOUT_MS);
-        connection.setReadTimeout(TIMEOUT_MS);
+        connection.setReadTimeout(silenceMs);
         // A redirect would take the cookies to another address.
         connection.setInstanceFollowRedirects(false);
         String cookies = CookieManager.getInstance().getCookie(server);
         if (cookies != null) {
             connection.setRequestProperty("Cookie", cookies);
         }
+        return connection;
+    }
+
+    /** For an answer that never ends. Hang up yourself. */
+    HttpURLConnection openStream(String path, int silenceMs) throws IOException {
+        HttpURLConnection connection = connect(path, silenceMs);
+        connection.setRequestProperty("Accept", "text/event-stream");
+        // A proxy that compresses would hold everything back.
+        connection.setRequestProperty("Accept-Encoding", "identity");
+        if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+            connection.disconnect();
+            throw new IOException("Answered with " + connection.getResponseCode());
+        }
+        return connection;
+    }
+
+    String get(String path) throws IOException {
+        HttpURLConnection connection = connect(path, TIMEOUT_MS);
         try {
             if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 throw new IOException("Answered with " + connection.getResponseCode());

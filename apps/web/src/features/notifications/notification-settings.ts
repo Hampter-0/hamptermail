@@ -7,6 +7,8 @@ const settingsSchema = z.object({
   isOn: z.boolean(),
   // Mailboxes you don't want to hear about.
   muted: z.array(z.string()),
+  // Only for the app on a phone.
+  staysConnected: z.boolean().default(true),
 });
 
 export type NotificationSettings = z.infer<typeof settingsSchema>;
@@ -17,7 +19,7 @@ function parse(stored: string | null): NotificationSettings {
   try {
     return settingsSchema.parse(JSON.parse(stored ?? ""));
   } catch {
-    return { isOn: false, muted: [] };
+    return { isOn: false, muted: [], staysConnected: true };
   }
 }
 

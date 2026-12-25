@@ -22,7 +22,6 @@ export function PhoneNotificationSwitch({ isOn }: { isOn: boolean }) {
     <>
       <Switch
         label="Show notifications for new mail"
-        hint="Right away while Hamptermail is open in the background. After you close it, your phone looks about every 15 minutes."
         checked={isOn}
         onChange={(event) => void change(event.target.checked)}
       />

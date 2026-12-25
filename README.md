@@ -76,7 +76,7 @@ The app opens your own Hamptermail, and adds what a browser on a phone can't do:
 2. Enter the address of your server. It has to use https.
 3. Sign in, and turn on notifications under **Settings › Notifications**.
 
-Notifications come from your own server, without Google in between. While the app is open in the background they arrive right away. After you close it, your phone looks about every 15 minutes. Passkeys don't work in the app, so sign in with your password there.
+Notifications come from your own server, without Google in between. For that the app stays connected, also after you close it, and Android shows a quiet notification that says so. Allow it to keep running in the background when your phone asks. You can turn this off under **Settings › Notifications**, and then your phone looks about every 15 minutes. Passkeys don't work in the app, so sign in with your password there.
 
 ### Settings
 

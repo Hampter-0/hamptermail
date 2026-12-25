@@ -22,7 +22,8 @@ class MailCheck {
         notifications = new MailNotifications(context);
     }
 
-    void run() throws IOException, JSONException {
+    /** Without an id it looks in every mailbox. */
+    void run(String mailboxId) throws IOException, JSONException {
         synchronized (ONE_AT_A_TIME) {
             String server = settings.server();
             if (server == null || !settings.notifies()) {
@@ -35,7 +36,10 @@ class MailCheck {
             }
             JSONArray mailboxes = new JSONArray(client.get("/api/my-mailboxes"));
             for (int index = 0; index < mailboxes.length(); index++) {
-                lookIn(client, mailboxes.getJSONObject(index));
+                JSONObject mailbox = mailboxes.getJSONObject(index);
+                if (mailboxId == null || mailboxId.equals(mailbox.getString("id"))) {
+                    lookIn(client, mailbox);
+                }
             }
         }
     }

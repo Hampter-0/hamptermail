@@ -10,8 +10,9 @@ const HEADERS = {
   // nginx would hold everything back otherwise.
   "x-accel-buffering": "no",
 };
-// Proxies hang up on connections that stay quiet for a minute.
-const HEARTBEAT_MS = 25_000;
+// Proxies hang up on connections that stay quiet for a minute. Not more often than needed, because
+// each one wakes up the phones that listen.
+const HEARTBEAT_MS = 45_000;
 // The browser connects again by itself, and then we look again at who may see what.
 const MAX_STREAM_MS = 15 * 60_000;
 

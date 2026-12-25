@@ -53,8 +53,10 @@ public class MailWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        // Some phones stop everything that runs for long.
+        ConnectionService.start(getApplicationContext());
         try {
-            new MailCheck(getApplicationContext()).run();
+            new MailCheck(getApplicationContext()).run(null);
         } catch (IOException | JSONException error) {
             // The next round tries again.
             Log.w("Hamptermail", "Could not look for new mail", error);

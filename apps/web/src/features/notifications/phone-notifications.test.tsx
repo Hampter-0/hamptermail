@@ -26,7 +26,11 @@ describe("notifications in the app", () => {
     renderApp("/settings/notifications");
     fireEvent.click(await screen.findByLabelText(switchName, {}, slow));
     await waitFor(() => {
-      expect(phone).toHaveBeenCalledWith("Phone", "setNotifications", { isOn: true, muted: [] });
+      expect(phone).toHaveBeenCalledWith("Phone", "setNotifications", {
+        isOn: true,
+        staysConnected: true,
+        muted: [],
+      });
     });
 
     act(() => {
@@ -38,7 +42,23 @@ describe("notifications in the app", () => {
     await waitFor(() => {
       expect(phone).toHaveBeenLastCalledWith("Phone", "setNotifications", {
         isOn: true,
+        staysConnected: true,
         muted: ["support"],
+      });
+    });
+  });
+
+  it("can look now and then instead of staying connected", async () => {
+    installFakeApi({ mailboxes: [support] });
+    const phone = installFakePhone();
+    renderApp("/settings/notifications");
+    fireEvent.click(await screen.findByLabelText(switchName, {}, slow));
+    fireEvent.click(await screen.findByLabelText("Show new mail right away"));
+    await waitFor(() => {
+      expect(phone).toHaveBeenLastCalledWith("Phone", "setNotifications", {
+        isOn: true,
+        staysConnected: false,
+        muted: [],
       });
     });
   });

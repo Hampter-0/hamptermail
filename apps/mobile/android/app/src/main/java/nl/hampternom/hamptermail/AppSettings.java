@@ -10,6 +10,8 @@ class AppSettings {
 
     private static final String SERVER = "server";
     private static final String NOTIFIES = "notifies";
+    private static final String CONNECTED = "stays-connected";
+    private static final String ASKED_BATTERY = "asked-battery";
     private static final String MUTED = "muted";
     private static final String LAST_MAIL = "last-mail ";
 
@@ -40,8 +42,26 @@ class AppSettings {
         return stored.getStringSet(MUTED, Set.of()).contains(mailboxId);
     }
 
-    void setNotifications(boolean isOn, Set<String> muted) {
-        stored.edit().putBoolean(NOTIFIES, isOn).putStringSet(MUTED, new HashSet<>(muted)).apply();
+    // Whether new mail should show right away, instead of every fifteen minutes.
+    boolean staysConnected() {
+        return stored.getBoolean(CONNECTED, true);
+    }
+
+    void setNotifications(boolean isOn, boolean staysConnected, Set<String> muted) {
+        stored
+            .edit()
+            .putBoolean(NOTIFIES, isOn)
+            .putBoolean(CONNECTED, staysConnected)
+            .putStringSet(MUTED, new HashSet<>(muted))
+            .apply();
+    }
+
+    boolean askedAboutBattery() {
+        return stored.getBoolean(ASKED_BATTERY, false);
+    }
+
+    void setAskedAboutBattery() {
+        stored.edit().putBoolean(ASKED_BATTERY, true).apply();
     }
 
     // Null when we never looked in this mailbox.

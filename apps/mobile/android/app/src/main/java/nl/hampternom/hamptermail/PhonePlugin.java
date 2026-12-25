@@ -63,6 +63,7 @@ public class PhonePlugin extends Plugin {
     @PluginMethod
     public void forgetServer(PluginCall call) {
         MailWorker.stop(getContext());
+        ConnectionService.stop(getContext());
         new MailNotifications(getContext()).clear();
         settings.clear();
         CookieManager.getInstance().removeAllCookies(null);
@@ -98,7 +99,12 @@ public class PhonePlugin extends Plugin {
     public void setNotifications(PluginCall call) throws JSONException {
         Set<String> muted = new HashSet<>(call.getArray("muted").toList());
         boolean isOn = call.getBoolean("isOn", false);
-        settings.setNotifications(isOn, muted);
+        // Older servers don't say anything about this.
+        boolean staysConnected = call.getBoolean("staysConnected", true);
+        settings.setNotifications(isOn, staysConnected, muted);
+        if (!isOn || !staysConnected) {
+            ConnectionService.stop(getContext());
+        }
         if (!isOn) {
             MailWorker.stop(getContext());
             call.resolve();
@@ -106,6 +112,10 @@ public class PhonePlugin extends Plugin {
         }
         MailWorker.start(getContext());
         MailWorker.checkNow(getContext());
+        if (staysConnected) {
+            ConnectionService.start(getContext());
+            getActivity().runOnUiThread(() -> BatterySettings.askOnce(getActivity(), settings));
+        }
         call.resolve();
     }
 

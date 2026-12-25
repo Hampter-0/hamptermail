@@ -41,8 +41,13 @@ export async function allowPhoneNotifications() {
   return z.object({ isAllowed: z.boolean() }).parse(await ask("allowNotifications")).isAllowed;
 }
 
-export async function setPhoneNotifications(isOn: boolean, muted: string[]) {
-  await ask("setNotifications", { isOn, muted });
+export async function setPhoneNotifications(settings: {
+  isOn: boolean;
+  // Shows new mail right away, instead of every fifteen minutes.
+  staysConnected: boolean;
+  muted: string[];
+}) {
+  await ask("setNotifications", settings);
 }
 
 export async function checkMailOnPhone() {
