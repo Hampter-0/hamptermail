@@ -87,6 +87,7 @@ describe("reading mail", () => {
       cc: [],
       thread: noThread,
       warnings: [],
+      unsubscribe: null,
       content: [{ type: "text/html", text: '<img src="cid:logo">' }],
       attachments: [{ part: "2", name: "logo.png", type: "image/png", size: 9, contentId: "logo" }],
       truncated: false,

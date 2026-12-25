@@ -10,6 +10,7 @@ import { MessageBody } from "./MessageBody.js";
 import { MessageHeader } from "./MessageHeader.js";
 import { MessageToolbar } from "./MessageToolbar.js";
 import { SenderWarnings } from "./SenderWarnings.js";
+import { UnsubscribeButton } from "./UnsubscribeButton.js";
 
 export interface MessageViewProps {
   location: MessageLocation;
@@ -22,7 +23,7 @@ export interface MessageViewProps {
 
 export function MessageView(props: MessageViewProps) {
   const [showsImages, setShowsImages] = useState(false);
-  const { location, message, actions } = props;
+  const { location, message, actions, rights } = props;
   useMarkRead(!message.seen, () => {
     actions.changeFlags([location.uid], { seen: true });
   });
@@ -32,6 +33,9 @@ export function MessageView(props: MessageViewProps) {
       <MessageToolbar {...props} showsImages={showsImages} />
       <div className="space-y-6 px-5 py-6 md:px-8">
         <MessageHeader message={message} />
+        {rights.canSend && (
+          <UnsubscribeButton location={location} message={message} actions={actions} />
+        )}
         <SenderWarnings message={message} />
         <AttachmentList location={location} attachments={message.attachments} />
         <MessageBody

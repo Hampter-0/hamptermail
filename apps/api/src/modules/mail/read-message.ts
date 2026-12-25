@@ -4,12 +4,19 @@ import type {
   MessageSummary,
   MessageThread,
   SenderWarning,
+  Unsubscribe,
 } from "@hamptermail/shared";
 import type { ImapFlow } from "imapflow";
 import type { MessageContent } from "./message-body.js";
 import { summaryFields, toAddresses, toSummary } from "./message-list.js";
 import { checkHeaders, senderWarnings } from "./sender-warnings.js";
 import { threadFields, threadOf } from "./thread-headers.js";
+import {
+  mailToSend,
+  unsubscribeHeaders,
+  unsubscribeOption,
+  type UnsubscribeMail,
+} from "../unsubscribe/unsubscribe-options.js";
 import { messageParts, type AttachmentPart, type ContentPart } from "./message-parts.js";
 
 export interface StoredMessage {
@@ -17,6 +24,9 @@ export interface StoredMessage {
   cc: MailAddress[];
   thread: MessageThread;
   warnings: SenderWarning[];
+  unsubscribe: Unsubscribe | null;
+  // Only when it goes by mail.
+  unsubscribeMail?: UnsubscribeMail;
   content: MessageContent[];
   attachments: AttachmentPart[];
   truncated: boolean;
@@ -36,6 +46,14 @@ async function readContent(client: ImapFlow, uid: number, { part, type }: Conten
   return { type, text: await text(content) };
 }
 
+// Answering a fake only tells them that someone reads this mailbox.
+function unsubscribeFrom(headers: string, warnings: SenderWarning[]) {
+  if (warnings.length > 0) {
+    return { unsubscribe: null };
+  }
+  return { unsubscribe: unsubscribeOption(headers), unsubscribeMail: mailToSend(headers) };
+}
+
 // Works on the folder that is open. Doesn't mark the message as read.
 export async function readMessage(
   client: ImapFlow,
@@ -43,7 +61,10 @@ export async function readMessage(
 ): Promise<StoredMessage | undefined> {
   const message = await client.fetchOne(
     String(uid),
-    { ...summaryFields, headers: [...threadFields.headers, ...checkHeaders] },
+    {
+      ...summaryFields,
+      headers: [...threadFields.headers, ...checkHeaders, ...unsubscribeHeaders],
+    },
     { uid: true },
   );
   if (!message) {
@@ -58,9 +79,12 @@ export async function readMessage(
     content.push(await readContent(client, uid, part));
   }
   const summary = toSummary(message);
+  const headers = message.headers?.toString() ?? "";
+  const warnings = senderWarnings(summary.from, headers);
   return {
     summary,
-    warnings: senderWarnings(summary.from, message.headers?.toString() ?? ""),
+    warnings,
+    ...unsubscribeFrom(headers, warnings),
     cc: toAddresses(message.envelope?.cc),
     thread: {
       ...threadOf(message),

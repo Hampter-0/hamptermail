@@ -99,6 +99,10 @@ export async function readConversation(location: MessageLocation) {
   return z.array(conversationMessageSchema).parse(await response.json());
 }
 
+export async function unsubscribe(location: MessageLocation) {
+  await apiFetch(messageUrl(location, "/unsubscribe"), "POST");
+}
+
 function actionUrl({ mailboxId, folder }: FolderLocation, action = "") {
   const query = new URLSearchParams({ folder });
   return `/api/my-mailboxes/${mailboxId}/messages${action}?${query.toString()}`;

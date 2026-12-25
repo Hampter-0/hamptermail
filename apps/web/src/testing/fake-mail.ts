@@ -31,6 +31,7 @@ export function fakeMessage(overrides: Partial<Message> & { uid: number }): Mess
     truncated: false,
     attachments: [],
     warnings: [],
+    unsubscribe: null,
     ...overrides,
   };
 }
@@ -108,6 +109,9 @@ function respondToAction(state: FakeApiState, action: string, body: unknown) {
   }
   if (action === "POST /messages/move") {
     return moveMessages(state, body as UidsInput & { target: MoveTarget });
+  }
+  if (/^POST \/messages\/\d+\/unsubscribe$/.test(action)) {
+    return new Response(null, { status: 204 });
   }
   if (action === "POST /messages/delete-forever") {
     takeOut(state, (body as UidsInput).uids);
