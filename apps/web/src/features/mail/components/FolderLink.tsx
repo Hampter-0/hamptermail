@@ -1,7 +1,9 @@
 import type { MailFolder } from "@hamptermail/shared";
 import { Link } from "@tanstack/react-router";
 import { navItemClasses } from "../../../components/ui/nav-item-classes.js";
+import { cn } from "../../../lib/cn.js";
 import { folderLabel } from "../format.js";
+import { useFolderDrop } from "../hooks/useFolderDrop.js";
 import { FolderIcon } from "./FolderIcon.js";
 import { UnreadBadge } from "./UnreadBadge.js";
 
@@ -19,6 +21,7 @@ function unreadToShow({ role, unread }: MailFolder) {
 }
 
 export function FolderLink({ mailboxId, folder }: { mailboxId: string; folder: MailFolder }) {
+  const { isOver, handlers } = useFolderDrop(mailboxId, folder);
   const style = { paddingLeft: BASE_PADDING_PX + folder.depth * INDENT_PX };
   const content = (
     <>
@@ -42,7 +45,9 @@ export function FolderLink({ mailboxId, folder }: { mailboxId: string; folder: M
       params={{ mailboxId }}
       search={{ folder: folder.path }}
       style={style}
-      className={navItemClasses}
+      className={cn(navItemClasses, isOver && "bg-accent/25 text-text ring-1 ring-accent")}
+      draggable={false}
+      {...handlers}
     >
       {content}
       <UnreadBadge count={unreadToShow(folder)} />

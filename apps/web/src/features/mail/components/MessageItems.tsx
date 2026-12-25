@@ -1,7 +1,9 @@
 import type { ListedMessage, MailFolder } from "@hamptermail/shared";
 import { groupMessages } from "../conversations.js";
 import type { MailActions } from "../hooks/useMailActions.js";
+import { useMessageDrag } from "../hooks/useMessageDrag.js";
 import { useSelection } from "../hooks/useSelection.js";
+import type { FolderLocation } from "../mail.api.js";
 import { ConversationRows } from "./ConversationRows.js";
 import { MoveActions } from "./MoveActions.js";
 import { ReadToggle } from "./ReadToggle.js";
@@ -11,7 +13,7 @@ interface MessageItemsProps {
   messages: ListedMessage[];
   openUid?: number;
   folders: MailFolder[];
-  currentFolder: string;
+  location: FolderLocation;
   actions: MailActions;
   canMove: boolean;
 }
@@ -20,12 +22,17 @@ export function MessageItems({
   messages,
   openUid,
   folders,
-  currentFolder,
+  location,
   actions,
   canMove,
 }: MessageItemsProps) {
   const { selected, toggle, toggleAll, clear } = useSelection(messages.map(({ uid }) => uid));
-  const role = folders.find(({ path }) => path === currentFolder)?.role;
+  const drag = useMessageDrag({ location, messages, selected, actions });
+  let onDragStart: typeof drag | undefined;
+  if (canMove) {
+    onDragStart = drag;
+  }
+  const role = folders.find(({ path }) => path === location.folder)?.role;
   const hasUnread = messages.some(({ uid, seen }) => !seen && selected.includes(uid));
 
   return (
@@ -47,7 +54,7 @@ export function MessageItems({
             <MoveActions
               uids={selected}
               folders={folders}
-              currentFolder={currentFolder}
+              currentFolder={location.folder}
               actions={actions}
             />
           )}
@@ -62,6 +69,7 @@ export function MessageItems({
             selected={selected}
             showRecipients={role === "sent" || role === "drafts"}
             onToggle={toggle}
+            onDragStart={onDragStart}
           />
         ))}
       </ul>
