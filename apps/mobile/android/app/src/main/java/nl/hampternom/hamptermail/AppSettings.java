@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.HashSet;
 import java.util.Set;
+import org.json.JSONException;
 
 /** What the app itself remembers. Everything else is on the server. */
 class AppSettings {
@@ -12,6 +13,7 @@ class AppSettings {
     private static final String NOTIFIES = "notifies";
     private static final String CONNECTED = "stays-connected";
     private static final String ASKED_BATTERY = "asked-battery";
+    private static final String PUSH_APP = "push-app";
     private static final String MUTED = "muted";
     private static final String LAST_MAIL = "last-mail ";
 
@@ -38,8 +40,29 @@ class AppSettings {
         return stored.getBoolean(NOTIFIES, false);
     }
 
+    Set<String> muted() {
+        return stored.getStringSet(MUTED, Set.of());
+    }
+
     boolean isMuted(String mailboxId) {
-        return stored.getStringSet(MUTED, Set.of()).contains(mailboxId);
+        return muted().contains(mailboxId);
+    }
+
+    // Null when the server doesn't tell us about new mail by itself.
+    PushApp pushApp() {
+        return PushApp.parse(stored.getString(PUSH_APP, null));
+    }
+
+    void setPushApp(PushApp app) {
+        if (app == null) {
+            stored.edit().remove(PUSH_APP).commit();
+            return;
+        }
+        try {
+            stored.edit().putString(PUSH_APP, app.toJson()).commit();
+        } catch (JSONException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     // Whether new mail should show right away, instead of every fifteen minutes.

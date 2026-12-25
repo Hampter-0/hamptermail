@@ -53,8 +53,9 @@ public class MailWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        // Some phones stop everything that runs for long.
-        ConnectionService.start(getApplicationContext());
+        // Signs up again when Google or the server forgot us, and some phones stop everything that
+        // runs for long.
+        Listening.update(getApplicationContext());
         try {
             new MailCheck(getApplicationContext()).run(null);
         } catch (IOException | JSONException error) {

@@ -23,6 +23,7 @@ import { listMessages } from "./message-list.js";
 import { deleteForever, moveMessages } from "./move-messages.js";
 import { readAttachment, type AttachmentFile, type AttachmentLocation } from "./read-attachment.js";
 import { readConversation } from "./read-conversation.js";
+import { readDraft, type StoredDraft } from "./read-draft.js";
 import { readMessage, type StoredMessage } from "./read-message.js";
 import { searchEverywhere } from "./search-everywhere.js";
 
@@ -73,10 +74,11 @@ export interface MailStore {
   // Returns its number in the folder, or null when the mail server doesn't tell.
   saveMessage: (
     account: MailAccount,
-    role: "sent" | "drafts",
+    role: "sent" | "drafts" | "inbox",
     content: Buffer,
     flags: string[],
   ) => Promise<number | null>;
+  readDraft: (account: MailAccount, uid: number) => Promise<StoredDraft | undefined>;
   removeDraft: (account: MailAccount, uid: number) => Promise<void>;
   markReplied: (account: MailAccount, original: OriginalMessage) => Promise<void>;
   close: () => void;
@@ -149,6 +151,7 @@ export function createImapMailStore(): MailStore {
     },
     saveMessage: (account, role, content, flags) =>
       pool.use(account, (client) => saveMessage(client, role, content, flags)),
+    readDraft: (account, uid) => pool.use(account, (client) => readDraft(client, uid)),
     removeDraft: (account, uid) => pool.use(account, (client) => removeDraft(client, uid)),
     markReplied: async (account, { folder, uid, kind }) => {
       await pool.use(account, (client) =>

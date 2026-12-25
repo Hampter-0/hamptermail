@@ -1,5 +1,8 @@
 import type { MailboxRights, Message } from "@hamptermail/shared";
 import { useState } from "react";
+import { ScheduledBanner } from "../../schedule/components/ScheduledBanner.js";
+import { useScheduled } from "../../schedule/hooks/useScheduled.js";
+import { useFolders } from "../hooks/useFolders.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import { useMarkRead } from "../hooks/useMarkRead.js";
 import type { MessageLocation } from "../mail.api.js";
@@ -24,6 +27,11 @@ export interface MessageViewProps {
 export function MessageView(props: MessageViewProps) {
   const [showsImages, setShowsImages] = useState(false);
   const { location, message, actions, rights } = props;
+  const { data: folders = [] } = useFolders(location.mailboxId);
+  const isDraft = folders.find(({ path }) => path === location.folder)?.role === "drafts";
+  const scheduled = useScheduled(location.mailboxId, isDraft).find(
+    ({ draftUid }) => isDraft && draftUid === location.uid,
+  );
   useMarkRead(!message.seen, () => {
     actions.changeFlags([location.uid], { seen: true });
   });
@@ -37,6 +45,13 @@ export function MessageView(props: MessageViewProps) {
           <UnsubscribeButton location={location} message={message} actions={actions} />
         )}
         <SenderWarnings message={message} />
+        {scheduled && (
+          <ScheduledBanner
+            mailboxId={location.mailboxId}
+            scheduled={scheduled}
+            canSend={rights.canSend}
+          />
+        )}
         <AttachmentList location={location} attachments={message.attachments} />
         <MessageBody
           message={message}

@@ -25,7 +25,8 @@ public class ConnectionService extends Service {
 
     static void start(Context context) {
         AppSettings settings = new AppSettings(context);
-        if (settings.server() == null || !settings.notifies() || !settings.staysConnected()) {
+        boolean isWanted = settings.notifies() && settings.staysConnected() && settings.pushApp() == null;
+        if (settings.server() == null || !isWanted) {
             return;
         }
         try {
@@ -38,6 +39,11 @@ public class ConnectionService extends Service {
 
     static void stop(Context context) {
         context.stopService(new Intent(context, ConnectionService.class));
+    }
+
+    /** Also takes it out of the settings of the phone, because it never shows again. */
+    static void forgetNotification(Context context) {
+        context.getSystemService(NotificationManager.class).deleteNotificationChannel(CHANNEL);
     }
 
     @Override

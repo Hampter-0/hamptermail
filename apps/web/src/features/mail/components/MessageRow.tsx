@@ -1,8 +1,9 @@
 import type { MessageSummary } from "@hamptermail/shared";
 import { Link, linkOptions, type LinkProps } from "@tanstack/react-router";
 import { useEffect, useRef, type DragEvent, type ReactNode } from "react";
-import { Paperclip, Reply, Star } from "lucide-react";
+import { Clock, Paperclip, Reply, Star } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
+import { formatSendTime } from "../../schedule/send-times.js";
 import { formatShortDate, namesOf, subjectLabel } from "../format.js";
 
 interface MessageRowProps {
@@ -11,6 +12,8 @@ interface MessageRowProps {
   isSelected?: boolean;
   // Missing when you can't tick it.
   onToggle?: (withShift: boolean) => void;
+  // When this draft goes out by itself.
+  sendAt?: string;
   // For lists with messages from several places: which one, and how to open it there.
   origin?: string;
   link?: LinkProps;
@@ -36,6 +39,7 @@ export function MessageRow({
   isOpen,
   isSelected = false,
   onToggle,
+  sendAt,
   origin,
   link,
   onDragStart,
@@ -117,6 +121,9 @@ export function MessageRow({
             <span className="max-w-32 shrink-0 truncate rounded bg-white/8 px-1.5 text-xs">
               {origin}
             </span>
+          )}
+          {sendAt && (
+            <Clock aria-label={`Goes out ${formatSendTime(sendAt)}`} className="text-accent-soft" />
           )}
           {message.answered && <Reply aria-label="Answered" />}
           {message.hasAttachments && <Paperclip aria-label="Has attachments" />}

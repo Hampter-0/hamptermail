@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Button } from "../../../components/ui/Button.js";
 import { ConfirmDialog } from "../../../components/ui/ConfirmDialog.js";
 import { IconButton } from "../../../components/ui/IconButton.js";
+import { SendLaterMenu } from "../../schedule/components/SendLaterMenu.js";
 import type { DraftStatus } from "../draft-saver.js";
 
 const STATUS_TEXT: Record<DraftStatus, string> = {
@@ -17,6 +18,7 @@ interface ComposeToolbarProps {
   canSend: boolean;
   status: DraftStatus;
   onSend: () => void;
+  onSendLater: (time: Date) => void;
   onAttach: (files: File[]) => void;
   onDiscard: () => Promise<void>;
   onClose: () => void;
@@ -27,6 +29,7 @@ export function ComposeToolbar({
   canSend,
   status,
   onSend,
+  onSendLater,
   onAttach,
   onDiscard,
   onClose,
@@ -53,6 +56,7 @@ export function ComposeToolbar({
         <Send />
         {sendLabel}
       </Button>
+      <SendLaterMenu disabled={isSending || !canSend} onPick={onSendLater} />
       <input
         ref={fileInput}
         type="file"

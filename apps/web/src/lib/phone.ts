@@ -50,6 +50,12 @@ export async function setPhoneNotifications(settings: {
   await ask("setNotifications", settings);
 }
 
+// Whether the server tells this phone about new mail, so the app doesn't have to stay connected.
+export async function phoneGetsPush() {
+  const answer = z.object({ pushes: z.boolean().default(false) }).parse(await ask("getServer"));
+  return answer.pushes;
+}
+
 export async function checkMailOnPhone() {
   await ask("checkMail");
 }

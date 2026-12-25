@@ -5,6 +5,7 @@ import { MailProblem } from "../../mail/components/MailProblem.js";
 import type { MailActions } from "../../mail/hooks/useMailActions.js";
 import type { ComposeSearch } from "../../mail/mail-search.js";
 import { fillVariables } from "../../templates/variables.js";
+import { cancelSchedule } from "../../schedule/schedule.api.js";
 import { newMessage, withSignature } from "../compose-start.js";
 import { loadStart } from "../load-start.js";
 import { ComposeForm } from "./ComposeForm.js";
@@ -31,6 +32,10 @@ export function ComposePane({ mailbox, folder, compose, actions, onClose }: Comp
       const start = await loadStart(kind, location, mailbox.address);
       // A draft already has it.
       if (kind === "draft") {
+        // Or the old version would leave while you're still changing it.
+        if (await cancelSchedule(mailbox.id, uid)) {
+          actions.notify("This isn't planned anymore. Pick a time again when you're done.");
+        }
         return start;
       }
       return withSignature(start, signature);

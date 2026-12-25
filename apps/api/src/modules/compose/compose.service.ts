@@ -1,16 +1,15 @@
 import type { Readable } from "node:stream";
 import type {
   HoldMessageInput,
-  MailAddress,
   OutgoingMessage,
   SavedDraft,
   SentMessage,
   Upload,
 } from "@hamptermail/shared";
-import type { Logger } from "../../config/logger.js";
 import type { MailAccount } from "../mail/imap-pool.js";
 import type { MailAccounts, MailReader } from "../mail/mail-accounts.js";
 import type { MailStore } from "../mail/mail-store.js";
+import type { AfterSending } from "./after-sending.js";
 import { buildMessage, newDetails } from "./build-message.js";
 import { createHeldMessages } from "./held-messages.js";
 import { SendError } from "./send-error.js";
@@ -50,9 +49,9 @@ interface ComposeDeps {
   store: MailStore;
   sendRaw: SendRaw;
   uploads: UploadStore;
-  // Keeps the people you write to, for completing their address next time.
-  remember: (mailboxId: string, people: MailAddress[]) => Promise<void>;
-  logger: Logger;
+  afterSending: AfterSending;
+  // For when a draft is replaced or gone, and can't be sent later anymore.
+  onDraftGone: (mailboxId: string, uid: number) => Promise<unknown>;
 }
 
 function senderOf({ displayName, credentials }: MailAccount) {
@@ -64,8 +63,8 @@ export function createComposeService({
   store,
   sendRaw,
   uploads,
-  remember,
-  logger,
+  afterSending,
+  onDraftGone,
 }: ComposeDeps): ComposeService {
   const held = createHeldMessages();
   // Tied to the mailbox too, so losing access to it also closes off its files.
@@ -83,20 +82,8 @@ export function createComposeService({
     return files;
   }
 
-  // The message is already out, so a problem here must not look like it wasn't sent.
-  async function afterSending(task: string, run: () => Promise<unknown>) {
-    try {
-      await run();
-      return true;
-    } catch (error) {
-      logger.warn({ err: error }, `Sent a message, but could not ${task}`);
-      return false;
-    }
-  }
-
   // The files are read by now, so they can't disappear while a message is waiting.
   async function deliver(
-    { mailboxId }: MailReader,
     account: MailAccount,
     message: OutgoingMessage,
     files: UploadFile[],
@@ -111,18 +98,7 @@ export function createComposeService({
     );
 
     const { draftUid, original } = message;
-    const savedToSent = await afterSending("save a copy", () =>
-      store.saveMessage(account, "sent", copy, ["\\Seen"]),
-    );
-    if (draftUid) {
-      await afterSending("remove the draft", () => store.removeDraft(account, draftUid));
-    }
-    if (original) {
-      await afterSending("mark the original", () => store.markReplied(account, original));
-    }
-    const reached = recipients.filter(({ address }) => !rejected.includes(address));
-    await afterSending("remember the addresses", () => remember(mailboxId, reached));
-    return { rejected, savedToSent };
+    return afterSending(account, { copy, recipients, rejected, draftUid, original });
   }
 
   return {
@@ -131,7 +107,7 @@ export function createComposeService({
       if (!account) {
         return undefined;
       }
-      return deliver(reader, account, message, await readFiles(reader, message.uploadIds));
+      return deliver(account, message, await readFiles(reader, message.uploadIds));
     },
     hold: async (reader, { id, seconds, ...message }) => {
       const account = await accounts.find(reader, "canSend");
@@ -139,7 +115,7 @@ export function createComposeService({
         return false;
       }
       const files = await readFiles(reader, message.uploadIds);
-      held.hold(ownerOf(reader), id, seconds, () => deliver(reader, account, message, files));
+      held.hold(ownerOf(reader), id, seconds, () => deliver(account, message, files));
       return true;
     },
     takeBack: (reader, id) => held.takeBack(ownerOf(reader), id),
@@ -156,6 +132,7 @@ export function createComposeService({
       // First the new one, so there is always a version left.
       if (message.draftUid) {
         await store.removeDraft(account, message.draftUid);
+        await onDraftGone(account.id, message.draftUid);
       }
       return { draftUid };
     },
@@ -165,6 +142,7 @@ export function createComposeService({
         return false;
       }
       await store.removeDraft(account, uid);
+      await onDraftGone(account.id, uid);
       return true;
     },
     addUpload: async (reader, file, content) => {
