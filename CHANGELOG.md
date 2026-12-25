@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Hampter-0/hamptermail/compare/v0.7.0...v0.8.0) (2026-12-25)
+
+
+### Features
+
+* drag messages to a folder ([#32](https://github.com/Hampter-0/hamptermail/issues/32)) ([3b24805](https://github.com/Hampter-0/hamptermail/commit/3b24805e52ed6a5b8e367d81cbf8223fa87c1058))
+
 ## [0.7.0](https://github.com/Hampter-0/hamptermail/compare/v0.6.0...v0.7.0) (2026-12-25)
 
 
