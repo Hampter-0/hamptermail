@@ -8,6 +8,7 @@ import { ConversationPanel } from "./ConversationPanel.js";
 import { MessageBody } from "./MessageBody.js";
 import { MessageHeader } from "./MessageHeader.js";
 import { MessageToolbar } from "./MessageToolbar.js";
+import { SenderWarnings } from "./SenderWarnings.js";
 
 export interface MessageViewProps {
   location: MessageLocation;
@@ -29,6 +30,7 @@ export function MessageView(props: MessageViewProps) {
       <MessageToolbar {...props} />
       <div className="space-y-6 px-5 py-6 md:px-8">
         <MessageHeader message={message} />
+        <SenderWarnings message={message} />
         <AttachmentList location={location} attachments={message.attachments} />
         <MessageBody message={message} />
         {message.truncated && (

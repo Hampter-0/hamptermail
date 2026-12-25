@@ -1,8 +1,14 @@
 import { text } from "node:stream/consumers";
-import type { MailAddress, MessageSummary, MessageThread } from "@hamptermail/shared";
+import type {
+  MailAddress,
+  MessageSummary,
+  MessageThread,
+  SenderWarning,
+} from "@hamptermail/shared";
 import type { ImapFlow } from "imapflow";
 import type { MessageContent } from "./message-body.js";
 import { summaryFields, toAddresses, toSummary } from "./message-list.js";
+import { checkHeaders, senderWarnings } from "./sender-warnings.js";
 import { threadFields, threadOf } from "./thread-headers.js";
 import { messageParts, type AttachmentPart, type ContentPart } from "./message-parts.js";
 
@@ -10,6 +16,7 @@ export interface StoredMessage {
   summary: MessageSummary;
   cc: MailAddress[];
   thread: MessageThread;
+  warnings: SenderWarning[];
   content: MessageContent[];
   attachments: AttachmentPart[];
   truncated: boolean;
@@ -36,7 +43,7 @@ export async function readMessage(
 ): Promise<StoredMessage | undefined> {
   const message = await client.fetchOne(
     String(uid),
-    { ...summaryFields, ...threadFields },
+    { ...summaryFields, headers: [...threadFields.headers, ...checkHeaders] },
     { uid: true },
   );
   if (!message) {
@@ -50,8 +57,10 @@ export async function readMessage(
   for (const part of parts) {
     content.push(await readContent(client, uid, part));
   }
+  const summary = toSummary(message);
   return {
-    summary: toSummary(message),
+    summary,
+    warnings: senderWarnings(summary.from, message.headers?.toString() ?? ""),
     cc: toAddresses(message.envelope?.cc),
     thread: {
       ...threadOf(message),

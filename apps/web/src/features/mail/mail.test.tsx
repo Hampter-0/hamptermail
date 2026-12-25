@@ -136,6 +136,28 @@ describe("mail", () => {
     expect(api.preferences).toEqual({ imageSenders: ["news@shop.example"] });
   });
 
+  it("warns about a sender that could be a fake, and keeps its images hidden", async () => {
+    const message = fakeMessage({
+      uid: 1,
+      from: [{ name: "help@bank.example", address: "someone@evil.example" }],
+      text: null,
+      html: '<img src="https://evil.example/a.png">',
+      warnings: ["MISLEADING_NAME"],
+    });
+    const messages = [message];
+    installFakeApi({
+      mailboxes: [support],
+      messages,
+      preferences: { imageSenders: ["someone@evil.example"] },
+    });
+    renderApp("/mail/support?message=1");
+
+    const warning = await screen.findByRole("alert", {}, slow);
+    expect(warning.textContent).toContain("came from someone@evil.example");
+    expect(screen.getByRole("button", { name: "Show images" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Always for this sender" })).toBeNull();
+  });
+
   it("explains what is wrong with the mail server and can try again", async () => {
     const api = installFakeApi({ mailboxes: [support], mailProblem: "WRONG_PASSWORD" });
     renderApp("/mail/support");

@@ -4,7 +4,12 @@ import { TextBody } from "./TextBody.js";
 
 export function MessageBody({ message }: { message: Message }) {
   if (message.html !== null) {
-    return <HtmlBody html={message.html} sender={message.from[0]?.address} />;
+    let sender = message.from[0]?.address;
+    // A fake shouldn't get the images you allowed for the real one.
+    if (message.warnings.length > 0) {
+      sender = undefined;
+    }
+    return <HtmlBody html={message.html} sender={sender} />;
   }
   return <TextBody text={message.text ?? ""} />;
 }

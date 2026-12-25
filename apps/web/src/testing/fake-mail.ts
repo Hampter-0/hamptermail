@@ -30,6 +30,7 @@ export function fakeMessage(overrides: Partial<Message> & { uid: number }): Mess
     text: "Hello there",
     truncated: false,
     attachments: [],
+    warnings: [],
     ...overrides,
   };
 }
