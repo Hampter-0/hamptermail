@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/Hampter-0/hamptermail/compare/v0.12.0...v0.13.0) (2026-12-25)
+
+
+### Features
+
+* send messages later, and push messages for Android ([#45](https://github.com/Hampter-0/hamptermail/issues/45)) ([2cb8ae8](https://github.com/Hampter-0/hamptermail/commit/2cb8ae8b8b1c9c1e94bbcb9aa9fcdd3484b7b6bd))
+
 ## [0.12.0](https://github.com/Hampter-0/hamptermail/compare/v0.11.0...v0.12.0) (2026-12-25)
 
 
