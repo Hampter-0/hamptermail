@@ -2,7 +2,7 @@ import { messageFilterSchema } from "@hamptermail/shared";
 import type { SearchSchemaInput } from "@tanstack/react-router";
 import { z } from "zod";
 
-const composeSchema = z.object({
+export const composeSchema = z.object({
   kind: z.enum(["new", "reply", "replyAll", "forward", "draft"]),
   // The message it's about, in the same folder.
   uid: z.number().optional(),

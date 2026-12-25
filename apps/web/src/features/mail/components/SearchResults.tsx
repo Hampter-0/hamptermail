@@ -1,4 +1,5 @@
 import type { ConversationMessage, MailFolder } from "@hamptermail/shared";
+import { linkOptions } from "@tanstack/react-router";
 import { folderLabel } from "../format.js";
 import { useFolders } from "../hooks/useFolders.js";
 import { useSearchResults } from "../hooks/useSearchResults.js";
@@ -16,10 +17,10 @@ interface SearchResultsProps {
 function describeFolder(folders: MailFolder[], path: string) {
   const folder = folders.find((other) => other.path === path);
   if (!folder) {
-    return { path, label: path, showRecipients: false };
+    return { label: path, showRecipients: false };
   }
   const showRecipients = folder.role === "sent" || folder.role === "drafts";
-  return { path, label: folderLabel(folder), showRecipients };
+  return { label: folderLabel(folder), showRecipients };
 }
 
 // What was found in every folder of the mailbox. The list stays while you open messages from it.
@@ -41,7 +42,17 @@ export function SearchResults({ query, place }: SearchResultsProps) {
       <MessageRow
         key={`${message.folder} ${String(message.uid)}`}
         message={message}
-        folder={folder}
+        origin={folder.label}
+        link={linkOptions({
+          from: "/mail/$mailboxId",
+          to: ".",
+          search: (previous) => ({
+            ...previous,
+            folder: message.folder,
+            message: message.uid,
+            compose: undefined,
+          }),
+        })}
         isOpen={place.message === message.uid && place.folder === message.folder}
         showRecipients={folder.showRecipients}
       />

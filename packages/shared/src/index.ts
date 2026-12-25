@@ -16,3 +16,4 @@ export * from "./events.js";
 export * from "./preferences.js";
 export * from "./server-accounts.js";
 export * from "./account.js";
+export * from "./inbox.js";

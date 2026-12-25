@@ -30,6 +30,7 @@ import { createSieveScriptStore, type ScriptStore } from "./modules/filters/scri
 import { createFoldersService, type FoldersService } from "./modules/folders/folders.service.js";
 import { createHealthRepository } from "./modules/health/health.repository.js";
 import { createHealthService, type HealthService } from "./modules/health/health.service.js";
+import { createInboxService, type InboxService } from "./modules/inbox/inbox.service.js";
 import { createMailAccounts } from "./modules/mail/mail-accounts.js";
 import { createImapMailStore, type MailStore } from "./modules/mail/mail-store.js";
 import { createMailService, type MailService } from "./modules/mail/mail.service.js";
@@ -71,6 +72,7 @@ export interface Services {
   filters: FiltersService;
   folders: FoldersService;
   health: HealthService;
+  inbox: InboxService;
   mail: MailService;
   mailboxes: MailboxesService;
   preferences: PreferencesService;
@@ -149,6 +151,7 @@ export function createServices(
     filters,
     folders: createFoldersService({ accounts, store, filters, logger }),
     health: createHealthService(createHealthRepository(db)),
+    inbox: createInboxService({ mailboxes, accounts, store }),
     mail: createMailService({ accounts, store }),
     mailboxes: mailboxesService,
     preferences: createPreferencesService(createPreferencesRepository(db)),

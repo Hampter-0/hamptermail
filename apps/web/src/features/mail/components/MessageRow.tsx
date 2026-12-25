@@ -1,5 +1,5 @@
 import type { MessageSummary } from "@hamptermail/shared";
-import { Link } from "@tanstack/react-router";
+import { Link, linkOptions, type LinkProps } from "@tanstack/react-router";
 import { useEffect, useRef, type DragEvent, type ReactNode } from "react";
 import { Paperclip, Reply, Star } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
@@ -11,8 +11,9 @@ interface MessageRowProps {
   isSelected?: boolean;
   // Missing when you can't tick it.
   onToggle?: (withShift: boolean) => void;
-  // For lists with messages from several folders.
-  folder?: { path: string; label: string };
+  // For lists with messages from several places: which one, and how to open it there.
+  origin?: string;
+  link?: LinkProps;
   // Missing when you can't move messages.
   onDragStart?: (event: DragEvent) => void;
   // In Sent and Drafts you want to know who it went to.
@@ -35,7 +36,8 @@ export function MessageRow({
   isOpen,
   isSelected = false,
   onToggle,
-  folder,
+  origin,
+  link,
   onDragStart,
   showRecipients,
   isOlder = false,
@@ -50,6 +52,14 @@ export function MessageRow({
       row.current?.scrollIntoView({ block: "nearest" });
     }
   }, [isOpen]);
+
+  const target =
+    link ??
+    linkOptions({
+      from: "/mail/$mailboxId",
+      to: ".",
+      search: (previous) => ({ ...previous, message: message.uid, compose: undefined }),
+    });
   return (
     <li
       ref={row}
@@ -73,14 +83,7 @@ export function MessageRow({
         />
       )}
       <Link
-        from="/mail/$mailboxId"
-        to="."
-        search={(previous) => ({
-          ...previous,
-          folder: folder?.path ?? previous.folder,
-          message: message.uid,
-          compose: undefined,
-        })}
+        {...target}
         // Hovering a row shouldn't fetch anything.
         preload={false}
         aria-current={isOpen}
@@ -110,9 +113,9 @@ export function MessageRow({
           <span className={cn("mr-auto truncate", isUnread && "text-text")}>
             {subjectLabel(message.subject)}
           </span>
-          {folder && (
+          {origin && (
             <span className="max-w-32 shrink-0 truncate rounded bg-white/8 px-1.5 text-xs">
-              {folder.label}
+              {origin}
             </span>
           )}
           {message.answered && <Reply aria-label="Answered" />}

@@ -1,3 +1,4 @@
+import type { MessageFilter } from "@hamptermail/shared";
 import type {
   FolderLocation,
   MessageListQuery,
@@ -24,6 +25,9 @@ export const mailKeys = {
     null,
     { search, filter },
   ],
+  // All inboxes together, whatever the filter.
+  inboxes: ["inbox"],
+  inbox: (filter: MessageFilter) => ["inbox", filter],
   conversations: (mailboxId: string) => ["conversation", mailboxId],
   conversation: ({ mailboxId, folder, uid }: MessageLocation) => [
     "conversation",

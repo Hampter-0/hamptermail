@@ -7,6 +7,8 @@ interface Row {
   uid: number;
   // Only search results say this. The others are all in the folder of their list.
   folder?: string;
+  // Only in the list of all inboxes.
+  mailboxId?: string;
 }
 
 type ChangeRow = (row: Row) => Row[];
@@ -29,13 +31,17 @@ function updateLists(
   change: ChangeRow,
 ) {
   function changeRow(row: Row) {
-    if (!uids.includes(row.uid) || (row.folder ?? folder) !== folder) {
+    const isHere = (row.folder ?? folder) === folder && (row.mailboxId ?? mailboxId) === mailboxId;
+    if (!isHere || !uids.includes(row.uid)) {
       return [row];
     }
     return change(row);
   }
   updatePages(client, mailKeys.lists({ mailboxId, folder }), changeRow);
   updatePages(client, mailKeys.searches(mailboxId), changeRow);
+  if (folder === "INBOX") {
+    updatePages(client, mailKeys.inboxes, changeRow);
+  }
 }
 
 export function removeFromLists(client: QueryClient, location: FolderLocation, uids: number[]) {
