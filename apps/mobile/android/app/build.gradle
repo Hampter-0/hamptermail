@@ -47,6 +47,8 @@ dependencies {
     implementation "androidx.work:work-runtime:$rootProject.ext.androidxWorkVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$rootProject.ext.junitVersion"
+    // Android's own version only works on a phone.
+    testImplementation "org.json:json:20250517"
 }
 
 apply from: 'capacitor.build.gradle'

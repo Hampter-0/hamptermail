@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Hamptermail</string>
     <string name="new_mail">New mail</string>
+    <string name="connection">Connection</string>
+    <string name="waiting_for_mail">Waiting for new mail</string>
 </resources>
