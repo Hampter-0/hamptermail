@@ -58,6 +58,11 @@ import {
   createTemplatesService,
   type TemplatesService,
 } from "./modules/templates/templates.service.js";
+import { postOneClick, type PostOneClick } from "./modules/unsubscribe/post-one-click.js";
+import {
+  createUnsubscribeService,
+  type UnsubscribeService,
+} from "./modules/unsubscribe/unsubscribe.service.js";
 import { createInviteLinks } from "./modules/users/invite-link.js";
 import { createUsersRepository } from "./modules/users/users.repository.js";
 import { createUsersService, type UsersService } from "./modules/users/users.service.js";
@@ -79,6 +84,7 @@ export interface Services {
   serverAccounts: ServerAccountsService;
   setup: SetupService;
   templates: TemplatesService;
+  unsubscribe: UnsubscribeService;
   users: UsersService;
 }
 
@@ -91,6 +97,7 @@ export interface Connections {
   openInbox: OpenInboxFn;
   scriptStore: ScriptStore;
   accountWaits: number[];
+  postOneClick: PostOneClick;
 }
 
 export function createServices(
@@ -119,6 +126,15 @@ export function createServices(
     store: connections.scriptStore ?? createSieveScriptStore(),
   });
 
+  const compose = createComposeService({
+    accounts,
+    store,
+    sendRaw: connections.sendRaw ?? sendOverSmtp,
+    uploads: createUploadStore(),
+    remember: (mailboxId, people) => suggestions.remember(mailboxId, people),
+    logger,
+  });
+
   const mailboxesService = createMailboxesService({
     repository: mailboxes,
     domains,
@@ -129,14 +145,7 @@ export function createServices(
   return {
     account: createAccountService({ repository: account, emails, canEmail: canSendEmail(env) }),
     auth,
-    compose: createComposeService({
-      accounts,
-      store,
-      sendRaw: connections.sendRaw ?? sendOverSmtp,
-      uploads: createUploadStore(),
-      remember: (mailboxId, people) => suggestions.remember(mailboxId, people),
-      logger,
-    }),
+    compose,
     contacts: createContactsService({
       contacts: createContactsRepository(db),
       suggestions,
@@ -164,6 +173,12 @@ export function createServices(
     }),
     setup: createSetupService(createSetupRepository(db), env.SETUP_TOKEN ?? generateSetupCode()),
     templates: createTemplatesService(createTemplatesRepository(db), mailboxes),
+    unsubscribe: createUnsubscribeService({
+      accounts,
+      store,
+      compose,
+      postOneClick: connections.postOneClick ?? postOneClick,
+    }),
     users: createUsersService(
       createUsersRepository(db),
       createInviteLinks(auth, env.APP_URL),

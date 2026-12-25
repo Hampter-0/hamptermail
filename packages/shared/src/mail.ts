@@ -54,6 +54,13 @@ export const attachmentSchema = z.object({
 // Reasons to doubt who sent it.
 export const senderWarningSchema = z.enum(["FAILED_CHECKS", "MISLEADING_NAME"]);
 
+// How to stop getting a newsletter. A link is a page where you do it yourself.
+export const unsubscribeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("click"), url: z.string() }),
+  z.object({ kind: z.literal("mail") }),
+  z.object({ kind: z.literal("link"), url: z.string() }),
+]);
+
 export const messageSchema = messageSummarySchema.extend({
   ...threadSchema.shape,
   cc: z.array(mailAddressSchema),
@@ -63,6 +70,7 @@ export const messageSchema = messageSummarySchema.extend({
   truncated: z.boolean(),
   attachments: z.array(attachmentSchema),
   warnings: z.array(senderWarningSchema),
+  unsubscribe: unsubscribeSchema.nullable(),
 });
 
 export const messageFilterSchema = z.enum(["all", "unread", "flagged"]);
@@ -122,6 +130,7 @@ export type ConversationMessage = z.infer<typeof conversationMessageSchema>;
 export type MessagePage = z.infer<typeof messagePageSchema>;
 export type Attachment = z.infer<typeof attachmentSchema>;
 export type Message = z.infer<typeof messageSchema>;
+export type Unsubscribe = z.infer<typeof unsubscribeSchema>;
 export type SenderWarning = z.infer<typeof senderWarningSchema>;
 export type MessageFilter = z.infer<typeof messageFilterSchema>;
 export type ListMessagesQuery = z.infer<typeof listMessagesQuerySchema>;

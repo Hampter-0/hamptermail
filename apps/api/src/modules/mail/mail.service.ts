@@ -90,6 +90,7 @@ export function createMailService({ accounts, store }: MailDeps): MailService {
         cc: stored.cc,
         ...stored.thread,
         warnings: stored.warnings,
+        unsubscribe: stored.unsubscribe,
         truncated: stored.truncated,
         html,
         text,
