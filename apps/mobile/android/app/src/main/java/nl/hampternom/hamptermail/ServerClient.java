@@ -3,16 +3,26 @@ package nl.hampternom.hamptermail;
 import android.webkit.CookieManager;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import org.json.JSONObject;
 
 /** Asks the server for things while the page isn't open, with the cookies of the page. */
 class ServerClient {
 
     private static final int TIMEOUT_MS = 20_000;
+
+    /** What we asked for isn't there, for example because the server is older than the app. */
+    static class NotFound extends IOException {
+
+        NotFound() {
+            super("Answered with 404");
+        }
+    }
 
     private final String server;
 
@@ -49,12 +59,34 @@ class ServerClient {
     String get(String path) throws IOException {
         HttpURLConnection connection = connect(path, TIMEOUT_MS);
         try {
-            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
-                throw new IOException("Answered with " + connection.getResponseCode());
+            int status = connection.getResponseCode();
+            if (status == HttpURLConnection.HTTP_NOT_FOUND) {
+                throw new NotFound();
+            }
+            if (status != HttpURLConnection.HTTP_OK) {
+                throw new IOException("Answered with " + status);
             }
             keepCookies(connection.getHeaderFields());
             try (InputStream body = connection.getInputStream()) {
                 return new String(body.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    void send(String method, String path, JSONObject body) throws IOException {
+        HttpURLConnection connection = connect(path, TIMEOUT_MS);
+        try {
+            connection.setRequestMethod(method);
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setDoOutput(true);
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(body.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            int status = connection.getResponseCode();
+            if (status >= HttpURLConnection.HTTP_MULT_CHOICE) {
+                throw new IOException("Answered with " + status);
             }
         } finally {
             connection.disconnect();

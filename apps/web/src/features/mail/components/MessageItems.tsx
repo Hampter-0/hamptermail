@@ -1,4 +1,5 @@
 import type { ListedMessage, MailFolder } from "@hamptermail/shared";
+import { useScheduled } from "../../schedule/hooks/useScheduled.js";
 import { groupMessages } from "../conversations.js";
 import type { MailActions } from "../hooks/useMailActions.js";
 import { useMessageDrag } from "../hooks/useMessageDrag.js";
@@ -33,6 +34,9 @@ export function MessageItems({
     onDragStart = drag;
   }
   const role = folders.find(({ path }) => path === location.folder)?.role;
+  const scheduled = useScheduled(location.mailboxId, role === "drafts");
+  const planned = scheduled.filter(({ problem }) => problem === null);
+  const sendTimes = new Map(planned.map(({ draftUid, sendAt }) => [draftUid, sendAt]));
   const hasUnread = messages.some(({ uid, seen }) => !seen && selected.includes(uid));
 
   return (
@@ -68,6 +72,7 @@ export function MessageItems({
             openUid={openUid}
             selected={selected}
             showRecipients={role === "sent" || role === "drafts"}
+            sendTimes={sendTimes}
             onToggle={toggle}
             onDragStart={onDragStart}
           />

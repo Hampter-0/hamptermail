@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { MailActions } from "../../mail/hooks/useMailActions.js";
 import { useOutbox } from "../../outbox/hooks/useOutbox.js";
 import { usePreferences } from "../../preferences/hooks/usePreferences.js";
+import { scheduleDraft } from "../../schedule/schedule.api.js";
+import { formatSendTime } from "../../schedule/send-times.js";
 import { parseAddresses } from "../addresses.js";
 import type { ComposeFields, ComposeStart } from "../compose-start.js";
 import { removeDraft, saveDraft, sendMessage } from "../compose.api.js";
@@ -106,14 +108,42 @@ export function useComposer({ mailbox, start, actions, onClose }: ComposerOption
     return true;
   }
 
-  async function send() {
+  // Undefined when it isn't ready yet, and then you see why.
+  function prepare() {
     const wrong = recipientProblem(fields);
     setProblem(wrong);
     if (wrong || isSending || uploads.isUploading) {
-      return;
+      return undefined;
     }
     setIsSending(true);
-    const message = toMessage(fields, uploads.items, start);
+    return toMessage(fields, uploads.items, start);
+  }
+
+  async function sendLater(time: Date) {
+    const message = prepare();
+    if (!message) {
+      return;
+    }
+    try {
+      const draftUid = await saver.saveNow(message);
+      if (draftUid === null) {
+        throw new Error("There is no draft to send later");
+      }
+      await scheduleDraft(mailbox.id, draftUid, time);
+      actions.notify(`Goes out ${formatSendTime(time)}. Until then it's in your drafts.`);
+      closeIfHere();
+      void actions.refresh();
+    } catch {
+      setProblem("Could not plan this. Try again, or send it now.");
+      setIsSending(false);
+    }
+  }
+
+  async function send() {
+    const message = prepare();
+    if (!message) {
+      return;
+    }
     try {
       if (await sendWithUndo(message)) {
         closeIfHere();
@@ -151,6 +181,7 @@ export function useComposer({ mailbox, start, actions, onClose }: ComposerOption
     problem,
     isSending,
     send,
+    sendLater,
     discard,
   };
 }

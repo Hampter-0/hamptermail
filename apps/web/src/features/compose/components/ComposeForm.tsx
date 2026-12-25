@@ -52,6 +52,7 @@ export function ComposeForm({ mailbox, start, actions, onClose }: ComposeFormPro
         canSend={!uploads.isUploading}
         status={composer.status}
         onSend={() => void composer.send()}
+        onSendLater={(time) => void composer.sendLater(time)}
         onAttach={uploads.add}
         onDiscard={composer.discard}
         onClose={onClose}

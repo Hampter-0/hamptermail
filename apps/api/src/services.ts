@@ -1,13 +1,13 @@
 import type { Database } from "@hamptermail/db";
+import type { Connections } from "./connections.js";
 import type { Env } from "./config/env.js";
 import type { Logger } from "./config/logger.js";
 import { createSecretBox } from "./lib/secret-box.js";
 import { createAccountRepository } from "./modules/account/account.repository.js";
 import { createAccountService, type AccountService } from "./modules/account/account.service.js";
 import { createAuth, type Auth } from "./modules/auth/auth.js";
-import { createComposeService, type ComposeService } from "./modules/compose/compose.service.js";
-import { sendOverSmtp, type SendRaw } from "./modules/compose/smtp-sender.js";
-import { createUploadStore } from "./modules/compose/upload-store.js";
+import type { ComposeService } from "./modules/compose/compose.service.js";
+import { sendOverSmtp } from "./modules/compose/smtp-sender.js";
 import { createContactsRepository } from "./modules/contacts/contacts.repository.js";
 import {
   createContactsService,
@@ -19,22 +19,21 @@ import { createDomainsRepository } from "./modules/domains/domains.repository.js
 import { createDomainsService, type DomainsService } from "./modules/domains/domains.service.js";
 import { createAuthEmails } from "./modules/email/auth-emails.js";
 import { canSendEmail, createMailer } from "./modules/email/create-mailer.js";
-import type { Mailer } from "./modules/email/mailer.js";
 import { createSafeMailer } from "./modules/email/safe-mailer.js";
 import { createUserEmails } from "./modules/email/user-emails.js";
 import { createEventsService, type EventsService } from "./modules/events/events.service.js";
-import { openInbox, type OpenInboxFn } from "./modules/events/open-inbox.js";
+import { openInbox } from "./modules/events/open-inbox.js";
 import { createSharedWatchers } from "./modules/events/shared-watchers.js";
 import { createFiltersService, type FiltersService } from "./modules/filters/filters.service.js";
-import { createSieveScriptStore, type ScriptStore } from "./modules/filters/script-store.js";
+import { createSieveScriptStore } from "./modules/filters/script-store.js";
 import { createFoldersService, type FoldersService } from "./modules/folders/folders.service.js";
 import { createHealthRepository } from "./modules/health/health.repository.js";
 import { createHealthService, type HealthService } from "./modules/health/health.service.js";
 import { createInboxService, type InboxService } from "./modules/inbox/inbox.service.js";
 import { createMailAccounts } from "./modules/mail/mail-accounts.js";
-import { createImapMailStore, type MailStore } from "./modules/mail/mail-store.js";
+import { createImapMailStore } from "./modules/mail/mail-store.js";
 import { createMailService, type MailService } from "./modules/mail/mail.service.js";
-import { checkMailLogin, type CheckMailLogin } from "./modules/mailboxes/check-mail-login.js";
+import { checkMailLogin } from "./modules/mailboxes/check-mail-login.js";
 import { createMailboxesRepository } from "./modules/mailboxes/mailboxes.repository.js";
 import {
   createMailboxesService,
@@ -45,6 +44,11 @@ import {
   createPreferencesService,
   type PreferencesService,
 } from "./modules/preferences/preferences.service.js";
+import { createPush } from "./modules/push/create-push.js";
+import type { PushService } from "./modules/push/push.service.js";
+import type { ScheduledService } from "./modules/scheduled/scheduled.service.js";
+import { createSending } from "./modules/scheduled/create-sending.js";
+import type { Scheduler } from "./modules/scheduled/scheduler.js";
 import { createAccountFiles } from "./modules/server-accounts/account-files.js";
 import {
   createServerAccountsService,
@@ -58,7 +62,7 @@ import {
   createTemplatesService,
   type TemplatesService,
 } from "./modules/templates/templates.service.js";
-import { postOneClick, type PostOneClick } from "./modules/unsubscribe/post-one-click.js";
+import { postOneClick } from "./modules/unsubscribe/post-one-click.js";
 import {
   createUnsubscribeService,
   type UnsubscribeService,
@@ -81,6 +85,9 @@ export interface Services {
   mail: MailService;
   mailboxes: MailboxesService;
   preferences: PreferencesService;
+  push: PushService;
+  scheduled: ScheduledService;
+  scheduler: Scheduler;
   serverAccounts: ServerAccountsService;
   setup: SetupService;
   templates: TemplatesService;
@@ -88,17 +95,7 @@ export interface Services {
   users: UsersService;
 }
 
-// The parts that talk to other servers, so tests can replace them.
-export interface Connections {
-  mailer: Mailer;
-  checkLogin: CheckMailLogin;
-  mailStore: MailStore;
-  sendRaw: SendRaw;
-  openInbox: OpenInboxFn;
-  scriptStore: ScriptStore;
-  accountWaits: number[];
-  postOneClick: PostOneClick;
-}
+export type { Connections };
 
 export function createServices(
   db: Database,
@@ -126,11 +123,12 @@ export function createServices(
     store: connections.scriptStore ?? createSieveScriptStore(),
   });
 
-  const compose = createComposeService({
+  const watchers = createSharedWatchers(connections.openInbox ?? openInbox);
+  const sending = createSending({
+    db,
     accounts,
     store,
     sendRaw: connections.sendRaw ?? sendOverSmtp,
-    uploads: createUploadStore(),
     remember: (mailboxId, people) => suggestions.remember(mailboxId, people),
     logger,
   });
@@ -145,7 +143,7 @@ export function createServices(
   return {
     account: createAccountService({ repository: account, emails, canEmail: canSendEmail(env) }),
     auth,
-    compose,
+    compose: sending.compose,
     contacts: createContactsService({
       contacts: createContactsRepository(db),
       suggestions,
@@ -155,7 +153,7 @@ export function createServices(
     events: createEventsService({
       mailboxes,
       accounts,
-      watchers: createSharedWatchers(connections.openInbox ?? openInbox),
+      watchers,
     }),
     filters,
     folders: createFoldersService({ accounts, store, filters, logger }),
@@ -164,6 +162,17 @@ export function createServices(
     mail: createMailService({ accounts, store }),
     mailboxes: mailboxesService,
     preferences: createPreferencesService(createPreferencesRepository(db)),
+    push: createPush({
+      db,
+      folder: env.FIREBASE_DIR,
+      accounts,
+      store,
+      watchers,
+      logger,
+      createSender: connections.createPushSender,
+    }),
+    scheduled: sending.scheduled,
+    scheduler: sending.scheduler,
     serverAccounts: createServerAccountsService({
       files: createAccountFiles(env.MAILSERVER_CONFIG_DIR),
       domains,
@@ -176,7 +185,7 @@ export function createServices(
     unsubscribe: createUnsubscribeService({
       accounts,
       store,
-      compose,
+      compose: sending.compose,
       postOneClick: connections.postOneClick ?? postOneClick,
     }),
     users: createUsersService(

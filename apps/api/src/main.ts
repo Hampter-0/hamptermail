@@ -11,6 +11,7 @@ const logger = createLogger(env);
 const services = createServices(database.db, env, logger);
 const app = await buildServer(env, services, logger);
 
+app.addHook("preClose", () => services.scheduler.stop());
 app.addHook("onClose", async () => {
   await database.close();
 });
@@ -32,4 +33,6 @@ app.log.info({ migrationsFolder }, "running database migrations");
 await database.migrate(migrationsFolder);
 
 await app.listen({ host: env.HOST, port: env.PORT });
+await services.scheduler.start();
+await services.push.start();
 await announceSetup(services.setup, app.log, env.APP_URL);

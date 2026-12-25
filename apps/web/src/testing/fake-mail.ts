@@ -1,6 +1,7 @@
 import type { ChangeFlagsInput, Message, MessageFilter, MoveTarget } from "@hamptermail/shared";
 import { failure, type FakeApiState } from "./fake-api.js";
 import { respondToCompose, send } from "./fake-compose.js";
+import { respondToSchedule } from "./fake-schedule.js";
 import { foldersOf, respondToFolders } from "./fake-folders.js";
 
 const PAGE_SIZE = 2;
@@ -127,6 +128,9 @@ function respondToRead(state: FakeApiState, path: string, query: URLSearchParams
   if (path === "/messages") {
     return listMessages(state, query);
   }
+  if (path === "/scheduled") {
+    return Response.json(state.scheduled);
+  }
   if (path.startsWith("/held/")) {
     return send(state, state.held);
   }
@@ -176,6 +180,7 @@ export function respondToMail(state: FakeApiState, route: string, body: unknown)
   const folder = url.searchParams.get("folder") ?? "";
   return (
     respondToFolders(state, action, folder, body) ??
+    respondToSchedule(state, action, body) ??
     respondToCompose(state, action, body) ??
     respondToAction(state, action, body)
   );

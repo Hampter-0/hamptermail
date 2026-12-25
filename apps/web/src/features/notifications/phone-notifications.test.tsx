@@ -63,6 +63,15 @@ describe("notifications in the app", () => {
     });
   });
 
+  it("has nothing to choose when the server sends push messages", async () => {
+    installFakeApi({ mailboxes: [support] });
+    installFakePhone({ pushes: true });
+    renderApp("/settings/notifications");
+    fireEvent.click(await screen.findByLabelText(switchName, {}, slow));
+    expect(await screen.findByLabelText("Support")).toBeDefined();
+    expect(screen.queryByLabelText("Show new mail right away")).toBeNull();
+  });
+
   it("explains what to do when the phone blocks them", async () => {
     installFakeApi({ mailboxes: [support] });
     installFakePhone({ isAllowed: false });

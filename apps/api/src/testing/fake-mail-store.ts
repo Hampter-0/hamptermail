@@ -52,6 +52,7 @@ export function createFakeStore() {
       .mockResolvedValue({ folder: "Trash", uids: [3] }),
     deleteForever: vi.fn<MailStore["deleteForever"]>().mockResolvedValue(true),
     saveMessage: vi.fn<MailStore["saveMessage"]>().mockResolvedValue(12),
+    readDraft: vi.fn<MailStore["readDraft"]>().mockResolvedValue(undefined),
     removeDraft: vi.fn<MailStore["removeDraft"]>().mockResolvedValue(undefined),
     markReplied: vi.fn<MailStore["markReplied"]>().mockResolvedValue(undefined),
     close: vi.fn<MailStore["close"]>(),

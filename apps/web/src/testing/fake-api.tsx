@@ -1,22 +1,4 @@
-import type {
-  Account,
-  ChangePreferencesInput,
-  Contact,
-  ConversationMessage,
-  InboxPage,
-  Domain,
-  Mailbox,
-  MailFilters,
-  ManagedUser,
-  Message,
-  MoveTarget,
-  OutgoingMessage,
-  Role,
-  ServerAccounts,
-  SessionUser,
-  Suggestion,
-  Template,
-} from "@hamptermail/shared";
+import type { ChangePreferencesInput, SessionUser } from "@hamptermail/shared";
 import { preferencesSchema } from "@hamptermail/shared";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -30,6 +12,7 @@ import { respondToContacts } from "./fake-contacts.js";
 import { FakeEventSource } from "./fake-event-source.js";
 import { respondToFilters } from "./fake-filters.js";
 import { waitForHeld } from "./fake-compose.js";
+import type { FakeApiState } from "./fake-state.js";
 import { respondToMail } from "./fake-mail.js";
 import { respondToSecurity } from "./fake-security.js";
 import { respondToWriting } from "./fake-writing.js";
@@ -44,55 +27,7 @@ export const testUser: SessionUser = {
   twoFactorEnabled: false,
 };
 
-export interface FakeApiState {
-  setupRequired: boolean;
-  signedIn: boolean;
-  twoFactorEnabled: boolean;
-  twoFactorMethod: Account["twoFactorMethod"];
-  canEmail: boolean;
-  codesSent: number;
-  user: Partial<SessionUser>;
-  passkeys: { id: string; name: string; createdAt: string }[];
-  role: Role;
-  users: ManagedUser[];
-  domains: Domain[];
-  mailboxes: Mailbox[];
-  serverAccounts: ServerAccounts;
-  messages: Message[];
-  // What the other mailboxes have.
-  otherInboxes: Omit<InboxPage, "hasMore">;
-  // Only a search in all folders finds these.
-  elsewhere: (Message & { folder: string })[];
-  // The others in the conversation of whatever you open.
-  conversation: ConversationMessage[];
-  // What was moved out of the folder, and where to.
-  moved: Message[];
-  canDelete: boolean;
-  canSend: boolean;
-  canManageFolders: boolean;
-  canManageSettings: boolean;
-  signature: string;
-  templates: Template[];
-  // The ones people made themselves.
-  folders: string[];
-  preferences: ChangePreferencesInput;
-  filters?: MailFilters;
-  preferenceProblem?: boolean;
-  filterProblem?: string;
-  contacts: Contact[];
-  suggestions: Suggestion[];
-  sent: OutgoingMessage[];
-  drafts: OutgoingMessage[];
-  removedDraft?: string;
-  sendProblem?: string;
-  // Keeps a message waiting until someone takes it back.
-  holdsMail?: boolean;
-  held?: unknown;
-  takeBack?: () => void;
-  lastTarget?: MoveTarget;
-  mailProblem?: string;
-  requests: { route: string; body: unknown }[];
-}
+export type { FakeApiState };
 
 function parseBody(init: RequestInit) {
   if (typeof init.body !== "string") {
@@ -186,6 +121,7 @@ export function installFakeApi(initial: Partial<FakeApiState> = {}) {
     suggestions: [],
     sent: [],
     drafts: [],
+    scheduled: [],
     requests: [],
     ...initial,
   };

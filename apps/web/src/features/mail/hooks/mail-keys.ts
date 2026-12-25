@@ -28,6 +28,7 @@ export const mailKeys = {
   // All inboxes together, whatever the filter.
   inboxes: ["inbox"],
   inbox: (filter: MessageFilter) => ["inbox", filter],
+  scheduled: (mailboxId: string) => ["scheduled", mailboxId],
   conversations: (mailboxId: string) => ["conversation", mailboxId],
   conversation: ({ mailboxId, folder, uid }: MessageLocation) => [
     "conversation",

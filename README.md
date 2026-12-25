@@ -76,7 +76,37 @@ The app opens your own Hamptermail, and adds what a browser on a phone can't do:
 2. Enter the address of your server. It has to use https.
 3. Sign in, and turn on notifications under **Settings › Notifications**.
 
-Notifications come from your own server, without Google in between. For that the app stays connected, also after you close it, and Android shows a quiet notification that says so. Allow it to keep running in the background when your phone asks. You can turn this off under **Settings › Notifications**, and then your phone looks about every 15 minutes. Passkeys don't work in the app, so sign in with your password there.
+Out of the box, notifications come straight from your own server. For that the app stays connected, also after you close it, and Android shows a quiet notification that says so. Allow it to keep running in the background when your phone asks. You can turn this off under **Settings › Notifications**, and then your phone looks about every 15 minutes. Passkeys don't work in the app, so sign in with your password there.
+
+### Push messages for Android
+
+Without this, the app keeps a connection to your server and Android shows a notification for that all the time. With push messages of Google that isn't needed, like in most other apps. It's free, and you use your own Firebase project.
+
+Your server only sends Google a sign with the number of a mailbox. The app then gets the mail from your server itself, so Google never sees who wrote or what about.
+
+1. Make a project on [console.firebase.google.com](https://console.firebase.google.com). You don't need Google Analytics.
+2. Add an Android app with the package name `nl.hampternom.hamptermail`, and download `google-services.json`. Skip the other steps.
+3. Open **Project settings › Service accounts**, choose **Generate new private key**, and name that file `service-account.json`. Keep it secret: with it, anyone can send messages in the name of your project.
+4. Put both files in a folder on your server that only Hamptermail can read:
+
+```sh
+sudo mkdir -p /opt/hamptermail/firebase   # copy both files in here
+sudo chown -R 1000 /opt/hamptermail/firebase
+sudo chmod -R go= /opt/hamptermail/firebase
+```
+
+5. Add the folder in `docker-compose.override.yml` and run `docker compose up -d`:
+
+```yaml
+services:
+  hamptermail:
+    environment:
+      FIREBASE_DIR: /firebase
+    volumes:
+      - /opt/hamptermail/firebase:/firebase:ro
+```
+
+The log says `Push messages are on` when it works, or what is wrong with the files. The app notices by itself the next time you open it. It needs version 0.13 or newer.
 
 ### Settings
 

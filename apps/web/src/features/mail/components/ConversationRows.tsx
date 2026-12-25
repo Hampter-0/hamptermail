@@ -12,6 +12,8 @@ interface ConversationRowsProps {
   // Missing when you can't move messages.
   onDragStart?: (uids: number[], event: DragEvent) => void;
   showRecipients: boolean;
+  // When drafts go out by themselves, by their number.
+  sendTimes: Map<number, string>;
 }
 
 // Closed it's one row, and ticking that takes the whole conversation.
@@ -22,6 +24,7 @@ export function ConversationRows({
   onToggle,
   onDragStart,
   showRecipients,
+  sendTimes,
 }: ConversationRowsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { latest, older } = group;
@@ -33,6 +36,7 @@ export function ConversationRows({
       isOpen: openUid !== undefined && uids.includes(openUid),
       isSelected: uids.every((uid) => selected.includes(uid)),
       showRecipients,
+      sendAt: sendTimes.get(message.uid),
       onToggle: (withShift: boolean) => {
         onToggle(uids, withShift);
       },

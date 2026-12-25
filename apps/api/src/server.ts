@@ -13,6 +13,7 @@ import { registerServerAccountsRoutes } from "./modules/server-accounts/server-a
 import { registerSetupRoutes } from "./modules/setup/setup.routes.js";
 import { registerContactsRoutes } from "./modules/contacts/contacts.routes.js";
 import { registerPreferencesRoutes } from "./modules/preferences/preferences.routes.js";
+import { registerPushRoutes } from "./modules/push/push.routes.js";
 import { registerTemplatesRoutes } from "./modules/templates/templates.routes.js";
 import { registerUsersRoutes } from "./modules/users/users.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
@@ -37,6 +38,7 @@ export async function buildServer(
   registerInboxRoutes(app, services.inbox, services.auth);
   registerEventsRoutes(app, services.events, services.auth);
   registerPreferencesRoutes(app, services.preferences, services.auth);
+  registerPushRoutes(app, services.push, services.auth);
   registerTemplatesRoutes(app, services.templates, services.auth);
   registerUsersRoutes(app, services.users, services.auth);
 

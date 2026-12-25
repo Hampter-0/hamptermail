@@ -5,7 +5,7 @@ import { inFolder } from "./in-folder.js";
 // Returns its number, or null when the mail server doesn't tell.
 export async function saveMessage(
   client: ImapFlow,
-  role: "sent" | "drafts",
+  role: "sent" | "drafts" | "inbox",
   content: Buffer,
   flags: string[],
 ) {

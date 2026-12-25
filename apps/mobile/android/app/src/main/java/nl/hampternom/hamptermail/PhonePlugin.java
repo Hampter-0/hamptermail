@@ -36,7 +36,7 @@ public class PhonePlugin extends Plugin {
 
     @PluginMethod
     public void getServer(PluginCall call) {
-        call.resolve(new JSObject().put("server", settings.server()));
+        call.resolve(new JSObject().put("server", settings.server()).put("pushes", settings.pushApp() != null));
     }
 
     @PluginMethod
@@ -62,8 +62,7 @@ public class PhonePlugin extends Plugin {
 
     @PluginMethod
     public void forgetServer(PluginCall call) {
-        MailWorker.stop(getContext());
-        ConnectionService.stop(getContext());
+        Listening.stop(getContext(), settings);
         new MailNotifications(getContext()).clear();
         settings.clear();
         CookieManager.getInstance().removeAllCookies(null);
@@ -102,18 +101,11 @@ public class PhonePlugin extends Plugin {
         // Older servers don't say anything about this.
         boolean staysConnected = call.getBoolean("staysConnected", true);
         settings.setNotifications(isOn, staysConnected, muted);
-        if (!isOn || !staysConnected) {
-            ConnectionService.stop(getContext());
+        Listening.Way way = Listening.update(getContext());
+        if (way != Listening.Way.OFF) {
+            MailWorker.checkNow(getContext());
         }
-        if (!isOn) {
-            MailWorker.stop(getContext());
-            call.resolve();
-            return;
-        }
-        MailWorker.start(getContext());
-        MailWorker.checkNow(getContext());
-        if (staysConnected) {
-            ConnectionService.start(getContext());
+        if (way == Listening.Way.CONNECTION) {
             getActivity().runOnUiThread(() -> BatterySettings.askOnce(getActivity(), settings));
         }
         call.resolve();

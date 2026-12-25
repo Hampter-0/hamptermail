@@ -17,6 +17,8 @@ import type { FiltersService } from "../filters/filters.service.js";
 import { FolderError } from "../folders/folder-error.js";
 import { registerFoldersRoutes } from "../folders/folders.routes.js";
 import type { FoldersService } from "../folders/folders.service.js";
+import { registerScheduledRoutes } from "../scheduled/scheduled.routes.js";
+import type { ScheduledService } from "../scheduled/scheduled.service.js";
 import { registerUnsubscribeRoute } from "../unsubscribe/unsubscribe.routes.js";
 import type { UnsubscribeService } from "../unsubscribe/unsubscribe.service.js";
 import { attachmentHeaders } from "./attachment-headers.js";
@@ -38,12 +40,13 @@ interface MailServices {
   compose: ComposeService;
   filters: FiltersService;
   folders: FoldersService;
+  scheduled: ScheduledService;
   unsubscribe: UnsubscribeService;
 }
 
 export function registerMailRoutes(
   app: FastifyInstance,
-  { mail, compose, filters, folders, unsubscribe }: MailServices,
+  { mail, compose, filters, folders, scheduled, unsubscribe }: MailServices,
   auth: Auth,
 ) {
   app.addHook("onClose", () => {
@@ -124,6 +127,7 @@ export function registerMailRoutes(
       registerComposeRoutes(scope, compose);
       registerFiltersRoutes(scope, filters);
       registerFoldersRoutes(scope, folders);
+      registerScheduledRoutes(scope, scheduled);
       registerUnsubscribeRoute(scope, unsubscribe);
 
       scope.get<IdParams>("/messages/:uid/attachments/:part", async (request, reply) => {

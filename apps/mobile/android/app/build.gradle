@@ -45,6 +45,8 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
     implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
     implementation "androidx.work:work-runtime:$rootProject.ext.androidxWorkVersion"
+    // Without the google-services plugin: the server says which Firebase project to use.
+    implementation "com.google.firebase:firebase-messaging:$rootProject.ext.firebaseMessagingVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$rootProject.ext.junitVersion"
     // Android's own version only works on a phone.
