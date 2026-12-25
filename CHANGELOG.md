@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/Hampter-0/hamptermail/compare/v0.6.0...v0.7.0) (2026-12-25)
+
+
+### Features
+
+* add an Android app ([#29](https://github.com/Hampter-0/hamptermail/issues/29)) ([d03aa02](https://github.com/Hampter-0/hamptermail/commit/d03aa02ef70d24068a0d92d9283b64cdc9932eb0))
+* always show images from senders you choose ([#31](https://github.com/Hampter-0/hamptermail/issues/31)) ([7e532bc](https://github.com/Hampter-0/hamptermail/commit/7e532bcf98a36e308e607cea35b826d62ea9e951))
+
 ## [0.6.0](https://github.com/Hampter-0/hamptermail/compare/v0.5.0...v0.6.0) (2026-12-24)
 
 
