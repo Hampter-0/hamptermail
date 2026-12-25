@@ -1,6 +1,6 @@
 import type { MessageSummary } from "@hamptermail/shared";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type DragEvent, type ReactNode } from "react";
 import { Paperclip, Reply, Star } from "lucide-react";
 import { cn } from "../../../lib/cn.js";
 import { formatShortDate, namesOf, subjectLabel } from "../format.js";
@@ -10,6 +10,8 @@ interface MessageRowProps {
   isOpen: boolean;
   isSelected: boolean;
   onToggle: (withShift: boolean) => void;
+  // Missing when you can't move messages.
+  onDragStart?: (event: DragEvent) => void;
   // In Sent and Drafts you want to know who it went to.
   showRecipients: boolean;
   // An earlier message in an opened conversation.
@@ -30,6 +32,7 @@ export function MessageRow({
   isOpen,
   isSelected,
   onToggle,
+  onDragStart,
   showRecipients,
   isOlder = false,
   toggle,
@@ -70,6 +73,8 @@ export function MessageRow({
         // Hovering a row shouldn't fetch anything.
         preload={false}
         aria-current={isOpen}
+        draggable={onDragStart !== undefined}
+        onDragStart={onDragStart}
         className="block space-y-1 py-2.5 pr-4 pl-11"
       >
         {isUnread && (

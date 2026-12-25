@@ -44,7 +44,7 @@ export function MessageList({ query, openUid, actions, canMove }: MessageListPro
         messages={messages}
         openUid={openUid}
         folders={folders}
-        currentFolder={query.folder}
+        location={{ mailboxId: query.mailboxId, folder: query.folder }}
         actions={actions}
         canMove={canMove}
       />

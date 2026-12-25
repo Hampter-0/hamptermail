@@ -39,6 +39,18 @@ function subjects() {
     .map((box) => box.getAttribute("aria-label"));
 }
 
+// Drags the row of a message to a folder in the sidebar.
+function drag(subject: string, folder: string) {
+  const dataTransfer = { clearData: vi.fn(), setData: vi.fn(), setDragImage: vi.fn() };
+  const list = screen.getByRole("list", { name: "Messages" });
+  const row = within(list).getByRole("link", { name: new RegExp(subject) });
+  const target = screen.getByRole("link", { name: new RegExp(`^${folder}`) });
+  fireEvent.dragStart(row, { dataTransfer });
+  fireEvent.dragOver(target, { dataTransfer });
+  fireEvent.drop(target, { dataTransfer });
+  fireEvent.dragEnd(row, { dataTransfer });
+}
+
 describe("moving and deleting mail", () => {
   it("moves an open message to the trash, and back again", async () => {
     const api = await openMailbox("?message=2");
@@ -55,6 +67,26 @@ describe("moving and deleting mail", () => {
     await waitFor(() => {
       expect(subjects()).toEqual(["Select Message 2", "Select Message 1"]);
     });
+  });
+
+  it("moves a message you drag to a folder", async () => {
+    const api = await openMailbox();
+    drag("Message 2", "Trash");
+
+    await screen.findByText("Moved message to Trash.");
+    expect(api.lastTarget).toEqual({ folder: "Trash" });
+    expect(subjects()).toEqual(["Select Message 1"]);
+  });
+
+  it("takes every ticked message along, but not to the folder they're in", async () => {
+    const api = await openMailbox();
+    fireEvent.click(screen.getByLabelText("Select Message 1"));
+    fireEvent.click(screen.getByLabelText("Select Message 2"));
+    drag("Message 1", "Inbox");
+    expect(api.lastTarget).toBeUndefined();
+
+    drag("Message 1", "Sent");
+    await screen.findByText("Moved 2 messages to Sent.");
   });
 
   it("does something with several messages at once", async () => {

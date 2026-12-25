@@ -1,5 +1,5 @@
 import type { ListedMessage } from "@hamptermail/shared";
-import { useState } from "react";
+import { useState, type DragEvent } from "react";
 import { summarize, type ConversationGroup } from "../conversations.js";
 import { ConversationToggle } from "./ConversationToggle.js";
 import { MessageRow } from "./MessageRow.js";
@@ -9,6 +9,8 @@ interface ConversationRowsProps {
   openUid?: number;
   selected: number[];
   onToggle: (uids: number[], withShift: boolean) => void;
+  // Missing when you can't move messages.
+  onDragStart?: (uids: number[], event: DragEvent) => void;
   showRecipients: boolean;
 }
 
@@ -18,6 +20,7 @@ export function ConversationRows({
   openUid,
   selected,
   onToggle,
+  onDragStart,
   showRecipients,
 }: ConversationRowsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -33,6 +36,11 @@ export function ConversationRows({
       onToggle: (withShift: boolean) => {
         onToggle(uids, withShift);
       },
+      onDragStart:
+        onDragStart &&
+        ((event: DragEvent) => {
+          onDragStart(uids, event);
+        }),
     };
   }
 
