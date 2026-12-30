@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/Hampter-0/hamptermail/compare/v0.13.0...v0.14.0) (2026-12-30)
+
+
+### Features
+
+* answer calendar invitations ([#52](https://github.com/Hampter-0/hamptermail/issues/52)) ([5bf3234](https://github.com/Hampter-0/hamptermail/commit/5bf323435360a8e5c5228e594d0e3d15a638e150))
+
 ## [0.13.0](https://github.com/Hampter-0/hamptermail/compare/v0.12.0...v0.13.0) (2026-12-25)
 
 
