@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/Hampter-0/hamptermail/compare/v0.15.0...v0.16.0) (2026-12-30)
+
+
+### Features
+
+* group mailboxes by domain in the sidebar ([#56](https://github.com/Hampter-0/hamptermail/issues/56)) ([4aaa8fc](https://github.com/Hampter-0/hamptermail/commit/4aaa8fce81d90949df5257785699726baa371040))
+
 ## [0.15.0](https://github.com/Hampter-0/hamptermail/compare/v0.14.0...v0.15.0) (2026-12-30)
 
 
