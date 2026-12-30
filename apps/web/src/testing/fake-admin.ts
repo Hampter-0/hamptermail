@@ -68,6 +68,16 @@ function setAccess(state: FakeApiState, access: MailboxAccess[]) {
   return noContent();
 }
 
+function updateStatus(state: FakeApiState) {
+  return Response.json({
+    current: "0.14.0",
+    newer: state.newerVersion ?? null,
+    checkedAt: "2025-12-01T10:00:00.000Z",
+    isAutomatic: true,
+    canEmail: true,
+  });
+}
+
 export function respondToAdmin(state: FakeApiState, route: string, body: unknown) {
   const routes: Record<string, (() => Response) | undefined> = {
     "GET /api/my-mailboxes": () => Response.json(myMailboxes(state)),
@@ -91,6 +101,8 @@ export function respondToAdmin(state: FakeApiState, route: string, body: unknown
     "PUT /api/mailboxes/support": noContent,
     "PUT /api/mailboxes/support/server-password": noContent,
     "DELETE /api/mailboxes/support/server-account": () => deleteAccount(state),
+    "GET /api/updates": () => updateStatus(state),
+    "POST /api/updates/check": () => updateStatus(state),
     "POST /api/users": () => inviteUser(state, body as ManagedUser),
   };
   return routes[route]?.();

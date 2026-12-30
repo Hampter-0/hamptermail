@@ -6,3 +6,4 @@ export * from "./preference.js";
 export * from "./picture.js";
 export * from "./scheduled.js";
 export * from "./push.js";
+export * from "./update.js";

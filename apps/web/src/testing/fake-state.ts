@@ -67,6 +67,7 @@ export interface FakeApiState {
   scheduled: ScheduledMessage[];
   takeBack?: () => void;
   lastTarget?: MoveTarget;
+  newerVersion?: string;
   mailProblem?: string;
   requests: { route: string; body: unknown }[];
 }

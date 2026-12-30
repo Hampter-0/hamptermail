@@ -64,6 +64,13 @@
       "when": 1798196647441,
       "tag": "0008_scheduled-and-push",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798649391961,
+      "tag": "0009_update-mail",
+      "breakpoints": true
     }
   ]
 }

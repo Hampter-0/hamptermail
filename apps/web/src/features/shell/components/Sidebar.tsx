@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Home, Settings, Users } from "lucide-react";
 import { navItemClasses } from "../../../components/ui/nav-item-classes.js";
 import { UserMenu } from "../../auth/components/UserMenu.js";
+import { UpdateLink } from "../../updates/components/UpdateLink.js";
 import { Brand } from "./Brand.js";
 import { MailboxLinks } from "./MailboxLinks.js";
 
@@ -25,6 +26,7 @@ export function Sidebar({ user, mailboxes }: SidebarProps) {
       </nav>
       <MailboxLinks mailboxes={mailboxes} />
       <div className="mt-auto">
+        {user.role === "admin" && <UpdateLink />}
         <Link to="/settings" className={navItemClasses}>
           <Settings /> Settings
         </Link>

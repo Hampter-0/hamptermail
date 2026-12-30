@@ -25,6 +25,10 @@ export function heading(text: string) {
   return `<h1 style="margin:0 0 16px;color:#3d4852;font-size:18px;font-weight:bold;">${escapeHtml(text)}</h1>`;
 }
 
+export function codeBlock(code: string) {
+  return `<pre style="margin:0 0 16px;padding:14px 16px;background-color:#f7f8fa;border:1px solid #e8e5ef;border-radius:6px;color:#3d4852;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;">${escapeHtml(code)}</pre>`;
+}
+
 export function button(label: string, url: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0;"><tr><td align="center">
 <a href="${escapeHtml(url)}" style="display:inline-block;background-color:#7c5cff;border:solid #7c5cff;border-width:10px 20px;border-radius:6px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">${escapeHtml(label)}</a>
