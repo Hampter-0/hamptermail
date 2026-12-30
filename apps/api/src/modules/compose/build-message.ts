@@ -49,6 +49,8 @@ export function buildMessage(
   files: UploadFile[],
   { from, messageId, date }: MessageDetails,
   kind: "delivery" | "copy" | "draft",
+  // An answer to an invitation, for the calendar of the receiver.
+  calendarReply?: string,
 ): Promise<Buffer> {
   const { html, shown } = withInlineImages(message.html, files);
   const headers: Record<string, string> = {};
@@ -66,6 +68,7 @@ export function buildMessage(
     inReplyTo: message.inReplyTo ?? undefined,
     references: message.references,
     headers,
+    icalEvent: calendarReply && { method: "REPLY", content: calendarReply },
     html,
     text: toText(html),
     attachments: files.map(({ id, name, type, content }) => {

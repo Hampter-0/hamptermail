@@ -1,3 +1,4 @@
+import { InvitationCard } from "../../invitations/components/InvitationCard.js";
 import { useMessage } from "../hooks/useMessage.js";
 import type { MessageLocation } from "../mail.api.js";
 import { AttachmentList } from "./AttachmentList.js";
@@ -9,6 +10,9 @@ export function ConversationMessageBody({ location }: { location: MessageLocatio
   if (message) {
     return (
       <div className="space-y-4 border-t border-border p-4">
+        {message.invitation && (
+          <InvitationCard location={location} invitation={message.invitation} canSend={false} />
+        )}
         <AttachmentList location={location} attachments={message.attachments} />
         <MessageBody message={message} />
       </div>

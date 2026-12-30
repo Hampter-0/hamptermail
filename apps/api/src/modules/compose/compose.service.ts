@@ -18,7 +18,11 @@ import type { UploadFile, UploadStore } from "./upload-store.js";
 
 // Undefined means the mailbox or message isn't there for this user.
 export interface ComposeService {
-  send: (reader: MailReader, message: OutgoingMessage) => Promise<SentMessage | undefined>;
+  send: (
+    reader: MailReader,
+    message: OutgoingMessage,
+    calendarReply?: string,
+  ) => Promise<SentMessage | undefined>;
   // Sends it a little later, so you can still take it back.
   hold: (reader: MailReader, message: HoldMessageInput) => Promise<boolean>;
   // False when it left already.
@@ -87,14 +91,15 @@ export function createComposeService({
     account: MailAccount,
     message: OutgoingMessage,
     files: UploadFile[],
+    calendarReply?: string,
   ): Promise<SentMessage> {
     const details = newDetails(senderOf(account));
-    const copy = await buildMessage(message, files, details, "copy");
+    const copy = await buildMessage(message, files, details, "copy", calendarReply);
     const recipients = [...message.to, ...message.cc, ...message.bcc];
     const rejected = await sendRaw(
       account,
       [...new Set(recipients.map(({ address }) => address))],
-      await buildMessage(message, files, details, "delivery"),
+      await buildMessage(message, files, details, "delivery", calendarReply),
     );
 
     const { draftUid, original } = message;
@@ -102,12 +107,12 @@ export function createComposeService({
   }
 
   return {
-    send: async (reader, message) => {
+    send: async (reader, message, calendarReply) => {
       const account = await accounts.find(reader, "canSend");
       if (!account) {
         return undefined;
       }
-      return deliver(account, message, await readFiles(reader, message.uploadIds));
+      return deliver(account, message, await readFiles(reader, message.uploadIds), calendarReply);
     },
     hold: async (reader, { id, seconds, ...message }) => {
       const account = await accounts.find(reader, "canSend");

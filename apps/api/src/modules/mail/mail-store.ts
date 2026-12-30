@@ -1,6 +1,7 @@
 import type {
   ChangeFlagsInput,
   ConversationMessage,
+  InvitationAnswer,
   ListMessagesQuery,
   MailFolder,
   MessagePage,
@@ -15,6 +16,7 @@ import type {
 import type { ImapFlow } from "imapflow";
 import { emptyFolder, removeFolder } from "../folders/remove-folder.js";
 import { changeFolder, createFolder } from "../folders/save-folder.js";
+import { answerFlags } from "../invitations/answer-flags.js";
 import { removeDraft, saveMessage } from "./drafts.js";
 import { listFolders } from "./folders.js";
 import { createImapPool, type ImapPool, type MailAccount } from "./imap-pool.js";
@@ -81,6 +83,12 @@ export interface MailStore {
   readDraft: (account: MailAccount, uid: number) => Promise<StoredDraft | undefined>;
   removeDraft: (account: MailAccount, uid: number) => Promise<void>;
   markReplied: (account: MailAccount, original: OriginalMessage) => Promise<void>;
+  markAnswered: (
+    account: MailAccount,
+    folder: string,
+    uid: number,
+    answer: InvitationAnswer,
+  ) => Promise<void>;
   close: () => void;
 }
 
@@ -156,6 +164,15 @@ export function createImapMailStore(): MailStore {
     markReplied: async (account, { folder, uid, kind }) => {
       await pool.use(account, (client) =>
         inFolder(client, folder, () => setFlag(client, [uid], REPLIED_FLAGS[kind], true)),
+      );
+    },
+    markAnswered: async (account, folder, uid, answer) => {
+      const { add, remove } = answerFlags(answer);
+      await pool.use(account, (client) =>
+        inFolder(client, folder, async () => {
+          await client.messageFlagsRemove(String(uid), remove, { uid: true });
+          await setFlag(client, [uid], add, true);
+        }),
       );
     },
     close: () => {

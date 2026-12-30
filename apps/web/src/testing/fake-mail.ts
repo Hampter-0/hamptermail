@@ -33,6 +33,7 @@ export function fakeMessage(overrides: Partial<Message> & { uid: number }): Mess
     attachments: [],
     warnings: [],
     unsubscribe: null,
+    invitation: null,
     ...overrides,
   };
 }
@@ -112,6 +113,12 @@ function respondToAction(state: FakeApiState, action: string, body: unknown) {
     return moveMessages(state, body as UidsInput & { target: MoveTarget });
   }
   if (/^POST \/messages\/\d+\/unsubscribe$/.test(action)) {
+    return new Response(null, { status: 204 });
+  }
+  if (/^POST \/messages\/\d+\/invitation$/.test(action)) {
+    if (state.sendProblem) {
+      return failure(502, state.sendProblem);
+    }
     return new Response(null, { status: 204 });
   }
   if (action === "POST /messages/delete-forever") {

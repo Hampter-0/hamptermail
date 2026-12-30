@@ -10,7 +10,7 @@
 
 Hamptermail is a webmail for [docker-mailserver](https://docker-mailserver.github.io/docker-mailserver/latest/). Instead of one login per mail account, people sign in as themselves and get access to the mailboxes they need, such as `billing@example.com` and `support@example.com`.
 
-> **Status:** early. Reading, sending, signatures, templates, contacts, filters, out-of-office replies and shared mailboxes work. Things can still change between versions.
+> **Status:** early. Reading, sending, signatures, templates, contacts, calendar invitations, filters, out-of-office replies and shared mailboxes work. Things can still change between versions.
 
 ## Installing
 
