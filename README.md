@@ -117,6 +117,7 @@ These go in `.env`. Run `docker compose up -d` again after a change.
 | `APP_URL`                                                           | The address people open, such as `https://mail.example.com`. Sign-in only works on this address. |
 | `HAMPTERMAIL_PORT`                                                  | The port on your server, 3000 by default.                                                        |
 | `HAMPTERMAIL_VERSION`                                               | The version to run, such as `0.1`. The latest by default.                                        |
+| `UPDATE_CHECK`                                                      | Set to `false` to stop looking on GitHub for new versions.                                       |
 | `TRUST_PROXY`                                                       | Set to `true` behind a reverse proxy, so sign-in limits apply per visitor.                       |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Used for system emails, such as password resets and sign-in codes.                               |
 
@@ -141,6 +142,8 @@ docker compose exec hamptermail hamptermail make-admin you@example.com
 docker compose exec -T postgres pg_dump -U hamptermail hamptermail > backup.sql
 docker compose pull && docker compose up -d
 ```
+
+Admins get an email when there is a new version, if you set up system emails. **Settings › Updates** shows it too, with a button that copies these commands. If you chose a version with `HAMPTERMAIL_VERSION`, change that first.
 
 The database updates itself when the new version starts. Keep a copy of `.env` with your backup: without `AUTH_SECRET` the mailbox passwords can't be read anymore. Your mail itself stays on the mail server.
 

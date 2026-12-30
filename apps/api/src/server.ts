@@ -15,6 +15,7 @@ import { registerContactsRoutes } from "./modules/contacts/contacts.routes.js";
 import { registerPreferencesRoutes } from "./modules/preferences/preferences.routes.js";
 import { registerPushRoutes } from "./modules/push/push.routes.js";
 import { registerTemplatesRoutes } from "./modules/templates/templates.routes.js";
+import { registerUpdatesRoutes } from "./modules/updates/updates.routes.js";
 import { registerUsersRoutes } from "./modules/users/users.routes.js";
 import { registerWebApp } from "./plugins/web-app.js";
 import type { Services } from "./services.js";
@@ -40,6 +41,7 @@ export async function buildServer(
   registerPreferencesRoutes(app, services.preferences, services.auth);
   registerPushRoutes(app, services.push, services.auth);
   registerTemplatesRoutes(app, services.templates, services.auth);
+  registerUpdatesRoutes(app, services.updates, services.auth);
   registerUsersRoutes(app, services.users, services.auth);
 
   if (env.WEB_DIST_DIR) {

@@ -71,6 +71,7 @@ import {
   createUnsubscribeService,
   type UnsubscribeService,
 } from "./modules/unsubscribe/unsubscribe.service.js";
+import { createUpdates, type UpdatesService } from "./modules/updates/create-updates.js";
 import { createInviteLinks } from "./modules/users/invite-link.js";
 import { createUsersRepository } from "./modules/users/users.repository.js";
 import { createUsersService, type UsersService } from "./modules/users/users.service.js";
@@ -97,6 +98,7 @@ export interface Services {
   setup: SetupService;
   templates: TemplatesService;
   unsubscribe: UnsubscribeService;
+  updates: UpdatesService;
   users: UsersService;
 }
 
@@ -108,7 +110,8 @@ export function createServices(
   logger: Logger,
   connections: Partial<Connections> = {},
 ): Services {
-  const mailer = createSafeMailer(connections.mailer ?? createMailer(env, logger), logger);
+  const directMailer = connections.mailer ?? createMailer(env, logger);
+  const mailer = createSafeMailer(directMailer, logger);
   const account = createAccountRepository(db);
   const emails = createAuthEmails(mailer, env);
   const auth = createAuth(db, env, {
@@ -194,6 +197,7 @@ export function createServices(
       compose: sending.compose,
       postOneClick: connections.postOneClick ?? postOneClick,
     }),
+    updates: createUpdates({ db, env, logger, mailer: directMailer, connections }),
     users: createUsersService(
       createUsersRepository(db),
       createInviteLinks(auth, env.APP_URL),

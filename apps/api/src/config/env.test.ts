@@ -15,6 +15,7 @@ describe("parseEnv", () => {
       LOG_LEVEL: "info",
       APP_URL: "http://localhost:3000",
       TRUST_PROXY: false,
+      UPDATE_CHECK: true,
       SMTP_PORT: 587,
       ...required,
     });

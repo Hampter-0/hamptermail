@@ -34,6 +34,8 @@ const envSchema = z.object({
   MAILSERVER_CONFIG_DIR: z.preprocess(emptyAsUndefined, z.string().min(1).optional()),
   // With the two files of your Firebase project, for notifications on Android.
   FIREBASE_DIR: z.preprocess(emptyAsUndefined, z.string().min(1).optional()),
+  // Asks GitHub a few times a day whether there is a new version.
+  UPDATE_CHECK: booleanFlag("UPDATE_CHECK").default(true),
   SETUP_TOKEN: z.preprocess(
     emptyAsUndefined,
     z.string().trim().min(12, "SETUP_TOKEN must be at least 12 characters").optional(),

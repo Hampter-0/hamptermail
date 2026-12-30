@@ -17,6 +17,7 @@ const adminTabs: TabLink[] = [
   { to: "/settings/users", label: "Users" },
   { to: "/settings/mailboxes", label: "Mailboxes" },
   { to: "/settings/domains", label: "Domains" },
+  { to: "/settings/updates", label: "Updates" },
 ];
 
 function tabsFor(isAdmin: boolean) {
