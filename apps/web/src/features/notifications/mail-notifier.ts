@@ -1,5 +1,6 @@
 import type { MessageSummary, MyMailbox } from "@hamptermail/shared";
 import { namesOf, subjectLabel } from "../mail/format.js";
+import { mailboxName } from "../mailboxes/mailbox-name.js";
 import type { BrowserNotification } from "./browser-notifications.js";
 import { lastMailOf, newSince, type LastMail } from "./new-mail.js";
 
@@ -20,10 +21,12 @@ export function createMailNotifier({ loadInbox, isWanted, show, onOpen }: MailNo
   const lastMail = new Map<string, LastMail>();
   const checks = new Map<string, Promise<void>>();
 
-  function announce({ id, displayName }: MyMailbox, messages: MessageSummary[]) {
+  function announce(mailbox: MyMailbox, messages: MessageSummary[]) {
+    const { id } = mailbox;
+    const name = mailboxName(mailbox, mailboxes);
     if (messages.length > MAX_AT_ONCE) {
       show({
-        title: displayName,
+        title: name,
         body: `${String(messages.length)} new messages`,
         tag: id,
         onClick: () => {
@@ -36,7 +39,7 @@ export function createMailNotifier({ loadInbox, isWanted, show, onOpen }: MailNo
     for (const { uid, from, subject } of messages.toReversed()) {
       show({
         title: namesOf(from),
-        body: `${subjectLabel(subject)}\n${displayName}`,
+        body: `${subjectLabel(subject)}\n${name}`,
         tag: `${id} ${String(uid)}`,
         onClick: () => {
           onOpen(id, uid);

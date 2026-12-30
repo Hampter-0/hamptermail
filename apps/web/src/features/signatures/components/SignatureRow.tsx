@@ -8,17 +8,17 @@ import { saveSignature } from "../../mailboxes/mailboxes.api.js";
 import { VariablesHint } from "../../templates/components/VariablesHint.js";
 
 export function SignatureRow({ mailbox }: { mailbox: MyMailbox }) {
-  const { id, displayName, signature } = mailbox;
+  const { id, address, displayName, signature } = mailbox;
   return (
     <ListRow
-      title={displayName}
+      title={`${displayName} (${address})`}
       description={htmlPreview(signature) || "No signature"}
       actions={
         <FormDialog
-          title={`Signature of ${displayName}`}
+          title={`Signature of ${address}`}
           description="Everyone who sends from this mailbox gets this signature."
           trigger={
-            <Button variant="ghost" size="sm" aria-label={`Edit signature of ${displayName}`}>
+            <Button variant="ghost" size="sm" aria-label={`Edit signature of ${address}`}>
               Edit
             </Button>
           }

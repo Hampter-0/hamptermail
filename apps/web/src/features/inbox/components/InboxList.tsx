@@ -3,6 +3,7 @@ import { linkOptions } from "@tanstack/react-router";
 import { LoadMoreButton } from "../../mail/components/LoadMoreButton.js";
 import { MailProblem } from "../../mail/components/MailProblem.js";
 import { MessageRow } from "../../mail/components/MessageRow.js";
+import { mailboxName } from "../../mailboxes/mailbox-name.js";
 import { messagesOf, useInboxes } from "../hooks/useInboxes.js";
 import type { InboxSearch } from "../inbox-search.js";
 
@@ -22,7 +23,11 @@ export function InboxList({ mailboxes, place }: InboxListProps) {
     return <p className="px-11 py-6 text-sm text-text-muted">Loading…</p>;
   }
 
-  const nameOf = (id: string) => mailboxes.find((mailbox) => mailbox.id === id)?.displayName;
+  function nameOf(id: string) {
+    const mailbox = mailboxes.find((one) => one.id === id);
+    return mailbox && mailboxName(mailbox, mailboxes);
+  }
+
   const failedNames = (data.pages[0]?.failed ?? ([] as InboxPage["failed"])).map(
     ({ mailboxId }) => nameOf(mailboxId) ?? "a mailbox",
   );

@@ -41,7 +41,7 @@ describe("signatures", () => {
     const api = installFakeApi({ mailboxes: [support], signature });
     renderApp("/settings/signatures");
     await screen.findByText("{{user.name}} of {{mailbox.name}}", {}, slow);
-    clickButton("Edit signature of Support");
+    clickButton("Edit signature of support@example.com");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByLabelText("Signature").textContent).toContain("{{user.name}}");
     clickButton("Save");
