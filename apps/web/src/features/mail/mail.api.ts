@@ -32,7 +32,7 @@ export interface MessageListQuery extends FolderLocation {
 
 export type MessageSearchQuery = Pick<MessageListQuery, "mailboxId" | "search" | "filter">;
 
-function messageUrl({ mailboxId, folder, uid }: MessageLocation, path = "") {
+export function messageUrl({ mailboxId, folder, uid }: MessageLocation, path = "") {
   const query = new URLSearchParams({ folder });
   return `/api/my-mailboxes/${mailboxId}/messages/${String(uid)}${path}?${query.toString()}`;
 }

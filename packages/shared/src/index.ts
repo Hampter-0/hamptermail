@@ -19,3 +19,4 @@ export * from "./account.js";
 export * from "./inbox.js";
 export * from "./scheduled.js";
 export * from "./push.js";
+export * from "./invitations.js";

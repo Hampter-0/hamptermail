@@ -1,6 +1,7 @@
 import type {
   ChangeFlagsInput,
   ConversationMessage,
+  Invitation,
   ListMessagesQuery,
   MailFolder,
   Message,
@@ -10,11 +11,14 @@ import type {
   SearchMessagesQuery,
   SearchPage,
 } from "@hamptermail/shared";
+import { readInvitation } from "../invitations/read-invitation.js";
 import type { MailAccount } from "./imap-pool.js";
 import type { MailAccounts, MailReader } from "./mail-accounts.js";
 import type { MailStore } from "./mail-store.js";
 import { messageBody } from "./message-body.js";
+import { isCalendar, type AttachmentPart } from "./message-parts.js";
 import type { AttachmentFile, AttachmentLocation } from "./read-attachment.js";
+import type { StoredMessage } from "./read-message.js";
 
 // Undefined means it doesn't exist, or that this user has no access to the mailbox.
 export interface MailService {
@@ -56,6 +60,22 @@ interface MailDeps {
   store: MailStore;
 }
 
+function invitationIn({ invitation, warnings }: StoredMessage, { credentials }: MailAccount) {
+  const found = invitation && readInvitation(invitation, credentials.address);
+  if (!found) {
+    return null;
+  }
+  return { ...found, canAnswer: found.canAnswer && warnings.length === 0 };
+}
+
+// The same calendar is often in there twice, and we show it as a card.
+function attachmentsBeside(invitation: Invitation | null, files: AttachmentPart[]) {
+  if (!invitation) {
+    return files;
+  }
+  return files.filter((file) => !isCalendar(file));
+}
+
 export function createMailService({ accounts, store }: MailDeps): MailService {
   async function withAccount<T>(
     reader: MailReader,
@@ -73,16 +93,17 @@ export function createMailService({ accounts, store }: MailDeps): MailService {
     searchMessages: (reader, query) =>
       withAccount(reader, (account) => store.searchEverywhere(account, query)),
     readMessage: async (reader, folder, uid) => {
-      const stored = await withAccount(reader, (account) =>
-        store.readMessage(account, folder, uid),
-      );
+      const account = await accounts.find(reader);
+      const stored = account && (await store.readMessage(account, folder, uid));
       if (!stored) {
         return undefined;
       }
+      const invitation = invitationIn(stored, account);
+      const files = attachmentsBeside(invitation, stored.attachments);
       const url = `/api/my-mailboxes/${reader.mailboxId}/messages/${String(uid)}/attachments`;
       const { html, text, attachments } = messageBody(
         stored.content,
-        stored.attachments,
+        files,
         (part) => `${url}/${part}?folder=${encodeURIComponent(folder)}`,
       );
       return {
@@ -91,6 +112,7 @@ export function createMailService({ accounts, store }: MailDeps): MailService {
         ...stored.thread,
         warnings: stored.warnings,
         unsubscribe: stored.unsubscribe,
+        invitation,
         truncated: stored.truncated,
         html,
         text,

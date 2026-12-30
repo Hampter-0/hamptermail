@@ -55,6 +55,7 @@ export function createFakeStore() {
     readDraft: vi.fn<MailStore["readDraft"]>().mockResolvedValue(undefined),
     removeDraft: vi.fn<MailStore["removeDraft"]>().mockResolvedValue(undefined),
     markReplied: vi.fn<MailStore["markReplied"]>().mockResolvedValue(undefined),
+    markAnswered: vi.fn<MailStore["markAnswered"]>().mockResolvedValue(undefined),
     close: vi.fn<MailStore["close"]>(),
   };
 }

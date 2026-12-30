@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { threadSchema } from "./compose.js";
+import { invitationSchema } from "./invitations.js";
 import { mailAddressSchema } from "./mail-address.js";
 
 export const folderRoleSchema = z.enum(["inbox", "sent", "drafts", "archive", "junk", "trash"]);
@@ -71,6 +72,7 @@ export const messageSchema = messageSummarySchema.extend({
   attachments: z.array(attachmentSchema),
   warnings: z.array(senderWarningSchema),
   unsubscribe: unsubscribeSchema.nullable(),
+  invitation: invitationSchema.nullable(),
 });
 
 export const messageFilterSchema = z.enum(["all", "unread", "flagged"]);

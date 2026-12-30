@@ -1,5 +1,6 @@
 import type { MailboxRights, Message } from "@hamptermail/shared";
 import { useState } from "react";
+import { InvitationCard } from "../../invitations/components/InvitationCard.js";
 import { ScheduledBanner } from "../../schedule/components/ScheduledBanner.js";
 import { useScheduled } from "../../schedule/hooks/useScheduled.js";
 import { useFolders } from "../hooks/useFolders.js";
@@ -49,6 +50,13 @@ export function MessageView(props: MessageViewProps) {
           <ScheduledBanner
             mailboxId={location.mailboxId}
             scheduled={scheduled}
+            canSend={rights.canSend}
+          />
+        )}
+        {message.invitation && (
+          <InvitationCard
+            location={location}
+            invitation={message.invitation}
             canSend={rights.canSend}
           />
         )}

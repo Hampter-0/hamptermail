@@ -39,6 +39,9 @@ function attachmentName(node: MessageStructureObject) {
   if (node.type === "message/rfc822") {
     return `${node.envelope?.subject ?? "message"}.eml`;
   }
+  if (node.type === "text/calendar") {
+    return "invite.ics";
+  }
   return "attachment";
 }
 
@@ -58,6 +61,10 @@ function leafParts(node: MessageStructureObject): MessageParts {
     contentId: node.id?.replace(/^<|>$/g, ""),
   };
   return { content: [], attachments: [attachment] };
+}
+
+export function isCalendar({ type, name }: Pick<Attachment, "type" | "name">) {
+  return type === "text/calendar" || type === "application/ics" || /\.ics$/i.test(name);
 }
 
 // The same text in several formats, simplest first.
