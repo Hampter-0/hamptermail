@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/Hampter-0/hamptermail/compare/v0.14.0...v0.15.0) (2026-12-30)
+
+
+### Features
+
+* tell admins about new versions ([#54](https://github.com/Hampter-0/hamptermail/issues/54)) ([6350c21](https://github.com/Hampter-0/hamptermail/commit/6350c2174e1b77dac5eaa0cfcbd3b0def86554dc))
+
 ## [0.14.0](https://github.com/Hampter-0/hamptermail/compare/v0.13.0...v0.14.0) (2026-12-30)
 
 
